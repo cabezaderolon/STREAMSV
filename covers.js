@@ -1,5 +1,5 @@
 (function () {
-  const VER = 'v30';
+  const VER = 'v31';
   const EXTRA_COVERS = {
     'friends': `./friends.jpg?v=${VER}`,
     'onegai-my-melody-temp-1': `./my-melody.jpg?v=${VER}`,
@@ -50,7 +50,7 @@
       });
     }
 
-    let spidey = catalogItems.find((i) => i.id === 'spider-man-un-nuevo-universo');
+    const spidey = catalogItems.find((i) => i.id === 'spider-man-un-nuevo-universo');
     if (!spidey) {
       catalogItems.push({
         id: 'spider-man-un-nuevo-universo',
