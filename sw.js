@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v38';
+const CACHE_NAME = 'streamsv-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,11 @@ const ASSETS = [
   './manifest.json',
   './friends.jpg',
   './my-melody.jpg',
+  './nogamenolife.jpg',
   './death-note.jpg',
+  './barbielaprincesadelaisla.jpg',
+  './laeradehielo1.jpg',
+  './laeradehielo2.jpg',
   './spider-man-brand-new-day.jpg'
 ];
 
