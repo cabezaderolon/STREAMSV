@@ -1,5 +1,5 @@
 (function () {
-  const VER = 'v31';
+  const VER = 'v32';
   const EXTRA_COVERS = {
     'friends': `./friends.jpg?v=${VER}`,
     'onegai-my-melody-temp-1': `./my-melody.jpg?v=${VER}`,
@@ -26,6 +26,10 @@
     return url.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
   }
 
+  function ensureItem(items, itemData) {
+    if (!items.some((i) => i.id === itemData.id)) items.push(itemData);
+  }
+
   function applyCatalogPatch() {
     if (typeof catalogItems === 'undefined' || !Array.isArray(catalogItems)) return;
 
@@ -38,49 +42,37 @@
       Object.assign(titlesSynopses, EXTRA_SYNOPSES);
     }
 
-    if (!catalogItems.some((i) => i.id === 'spider-man-brand-new-day')) {
-      catalogItems.push({
-        id: 'spider-man-brand-new-day',
-        title: 'Spider-Man: Brand New Day',
-        category: 'Superhéroes',
-        badge: 'Pronto',
-        cover: EXTRA_COVERS['spider-man-brand-new-day'],
-        synopsis: EXTRA_SYNOPSES['spider-man-brand-new-day'],
-        url: ''
-      });
-    }
+    ensureItem(catalogItems, {
+      id: 'spider-man-brand-new-day',
+      title: 'Spider-Man: Brand New Day',
+      category: 'Superhéroes',
+      badge: 'Pronto',
+      cover: EXTRA_COVERS['spider-man-brand-new-day'],
+      synopsis: EXTRA_SYNOPSES['spider-man-brand-new-day'],
+      url: ''
+    });
 
-    const spidey = catalogItems.find((i) => i.id === 'spider-man-un-nuevo-universo');
-    if (!spidey) {
-      catalogItems.push({
-        id: 'spider-man-un-nuevo-universo',
-        title: 'Spider-Man: Un Nuevo Universo',
-        category: 'Animadas',
-        badge: 'MEGA',
-        cover: EXTRA_COVERS['spider-man-un-nuevo-universo'],
-        url: MEGA_OVERRIDES['spider-man-un-nuevo-universo']
-      });
-    }
+    ensureItem(catalogItems, {
+      id: 'spider-man-un-nuevo-universo',
+      title: 'Spider-Man: Un Nuevo Universo',
+      category: 'Animadas',
+      badge: 'MEGA',
+      cover: EXTRA_COVERS['spider-man-un-nuevo-universo'],
+      url: MEGA_OVERRIDES['spider-man-un-nuevo-universo']
+    });
 
     catalogItems.forEach((item) => {
       if (item.id === 'death-note') {
         item.category = 'Anime';
-        const s1 = item.seasons && item.seasons[0];
-        const cap21 = s1 && Array.isArray(s1.episodes) && s1.episodes.find((e) => e.title === 'Capítulo 21');
+        const cap21 = item.seasons?.[0]?.episodes?.find((e) => e.title === 'Capítulo 21');
         if (cap21) cap21.url = 'https://mega.nz/file/6yRBjBLK#JDq3KeFDPqUskCVWgO6UyPxmlC7qm4KbX_dcnNmHYDA';
       }
       if (MEGA_OVERRIDES[item.id]) {
         item.url = MEGA_OVERRIDES[item.id];
         item.badge = 'MEGA';
       }
-      if (EXTRA_COVERS[item.id]) {
-        item.cover = EXTRA_COVERS[item.id];
-      } else if (item.cover) {
-        item.cover = upgradeYtThumb(item.cover);
-      }
-      if (EXTRA_SYNOPSES[item.id] && !item.synopsis) {
-        item.synopsis = EXTRA_SYNOPSES[item.id];
-      }
+      item.cover = EXTRA_COVERS[item.id] || (item.cover ? upgradeYtThumb(item.cover) : item.cover);
+      if (EXTRA_SYNOPSES[item.id] && !item.synopsis) item.synopsis = EXTRA_SYNOPSES[item.id];
     });
   }
 
