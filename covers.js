@@ -1,9 +1,10 @@
 (function () {
+  const VER = 'v30';
   const EXTRA_COVERS = {
-    'friends': './friends.jpg',
-    'onegai-my-melody-temp-1': './my-melody.jpg',
-    'death-note': './death-note.jpg',
-    'spider-man-brand-new-day': './spider-man-brand-new-day.jpg',
+    'friends': `./friends.jpg?v=${VER}`,
+    'onegai-my-melody-temp-1': `./my-melody.jpg?v=${VER}`,
+    'death-note': `./death-note.jpg?v=${VER}`,
+    'spider-man-brand-new-day': `./spider-man-brand-new-day.jpg?v=${VER}`,
     'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
     'la-era-de-hielo-1': 'https://i.ytimg.com/vi/EgO7nlihBck/maxresdefault.jpg',
     'la-era-de-hielo-2': 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/maxresdefault.jpg'
