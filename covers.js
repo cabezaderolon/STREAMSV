@@ -1,8 +1,8 @@
 (function () {
   const EXTRA_COVERS = {
-    'friends': './covers/friends.jpg',
-    'onegai-my-melody-temp-1': './covers/my-melody.jpg',
-    'death-note': './covers/death-note.jpg',
+    'friends': './friends.jpg',
+    'onegai-my-melody-temp-1': './my-melody.jpg',
+    'death-note': './death-note.jpg',
     'spider-man-brand-new-day': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
     'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
     'la-era-de-hielo-1': 'https://i.ytimg.com/vi/EgO7nlihBck/maxresdefault.jpg',
@@ -46,6 +46,18 @@
         cover: EXTRA_COVERS['spider-man-brand-new-day'],
         synopsis: EXTRA_SYNOPSES['spider-man-brand-new-day'],
         url: ''
+      });
+    }
+
+    let spidey = catalogItems.find((i) => i.id === 'spider-man-un-nuevo-universo');
+    if (!spidey) {
+      catalogItems.push({
+        id: 'spider-man-un-nuevo-universo',
+        title: 'Spider-Man: Un Nuevo Universo',
+        category: 'Animadas',
+        badge: 'MEGA',
+        cover: EXTRA_COVERS['spider-man-un-nuevo-universo'],
+        url: MEGA_OVERRIDES['spider-man-un-nuevo-universo']
       });
     }
 
