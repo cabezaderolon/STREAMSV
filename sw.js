@@ -36,6 +36,15 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function matchCachedIgnoreSearch(request) {
+  return caches.match(request).then((cached) => {
+    if (cached) return cached;
+    const url = new URL(request.url);
+    url.search = '';
+    return caches.match(url.toString());
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -43,7 +52,7 @@ self.addEventListener('fetch', (event) => {
   if (parsed.origin !== self.location.origin) return;
 
   const path = parsed.pathname;
-  const isDocCatalogOrCover =
+  const isNetworkFirst =
     event.request.mode === 'navigate' ||
     path.endsWith('/catalog.json') ||
     path.endsWith('/covers.js') ||
@@ -51,7 +60,7 @@ self.addEventListener('fetch', (event) => {
     path.endsWith('/manifest.json') ||
     /\.(jpe?g|png|webp)$/i.test(path);
 
-  if (isDocCatalogOrCover) {
+  if (isNetworkFirst) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((res) => {
@@ -62,11 +71,9 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(async () => {
-          const cached = await caches.match(event.request);
+          const cached = await matchCachedIgnoreSearch(event.request);
           if (cached) return cached;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
+          if (event.request.mode === 'navigate') return caches.match('./index.html');
           return Response.error();
         })
     );
@@ -74,7 +81,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    matchCachedIgnoreSearch(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((res) => {
         if (res && res.ok) {
