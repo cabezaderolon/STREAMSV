@@ -130,8 +130,7 @@
   </div>
 
   <section id="heroSection" class="relative w-full h-[460px] sm:h-[540px] overflow-hidden select-none bg-[#141414]">
-    <img id="heroBackdrop" src="" alt="" decoding="async"
-      class="w-full h-full object-cover object-center" />
+    <img id="heroBackdrop" src="" alt="" decoding="async" class="w-full h-full object-cover object-center" />
     <div class="nf-hero-side absolute inset-0"></div>
     <div class="nf-hero-bottom absolute inset-0"></div>
 
@@ -189,8 +188,7 @@
 
       <div class="p-4 sm:p-6 space-y-5 flex-1">
         <div id="mediaStage" class="relative w-full aspect-video rounded-lg overflow-hidden bg-black ring-1 ring-white/10">
-          <img id="infoCover" src="" alt="" decoding="async"
-            class="w-full h-full object-cover" />
+          <img id="infoCover" src="" alt="" decoding="async" class="w-full h-full object-cover" />
           <div id="videoContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
         </div>
 
@@ -207,22 +205,18 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
               <span>Reproducir</span>
             </button>
-
             <button id="stopInlineBtn" onclick="stopInlinePlayback()"
               class="hidden px-4 py-2.5 rounded nf-btn-dark font-bold text-sm cursor-pointer">
               Ver portada
             </button>
-
             <button id="fullscreenRotateBtn" onclick="toggleFullscreenLandscape()"
               class="px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
               Pantalla completa
             </button>
-
             <button id="noSandboxBtn" onclick="reloadExternalWithoutSandbox()"
               class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
               Sin bloqueo
             </button>
-
             <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
               class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark text-white">
               Abrir fuente ↗
@@ -278,8 +272,13 @@
     const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v2';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v32';
     const FALLBACK_FRAME = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1280&q=85';
+
+    const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
+    const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
+    const S_IDLE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-white/10 text-neutral-200 hover:bg-white/20';
+    const S_ACTIVE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-[#e50914] text-white';
 
     function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -304,52 +303,31 @@
     let currentExternal = null;
     let deferredPrompt = null;
 
-    function allItems() { return catalogItems; }
-    function findItem(id) { return allItems().find(i => i.id === id); }
-    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function synopsisFor(item) { return (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`; }
+    const findItem = (id) => catalogItems.find((i) => i.id === id);
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const synopsisFor = (item) => (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`;
 
     function handleThumbError(img) {
       const src = img.getAttribute('src') || '';
       if (src.startsWith('data:image/svg+xml')) return;
-      if (src.includes('maxresdefault.jpg')) {
-        img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg');
-        return;
-      }
-      if (src.includes('sddefault.jpg')) {
-        img.src = src.replace('sddefault.jpg', 'hqdefault.jpg');
-        return;
-      }
-      if (src !== FALLBACK_FRAME) {
-        img.onerror = null;
-        img.src = FALLBACK_FRAME;
-      }
+      if (src.includes('maxresdefault.jpg')) { img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg'); return; }
+      if (src.includes('sddefault.jpg')) { img.src = src.replace('sddefault.jpg', 'hqdefault.jpg'); return; }
+      if (src !== FALLBACK_FRAME) { img.onerror = null; img.src = FALLBACK_FRAME; }
     }
 
-    function ytFrameUrl(id) { return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; }
-    function extractYouTubeId(url) {
-      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-    function extractPlaylistId(url) {
-      const m = String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/);
-      return m ? m[1] : null;
-    }
-    function toWatchYouTubeUrl(url) {
-      const id = extractYouTubeId(url);
-      return id ? `https://www.youtube.com/watch?v=${id}` : url;
-    }
-    function getCachedPlaylist(item) {
-      const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null;
-      return listId ? lsGet(LS_PLAYLIST + listId, null) : null;
-    }
+    const ytFrameUrl = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    const extractYouTubeId = (url) => String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || null;
+    const extractPlaylistId = (url) => String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/)?.[1] || null;
+    const toWatchYouTubeUrl = (url) => { const id = extractYouTubeId(url); return id ? `https://www.youtube.com/watch?v=${id}` : url; };
+    const getCachedPlaylist = (item) => { const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null; return listId ? lsGet(LS_PLAYLIST + listId, null) : null; };
+
     function getFirstEpisodesFromItem(item) {
       if (Array.isArray(item.seasons) && item.seasons.length) {
-        const s = item.seasons.find(x => Array.isArray(x.episodes) && x.episodes.length);
-        return s ? s.episodes : [];
+        return item.seasons.find((x) => Array.isArray(x.episodes) && x.episodes.length)?.episodes || [];
       }
       return Array.isArray(item.episodes) ? item.episodes : [];
     }
+
     function coverFor(item) {
       if (item.cover) {
         const raw = String(item.cover);
@@ -357,33 +335,30 @@
         return raw.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
       }
       const cached = getCachedPlaylist(item);
-      if (cached && cached.length) return ytFrameUrl(cached[0]);
+      if (cached?.length) return ytFrameUrl(cached[0]);
       const eps = getFirstEpisodesFromItem(item);
-      if (eps.length) {
-        const yt = extractYouTubeId(eps[0].url || '');
-        if (yt) return ytFrameUrl(yt);
-      }
-      const yt = extractYouTubeId(item.url || '');
-      if (yt) return ytFrameUrl(yt);
-      return FALLBACK_FRAME;
+      const ytEp = eps.length ? extractYouTubeId(eps[0].url || '') : null;
+      if (ytEp) return ytFrameUrl(ytEp);
+      const ytUrl = extractYouTubeId(item.url || '');
+      return ytUrl ? ytFrameUrl(ytUrl) : FALLBACK_FRAME;
     }
+
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
-      if (cached && cached.length) return `${cached.length} eps.`;
+      if (cached?.length) return `${cached.length} eps.`;
       if (Array.isArray(item.seasons) && item.seasons.length) {
         if (item.seasons.length === 1) {
-          const count = Array.isArray(item.seasons[0].episodes) ? item.seasons[0].episodes.length : 0;
+          const count = item.seasons[0].episodes?.length || 0;
           return count ? `${count} eps.` : 'Temp 1';
         }
         return `Temp 1–${item.seasons.length}`;
       }
       const eps = getFirstEpisodesFromItem(item);
-      if (eps.length) return `${eps.length} eps.`;
-      return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
+      return eps.length ? `${eps.length} eps.` : (item.badge || (item.playlistUrl ? 'Playlist' : 'Video'));
     }
 
     function renderCategories() {
-      const html = categories.map(cat => {
+      const html = categories.map((cat) => {
         const active = activeCategory === cat;
         return `<button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded text-xs font-bold whitespace-nowrap cursor-pointer ${active ? 'bg-[#e50914] text-white' : 'bg-white/10 text-neutral-200 hover:bg-white/20'}">${cat}</button>`;
       }).join('');
@@ -395,16 +370,16 @@
       activeCategory = cat;
       document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Todo el Catálogo' : cat;
       renderCategories();
-      renderHero();
       renderCatalog();
     }
+
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
     function setupHeroSlides() {
       const featuredIds = ['friends', 'onegai-my-melody-temp-1', 'death-note', 'spider-man-brand-new-day'];
-      const picked = featuredIds.map(id => allItems().find(i => i.id === id)).filter(Boolean);
-      const series = allItems().filter(i => i.category === 'Series' || i.category === 'Anime');
-      heroSlides = picked.length ? picked : (series.length ? series : allItems().slice(0, 4));
+      const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
+      const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
+      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 4));
       heroIndex = 0;
       renderHero();
       clearInterval(heroTimer);
@@ -427,6 +402,7 @@
       document.getElementById('heroSynopsis').textContent = synopsisFor(item);
       document.getElementById('heroDots').innerHTML = heroSlides.map((_, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
     }
+
     function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
     function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 7000); } }
     function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
@@ -451,7 +427,7 @@
     function renderCatalog() {
       renderHero();
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = allItems().filter(item => {
+      const filtered = catalogItems.filter((item) => {
         const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
         const matchQ = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || synopsisFor(item).toLowerCase().includes(q);
         return matchCat && matchQ;
@@ -459,8 +435,8 @@
       document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
       const container = document.getElementById('catalogContent');
       if (activeCategory === 'Todos' && !q) {
-        container.innerHTML = categories.filter(c => c !== 'Todos').map(cat => {
-          const items = filtered.filter(i => i.category === cat);
+        container.innerHTML = categories.filter((c) => c !== 'Todos').map((cat) => {
+          const items = filtered.filter((i) => i.category === cat);
           if (!items.length) return '';
           return `
             <section class="space-y-2.5">
@@ -479,21 +455,8 @@
       }
     }
 
-    async function lockLandscapeSafe() {
-      try {
-        if (screen.orientation && typeof screen.orientation.lock === 'function') {
-          await screen.orientation.lock('landscape');
-        }
-      } catch (e) {}
-    }
-
-    function unlockOrientationSafe() {
-      try {
-        if (screen.orientation && typeof screen.orientation.unlock === 'function') {
-          screen.orientation.unlock();
-        }
-      } catch (e) {}
-    }
+    async function lockLandscapeSafe() { try { await screen.orientation?.lock?.('landscape'); } catch (e) {} }
+    function unlockOrientationSafe() { try { screen.orientation?.unlock?.(); } catch (e) {} }
 
     async function toggleFullscreenLandscape() {
       const stage = document.getElementById('mediaStage');
@@ -511,30 +474,43 @@
     }
 
     document.addEventListener('fullscreenchange', () => {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      if (!isFs) unlockOrientationSafe();
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) unlockOrientationSafe();
     });
 
     function setFallbackLink(url) {
       const link = document.getElementById('directFallbackLink');
-      if (url) { link.href = url; link.classList.remove('hidden'); }
-      else { link.href = '#'; link.classList.add('hidden'); }
+      link.href = url || '#';
+      link.classList.toggle('hidden', !url);
+    }
+
+    function setVideoStageVisible(show) {
+      document.getElementById('videoContainer').classList.toggle('hidden', !show);
+      document.getElementById('stopInlineBtn').classList.toggle('hidden', !show);
+    }
+
+    function syncEpisodeButtons(activeIdx, total) {
+      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === activeIdx ? EP_ACTIVE : EP_IDLE; });
+      document.getElementById('prevBtn').disabled = activeIdx <= 0;
+      document.getElementById('nextBtn').disabled = activeIdx >= total - 1;
+      document.getElementById('episodeBar').classList.remove('hidden');
     }
 
     function destroyPlayers() {
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+      if (ytPlayer?.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
       ytPlayer = null;
-      clearInterval(ytWaitTimer); clearTimeout(ytFailTimer);
+      clearInterval(ytWaitTimer);
+      clearTimeout(ytFailTimer);
       ytConfirmed = false;
       currentExternal = null;
-      episodeIds = []; manualEpisodes = []; activeManualIndex = 0;
+      episodeIds = [];
+      manualEpisodes = [];
+      activeManualIndex = 0;
       document.getElementById('playerNotice').classList.add('hidden');
       document.getElementById('noSandboxBtn').classList.add('hidden');
       setFallbackLink('');
       document.getElementById('videoContainer').innerHTML = '';
-      document.getElementById('videoContainer').classList.add('hidden');
-      document.getElementById('stopInlineBtn').classList.add('hidden');
+      setVideoStageVisible(false);
       document.getElementById('episodeBar').classList.add('hidden');
     }
 
@@ -545,22 +521,15 @@
     }
 
     function showPlayerFailureOverlay(fallbackUrl = '') {
-      const container = document.getElementById('videoContainer');
-      container.classList.remove('hidden');
-      document.getElementById('stopInlineBtn').classList.remove('hidden');
+      setVideoStageVisible(true);
       showPlayerNotice(PLAYER_ERROR_MSG);
       if (fallbackUrl) setFallbackLink(fallbackUrl);
-      container.innerHTML = `
+      document.getElementById('videoContainer').innerHTML = `
         <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#111]">
           <p class="text-sm sm:text-base font-bold text-white max-w-md">${escapeHtml(PLAYER_ERROR_MSG)}</p>
         </div>
       `;
     }
-
-    const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
-    const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
-    const S_IDLE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-white/10 text-neutral-200 hover:bg-white/20';
-    const S_ACTIVE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-[#e50914] text-white';
 
     function renderSeasonsBar(seasons, activeIdx) {
       const bar = document.getElementById('seasonsBar');
@@ -570,8 +539,7 @@
     }
 
     function selectSeason(seasonIdx, autoplay = false) {
-      if (!currentItem || !Array.isArray(currentItem.seasons)) return;
-      const s = currentItem.seasons[seasonIdx];
+      const s = currentItem?.seasons?.[seasonIdx];
       if (!s) return;
       currentSeason = s;
       renderSeasonsBar(currentItem.seasons, seasonIdx);
@@ -591,59 +559,54 @@
     }
 
     function selectManualEpisode(idx, autoplay = true) {
-      if (!manualEpisodes.length || idx < 0 || idx >= manualEpisodes.length) return;
+      if (idx < 0 || idx >= manualEpisodes.length) return;
       activeManualIndex = idx;
       const ep = manualEpisodes[idx];
       const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-      document.getElementById('currentEpisodeLabel').textContent = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
-      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === idx ? EP_ACTIVE : EP_IDLE; });
-      document.getElementById('prevBtn').disabled = idx <= 0;
-      document.getElementById('nextBtn').disabled = idx >= manualEpisodes.length - 1;
-      document.getElementById('episodeBar').classList.remove('hidden');
-      if (autoplay) {
-        if (ep.url) renderSingleSource(ep.url, prefix + (ep.title || `Capítulo ${idx + 1}`));
-        else showPlayerFailureOverlay('');
-      }
+      const label = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
+      document.getElementById('currentEpisodeLabel').textContent = label;
+      syncEpisodeButtons(idx, manualEpisodes.length);
+      if (autoplay) (ep.url ? renderSingleSource(ep.url, label) : showPlayerFailureOverlay(''));
     }
 
     function startPlaylist(item) {
       const listId = extractPlaylistId(item.playlistUrl);
       if (!listId) { showPlayerFailureOverlay(item.playlistUrl || ''); return; }
-      document.getElementById('videoContainer').classList.remove('hidden');
-      document.getElementById('stopInlineBtn').classList.remove('hidden');
+      setVideoStageVisible(true);
       document.getElementById('episodeBar').classList.remove('hidden');
       document.getElementById('videoContainer').innerHTML = '<div id="ytPlayer"></div>';
       const cached = lsGet(LS_PLAYLIST + listId, null);
-      if (cached && cached.length) { episodeIds = cached; renderEpisodes(); }
+      if (cached?.length) { episodeIds = cached; renderEpisodes(); }
       const create = () => {
         try {
           const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
           if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
           ytPlayer = new YT.Player('ytPlayer', {
             width: '100%', height: '100%', playerVars: vars,
-            events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
+            events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: () => showPlayerFailureOverlay(item.playlistUrl) }
           });
           ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
         } catch (e) { showPlayerFailureOverlay(item.playlistUrl); }
       };
       let waited = 0;
       ytWaitTimer = setInterval(() => {
-        if (window.YT && window.YT.Player) { clearInterval(ytWaitTimer); create(); }
+        if (window.YT?.Player) { clearInterval(ytWaitTimer); create(); }
         else if ((waited += 150) > 8000) { clearInterval(ytWaitTimer); fallbackPlaylist(listId); }
       }, 150);
     }
 
     function fallbackPlaylist(listId) {
       const src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1`;
-      document.getElementById('videoContainer').innerHTML = `<iframe src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onerror="showPlayerFailureOverlay('https://www.youtube.com/playlist?list=${encodeURIComponent(listId)}')"></iframe>`;
+      document.getElementById('videoContainer').innerHTML = `<iframe src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       showPlayerNotice(PLAYER_ERROR_MSG);
     }
 
     function syncPlaylist() {
-      if (!ytPlayer || !currentItem || typeof ytPlayer.getPlaylist !== 'function') return;
+      if (!ytPlayer?.getPlaylist || !currentItem) return;
       const ids = ytPlayer.getPlaylist();
-      if (ids && ids.length) {
-        ytConfirmed = true; clearTimeout(ytFailTimer);
+      if (ids?.length) {
+        ytConfirmed = true;
+        clearTimeout(ytFailTimer);
         episodeIds = ids;
         lsSet(LS_PLAYLIST + extractPlaylistId(currentItem.playlistUrl), ids);
         renderEpisodes();
@@ -652,38 +615,31 @@
     }
 
     function renderEpisodes() {
-      const grid = document.getElementById('episodesGrid');
       document.getElementById('episodesLoading').classList.add('hidden');
       document.getElementById('episodesCount').textContent = `${episodeIds.length} capítulos`;
-      grid.innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
+      document.getElementById('episodesGrid').innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
       document.getElementById('episodeNav').classList.remove('hidden');
       updateNowPlaying();
     }
 
     function updateNowPlaying() {
-      if (!ytPlayer || typeof ytPlayer.getPlaylistIndex !== 'function' || !currentItem) return;
-      const idx = ytPlayer.getPlaylistIndex();
-      if (idx == null || idx < 0) return;
+      const idx = ytPlayer?.getPlaylistIndex?.();
+      if (idx == null || idx < 0 || !currentItem) return;
       document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — Capítulo ${idx + 1}/${episodeIds.length || ''}`;
-      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === idx ? EP_ACTIVE : EP_IDLE; });
-      document.getElementById('prevBtn').disabled = idx <= 0;
-      document.getElementById('nextBtn').disabled = idx >= episodeIds.length - 1;
+      syncEpisodeButtons(idx, episodeIds.length);
     }
 
-    function jumpToEpisode(idx) {
-      document.getElementById('videoContainer').classList.remove('hidden');
-      document.getElementById('stopInlineBtn').classList.remove('hidden');
-      if (ytPlayer && ytPlayer.playVideoAt) ytPlayer.playVideoAt(idx);
-    }
+    function jumpToEpisode(idx) { setVideoStageVisible(true); ytPlayer?.playVideoAt?.(idx); }
     function nextEpisode() {
-      if (manualEpisodes.length) { selectManualEpisode(activeManualIndex + 1, true); return; }
-      if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i < episodeIds.length - 1) ytPlayer.playVideoAt(i + 1); }
+      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex + 1, true);
+      const i = ytPlayer?.getPlaylistIndex?.();
+      if (i != null && i < episodeIds.length - 1) ytPlayer.playVideoAt(i + 1);
     }
     function prevEpisode() {
-      if (manualEpisodes.length) { selectManualEpisode(activeManualIndex - 1, true); return; }
-      if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i > 0) ytPlayer.playVideoAt(i - 1); }
+      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex - 1, true);
+      const i = ytPlayer?.getPlaylistIndex?.();
+      if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
     }
-    function onYtError() { showPlayerFailureOverlay(currentItem && currentItem.playlistUrl ? currentItem.playlistUrl : ''); }
 
     function renderSingleSource(url, title, opts = {}) {
       const container = document.getElementById('videoContainer');
@@ -691,22 +647,20 @@
       document.getElementById('playerNotice').classList.add('hidden');
       document.getElementById('noSandboxBtn').classList.add('hidden');
       setFallbackLink('');
-      container.classList.remove('hidden');
-      document.getElementById('stopInlineBtn').classList.remove('hidden');
-
+      setVideoStageVisible(true);
       if (!url) { showPlayerFailureOverlay(''); return; }
 
       const ytId = extractYouTubeId(url);
       if (ytId) {
         setFallbackLink(toWatchYouTubeUrl(url));
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onerror="showPlayerFailureOverlay('${escapeHtml(toWatchYouTubeUrl(url))}')"></iframe>`;
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       } else if (url.includes('.m3u8')) {
         container.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
         const video = document.getElementById('hlsVideo');
         video.onerror = () => showPlayerFailureOverlay(url);
-        if (window.Hls && Hls.isSupported()) {
+        if (window.Hls?.isSupported()) {
           hlsInstance = new Hls();
-          hlsInstance.on(Hls.Events.ERROR, (_, data) => { if (data && data.fatal) showPlayerFailureOverlay(url); });
+          hlsInstance.on(Hls.Events.ERROR, (_, data) => { if (data?.fatal) showPlayerFailureOverlay(url); });
           hlsInstance.loadSource(url);
           hlsInstance.attachMedia(video);
         } else { video.src = url; }
@@ -725,7 +679,7 @@
           }
           currentExternal = { url, title };
           const sandbox = opts.noSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
-          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></iframe>`;
+          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
           if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
           setFallbackLink(url);
         } catch (e) { showPlayerFailureOverlay(url); }
@@ -733,47 +687,43 @@
     }
 
     function reloadExternalWithoutSandbox() {
-      if (!currentExternal) return;
-      renderSingleSource(currentExternal.url, currentExternal.title, { noSandbox: true });
+      if (currentExternal) renderSingleSource(currentExternal.url, currentExternal.title, { noSandbox: true });
     }
 
     function startInlinePlayback() {
       if (!currentItem) return;
-      if (Array.isArray(currentItem.seasons) && currentItem.seasons.length) {
+      if (currentItem.seasons?.length) {
         const ep = manualEpisodes[activeManualIndex] || getFirstEpisodesFromItem(currentItem)[0];
-        if (ep && ep.url) {
-          const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-          document.getElementById('currentEpisodeLabel').textContent = `${prefix}${ep.title || 'Capítulo 1'}`;
-          document.getElementById('episodeBar').classList.remove('hidden');
-          renderSingleSource(ep.url, prefix + (ep.title || 'Capítulo 1'));
-        } else { showPlayerFailureOverlay(''); }
+        if (!ep?.url) return showPlayerFailureOverlay('');
+        const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
+        const label = `${prefix}${ep.title || 'Capítulo 1'}`;
+        document.getElementById('currentEpisodeLabel').textContent = label;
+        document.getElementById('episodeBar').classList.remove('hidden');
+        renderSingleSource(ep.url, label);
       } else if (currentItem.playlistUrl) {
         startPlaylist(currentItem);
       } else if (currentItem.url) {
         document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
         document.getElementById('episodeBar').classList.remove('hidden');
         renderSingleSource(currentItem.url, currentItem.title);
-      } else { showPlayerFailureOverlay(''); }
+      } else {
+        showPlayerFailureOverlay('');
+      }
     }
 
     function stopInlinePlayback() { destroyPlayers(); }
 
     function renderSimilar(item) {
       const section = document.getElementById('similarSection');
-      const titleEl = document.getElementById('similarTitle');
-      const grid = document.getElementById('similarGrid');
-
-      let related = allItems().filter(i => i.id !== item.id && i.category === item.category);
+      let related = catalogItems.filter((i) => i.id !== item.id && i.category === item.category);
       if (item.category === 'Anime') {
-        const extra = allItems().filter(i => i.id !== item.id && (i.id === 'no-game-no-life' || i.id === 'onegai-my-melody-temp-1'));
-        related = [...related, ...extra];
+        related = [...related, ...catalogItems.filter((i) => i.id !== item.id && (i.id === 'no-game-no-life' || i.id === 'onegai-my-melody-temp-1'))];
       }
       related = related.slice(0, 6);
-
       if (!related.length) { section.classList.add('hidden'); return; }
       section.classList.remove('hidden');
-      titleEl.textContent = item.category === 'Anime' ? 'Más anime' : `Más de ${item.category}`;
-      grid.innerHTML = related.map(r => `
+      document.getElementById('similarTitle').textContent = item.category === 'Anime' ? 'Más anime' : `Más de ${item.category}`;
+      document.getElementById('similarGrid').innerHTML = related.map((r) => `
         <div onclick="openPlayerModal('${escapeHtml(r.id)}')" class="group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
           <div class="relative aspect-video">
             <img src="${escapeHtml(coverFor(r))}" alt="${escapeHtml(r.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
@@ -789,14 +739,10 @@
     function openPlayerModal(itemId, opts = {}) {
       const item = findItem(itemId);
       if (!item) return;
-
       destroyPlayers();
       currentItem = item;
       currentSeason = null;
-
-      if (!history.state || !history.state.streamsvModal) {
-        history.pushState({ streamsvModal: itemId }, '', '#watch');
-      }
+      if (!history.state?.streamsvModal) history.pushState({ streamsvModal: itemId }, '', '#watch');
 
       document.getElementById('modalCategory').textContent = item.category;
       document.getElementById('modalBadge').textContent = badgeFor(item);
@@ -808,8 +754,7 @@
 
       const epSection = document.getElementById('episodesSection');
       const grid = document.getElementById('episodesGrid');
-
-      if (Array.isArray(item.seasons) && item.seasons.length) {
+      if (item.seasons?.length) {
         epSection.classList.remove('hidden');
         grid.innerHTML = '';
         selectSeason(0, false);
@@ -819,7 +764,7 @@
         grid.innerHTML = '';
         document.getElementById('episodesLoading').classList.remove('hidden');
         const cached = getCachedPlaylist(item);
-        if (cached && cached.length) { episodeIds = cached; renderEpisodes(); }
+        if (cached?.length) { episodeIds = cached; renderEpisodes(); }
       } else {
         epSection.classList.add('hidden');
         renderSeasonsBar(null, 0);
@@ -827,12 +772,10 @@
       }
 
       renderSimilar(item);
-
       const modal = document.getElementById('playerModal');
       modal.classList.remove('hidden');
       modal.scrollTop = 0;
       document.body.classList.add('overflow-hidden');
-
       if (opts.autoplay) startInlinePlayback();
     }
 
@@ -843,14 +786,14 @@
       currentSeason = null;
       document.getElementById('playerModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
-      if (!fromPopstate && history.state && history.state.streamsvModal) history.back();
+      if (!fromPopstate && history.state?.streamsvModal) history.back();
     }
 
     window.addEventListener('popstate', () => {
       if (!document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal(true);
     });
     document.addEventListener('keydown', (e) => {
-      if (!document.getElementById('playerModal').classList.contains('hidden') && e.key === 'Escape') closePlayerModal();
+      if (e.key === 'Escape' && !document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal();
     });
 
     async function syncRemoteCatalog() {
@@ -861,30 +804,25 @@
         const data = await res.json();
         const items = Array.isArray(data) ? data : data.items;
         if (!Array.isArray(items) || !items.length) throw new Error();
-
         if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length) categories = data.categories;
         if (!Array.isArray(data) && data.synopses && typeof data.synopses === 'object') titlesSynopses = { ...titlesSynopses, ...data.synopses };
-
         catalogItems = items;
         lsSet(LS_CATALOG_CACHE, { items, categories, synopses: titlesSynopses });
-        renderCategories();
-        setupHeroSlides();
-        renderCatalog();
         statusEl.textContent = 'Catálogo sincronizado';
       } catch (e) {
         const cached = lsGet(LS_CATALOG_CACHE, null);
-        if (cached && Array.isArray(cached.items) && cached.items.length) {
+        if (cached?.items?.length) {
           catalogItems = cached.items;
           if (Array.isArray(cached.categories)) categories = cached.categories;
           if (cached.synopses) titlesSynopses = cached.synopses;
-          renderCategories();
-          setupHeroSlides();
-          renderCatalog();
           statusEl.textContent = 'Catálogo en caché';
         } else {
           statusEl.textContent = 'Sin catálogo local';
         }
       }
+      renderCategories();
+      setupHeroSlides();
+      renderCatalog();
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -903,7 +841,6 @@
     }
 
     document.getElementById('searchInput').addEventListener('input', renderCatalog);
-
     renderCategories();
     syncRemoteCatalog();
   </script>
