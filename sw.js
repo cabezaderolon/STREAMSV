@@ -1,10 +1,7 @@
-const CACHE_NAME = 'streamsv-v18';
+const CACHE_NAME = 'streamsv-v20';
 const ASSETS = ['./', './index.html', './catalog.json', './covers.js'];
 
 self.addEventListener('install', (event) => {
-  // Cada archivo se guarda por separado: si uno falta, los demás se instalan igual.
-  // Ya no se llama a skipWaiting() aquí: así la web muestra "Nueva versión disponible"
-  // y no se recarga sola mientras alguien está viendo un capítulo.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {})))
