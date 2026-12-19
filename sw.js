@@ -13,7 +13,7 @@ const ASSETS = [
   './laeradehielo1.jpg',
   './laeradehielo2.jpg',
   './spider-man-brand-new-day.jpg',
-  './valiente.jpg',
+  './valiente.jpg'
 ];
 
 self.addEventListener('install', (event) => {
