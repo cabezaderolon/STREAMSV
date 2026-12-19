@@ -352,8 +352,9 @@
     }
     function coverFor(item) {
       if (item.cover) {
-        if (String(item.cover).startsWith('./') || String(item.cover).startsWith('data:image/svg+xml')) return item.cover;
-        return item.cover.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
+        const raw = String(item.cover);
+        if (raw.startsWith('./') || raw.startsWith('data:image/svg+xml')) return raw;
+        return raw.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
       }
       const cached = getCachedPlaylist(item);
       if (cached && cached.length) return ytFrameUrl(cached[0]);
