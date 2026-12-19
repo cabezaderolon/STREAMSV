@@ -1,16 +1,5 @@
 (function () {
   const VER = 'v39';
-  const EXTRA_COVERS = {
-    'friends': `./friends.jpg?v=${VER}`,
-    'onegai-my-melody-temp-1': `./my-melody.jpg`,
-    'no-game-no-life': `./nogamenolife.jpg?v=${VER}`,
-    'death-note': `./death-note.jpg?v=${VER}`,
-    'barbie-princesa-de-la-isla': `./barbielaprincesadelaisla.jpg?v=${VER}`,
-    'la-era-de-hielo-1': `./laeradehielo1.jpg?v=${VER}`,
-    'la-era-de-hielo-2': `./laeradehielo2.jpg?v=${VER}`,
-    'spider-man-brand-new-day': `./​spider-man-brand-new-day.jpg`,
-    'spider-man-un-nuevo-universo': './​spider-man-brand-new-day.jpg'
-  };
 
   const EXTRA_SYNOPSES = {
     'spider-man-brand-new-day': 'Peter Parker enfrenta una nueva etapa como Spider-Man entre alianzas inesperadas, amenazas callejeras y el peso de su identidad.'
