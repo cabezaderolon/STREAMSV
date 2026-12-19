@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v14';
+const CACHE_NAME = 'streamsv-v16';
 const ASSETS = ['./', './index.html', './catalog.json'];
 
 self.addEventListener('install', (event) => {
