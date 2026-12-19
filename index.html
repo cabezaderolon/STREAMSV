@@ -297,6 +297,7 @@
 
     function handleThumbError(img) {
       const src = img.getAttribute('src') || '';
+      if (src.startsWith('data:image/svg+xml')) return;
       if (src.includes('maxresdefault.jpg')) {
         img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg');
         return;
@@ -311,10 +312,7 @@
       }
     }
 
-    function ytFrameUrl(id) {
-      return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-    }
-
+    function ytFrameUrl(id) { return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; }
     function extractYouTubeId(url) {
       const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : null;
@@ -340,6 +338,7 @@
     }
     function coverFor(item) {
       if (item.cover) {
+        if (String(item.cover).startsWith('data:image/svg+xml')) return item.cover;
         return item.cover.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
       }
       const cached = getCachedPlaylist(item);
@@ -356,7 +355,13 @@
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
       if (cached && cached.length) return `${cached.length} eps.`;
-      if (Array.isArray(item.seasons) && item.seasons.length) return `Temp 1–${item.seasons.length}`;
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        if (item.seasons.length === 1) {
+          const count = Array.isArray(item.seasons[0].episodes) ? item.seasons[0].episodes.length : 0;
+          return count ? `${count} eps.` : 'Temp 1';
+        }
+        return `Temp 1–${item.seasons.length}`;
+      }
       const eps = getFirstEpisodesFromItem(item);
       if (eps.length) return `${eps.length} eps.`;
       return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
@@ -413,13 +418,13 @@
 
     function cardTemplate(item) {
       return `
-        <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
+        <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative shrink-0 w-44 sm:w-56 md:w-auto snap-start rounded-md overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
           <div class="relative aspect-video">
             <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
-            <span class="absolute top-2 left-2 bg-black/75 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
-            <div class="absolute inset-x-0 bottom-0 p-3">
-              <h3 class="text-sm font-bold text-white line-clamp-2">${escapeHtml(item.title)}</h3>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
+            <span class="absolute top-2 left-2 bg-black/80 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
+            <div class="absolute inset-x-0 bottom-0 p-2.5">
+              <h3 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow">${escapeHtml(item.title)}</h3>
             </div>
           </div>
         </div>
@@ -446,7 +451,7 @@
                 <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(cat)}</h3>
                 <button onclick="selectCategory('${escapeHtml(cat)}')" class="text-xs font-bold text-neutral-300 hover:text-white cursor-pointer">Ver todo ›</button>
               </div>
-              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-x-auto md:overflow-visible scrollbar-hide pb-2">
+              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-x-auto md:overflow-visible scrollbar-hide pb-2 snap-x snap-mandatory">
                 ${items.map(cardTemplate).join('')}
               </div>
             </section>
@@ -566,9 +571,7 @@
             events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
           });
           ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
-        } catch (e) {
-          showPlayerFailureOverlay(item.playlistUrl);
-        }
+        } catch (e) { showPlayerFailureOverlay(item.playlistUrl); }
       };
       let waited = 0;
       ytWaitTimer = setInterval(() => {
@@ -627,9 +630,7 @@
       if (manualEpisodes.length) { selectManualEpisode(activeManualIndex - 1, true); return; }
       if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i > 0) ytPlayer.playVideoAt(i - 1); }
     }
-    function onYtError() {
-      showPlayerFailureOverlay(currentItem && currentItem.playlistUrl ? currentItem.playlistUrl : '');
-    }
+    function onYtError() { showPlayerFailureOverlay(currentItem && currentItem.playlistUrl ? currentItem.playlistUrl : ''); }
 
     function renderSingleSource(url, title, opts = {}) {
       const container = document.getElementById('videoContainer');
@@ -640,10 +641,7 @@
       container.classList.remove('hidden');
       document.getElementById('stopInlineBtn').classList.remove('hidden');
 
-      if (!url) {
-        showPlayerFailureOverlay('');
-        return;
-      }
+      if (!url) { showPlayerFailureOverlay(''); return; }
 
       const ytId = extractYouTubeId(url);
       if (ytId) {
@@ -655,14 +653,10 @@
         video.onerror = () => showPlayerFailureOverlay(url);
         if (window.Hls && Hls.isSupported()) {
           hlsInstance = new Hls();
-          hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-            if (data && data.fatal) showPlayerFailureOverlay(url);
-          });
+          hlsInstance.on(Hls.Events.ERROR, (_, data) => { if (data && data.fatal) showPlayerFailureOverlay(url); });
           hlsInstance.loadSource(url);
           hlsInstance.attachMedia(video);
-        } else {
-          video.src = url;
-        }
+        } else { video.src = url; }
       } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
         container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></video>`;
       } else {
@@ -681,9 +675,7 @@
           container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></iframe>`;
           if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
           setFallbackLink(url);
-        } catch (e) {
-          showPlayerFailureOverlay(url);
-        }
+        } catch (e) { showPlayerFailureOverlay(url); }
       }
     }
 
@@ -701,18 +693,14 @@
           document.getElementById('currentEpisodeLabel').textContent = `${prefix}${ep.title || 'Capítulo 1'}`;
           document.getElementById('episodeBar').classList.remove('hidden');
           renderSingleSource(ep.url, prefix + (ep.title || 'Capítulo 1'));
-        } else {
-          showPlayerFailureOverlay('');
-        }
+        } else { showPlayerFailureOverlay(''); }
       } else if (currentItem.playlistUrl) {
         startPlaylist(currentItem);
       } else if (currentItem.url) {
         document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
         document.getElementById('episodeBar').classList.remove('hidden');
         renderSingleSource(currentItem.url, currentItem.title);
-      } else {
-        showPlayerFailureOverlay('');
-      }
+      } else { showPlayerFailureOverlay(''); }
     }
 
     function stopInlinePlayback() { destroyPlayers(); }
@@ -778,10 +766,7 @@
         grid.innerHTML = '';
         document.getElementById('episodesLoading').classList.remove('hidden');
         const cached = getCachedPlaylist(item);
-        if (cached && cached.length) {
-          episodeIds = cached;
-          renderEpisodes();
-        }
+        if (cached && cached.length) { episodeIds = cached; renderEpisodes(); }
       } else {
         epSection.classList.add('hidden');
         renderSeasonsBar(null, 0);
@@ -804,19 +789,14 @@
       currentSeason = null;
       document.getElementById('playerModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
-      if (!fromPopstate && history.state && history.state.streamsvModal) {
-        history.back();
-      }
+      if (!fromPopstate && history.state && history.state.streamsvModal) history.back();
     }
 
     window.addEventListener('popstate', () => {
-      const modalOpen = !document.getElementById('playerModal').classList.contains('hidden');
-      if (modalOpen) closePlayerModal(true);
+      if (!document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal(true);
     });
-
     document.addEventListener('keydown', (e) => {
-      if (document.getElementById('playerModal').classList.contains('hidden')) return;
-      if (e.key === 'Escape') closePlayerModal();
+      if (!document.getElementById('playerModal').classList.contains('hidden') && e.key === 'Escape') closePlayerModal();
     });
 
     async function syncRemoteCatalog() {
@@ -825,16 +805,11 @@
         const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error();
         const data = await res.json();
-
         const items = Array.isArray(data) ? data : data.items;
         if (!Array.isArray(items) || !items.length) throw new Error();
 
-        if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length) {
-          categories = data.categories;
-        }
-        if (!Array.isArray(data) && data.synopses && typeof data.synopses === 'object') {
-          titlesSynopses = { ...titlesSynopses, ...data.synopses };
-        }
+        if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+        if (!Array.isArray(data) && data.synopses && typeof data.synopses === 'object') titlesSynopses = { ...titlesSynopses, ...data.synopses };
 
         catalogItems = items;
         lsSet(LS_CATALOG_CACHE, { items, categories, synopses: titlesSynopses });
@@ -870,9 +845,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
 
     document.getElementById('searchInput').addEventListener('input', renderCatalog);
