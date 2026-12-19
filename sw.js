@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v30';
+const CACHE_NAME = 'streamsv-v31';
 const ASSETS = [
   './',
   './index.html',
@@ -43,14 +43,15 @@ self.addEventListener('fetch', (event) => {
   if (parsed.origin !== self.location.origin) return;
 
   const path = parsed.pathname;
-  const isDocOrCatalog =
+  const isDocCatalogOrCover =
     event.request.mode === 'navigate' ||
     path.endsWith('/catalog.json') ||
     path.endsWith('/covers.js') ||
     path.endsWith('/index.html') ||
-    path.endsWith('/manifest.json');
+    path.endsWith('/manifest.json') ||
+    /\.(jpe?g|png|webp)$/i.test(path);
 
-  if (isDocOrCatalog) {
+  if (isDocCatalogOrCover) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((res) => {
