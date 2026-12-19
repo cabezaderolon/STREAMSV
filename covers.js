@@ -1,9 +1,9 @@
 (function () {
   const EXTRA_COVERS = {
-    'death-note': 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1280&q=80',
-    'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=80',
-    'la-era-de-hielo-1': 'https://i.ytimg.com/vi/EgO7nlihBck/hqdefault.jpg',
-    'la-era-de-hielo-2': 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/hqdefault.jpg'
+    'death-note': 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1280&q=85',
+    'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
+    'la-era-de-hielo-1': 'https://i.ytimg.com/vi/EgO7nlihBck/maxresdefault.jpg',
+    'la-era-de-hielo-2': 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/maxresdefault.jpg'
   };
 
   const MEGA_OVERRIDES = {
@@ -11,6 +11,11 @@
     'la-era-de-hielo-2': 'https://mega.nz/file/q7AUQara#0Jl3i79PBa45qZg59-BycSSvD75rbrp59GVMtbKsA54',
     'spider-man-un-nuevo-universo': 'https://mega.nz/file/27p2HLLR#GI2L1PfLTXLnyz1uE5osXwRbslAue7oOdrOa3ibPNRw'
   };
+
+  function upgradeYtThumb(url) {
+    if (!url || typeof url !== 'string') return url;
+    return url.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
+  }
 
   function applyCatalogPatch() {
     if (typeof catalogItems === 'undefined' || !Array.isArray(catalogItems)) return;
@@ -43,8 +48,10 @@
         item.url = MEGA_OVERRIDES[item.id];
         item.badge = 'MEGA';
       }
-      if (!item.cover && EXTRA_COVERS[item.id]) {
+      if (EXTRA_COVERS[item.id]) {
         item.cover = EXTRA_COVERS[item.id];
+      } else if (item.cover) {
+        item.cover = upgradeYtThumb(item.cover);
       }
     });
   }
