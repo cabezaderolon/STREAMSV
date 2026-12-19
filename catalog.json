@@ -54,7 +54,7 @@
       "title": "Onegai My Melody Temp 1",
       "category": "Series",
       "badge": "224 eps.",
-      "cover": "./my-melody.jpg",
+      "cover": `./my-melody.jpg`,
       "playlistUrl": "https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6"
     },
     {
@@ -335,7 +335,7 @@
       "title": "La Era de Hielo 1",
       "category": "Animadas",
       "badge": "MEGA",
-      "cover": "https://i.ytimg.com/vi/EgO7nlihBck/hqdefault.jpg",
+      "cover": "./laeradehielo1",
       "url": "https://mega.nz/file/KywTgCZB#AMPZ9bFd2HkgNoQzGyiPvscBm0GMsr4krGIi2OZt5Ng"
     },
     {
@@ -343,7 +343,7 @@
       "title": "La Era de Hielo 2",
       "category": "Animadas",
       "badge": "MEGA",
-      "cover": "https://i.ytimg.com/vi/XEEr3ZUn6Ww/hqdefault.jpg",
+      "cover": "./laeradehielo2",
       "url": "https://mega.nz/file/q7AUQara#0Jl3i79PBa45qZg59-BycSSvD75rbrp59GVMtbKsA54"
     },
     {
