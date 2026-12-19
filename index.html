@@ -32,16 +32,16 @@
 
     .nf-nav {
       padding-top: env(safe-area-inset-top, 0px);
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.88) 75%, rgba(20, 20, 20, 0.4) 100%);
+      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.9) 75%, rgba(20, 20, 20, 0.5) 100%);
     }
 
     .nf-hero-bottom {
       background: linear-gradient(
         to top,
         #141414 0%,
-        rgba(20, 20, 20, 0.92) 32%,
-        rgba(20, 20, 20, 0.45) 68%,
-        rgba(20, 20, 20, 0.15) 100%
+        rgba(20, 20, 20, 0.96) 36%,
+        rgba(20, 20, 20, 0.62) 68%,
+        rgba(20, 20, 20, 0.22) 100%
       );
     }
 
@@ -49,8 +49,8 @@
       background: linear-gradient(
         to right,
         #141414 0%,
-        rgba(20, 20, 20, 0.85) 42%,
-        rgba(20, 20, 20, 0.25) 75%,
+        rgba(20, 20, 20, 0.88) 45%,
+        rgba(20, 20, 20, 0.35) 78%,
         transparent 100%
       );
     }
@@ -63,11 +63,20 @@
     .nf-btn-red:hover { background-color: var(--nf-red-hover); }
 
     .nf-btn-dark {
-      background-color: rgba(109, 109, 110, 0.7);
+      background-color: rgba(109, 109, 110, 0.72);
       color: #fff;
       transition: background-color 0.2s ease;
     }
-    .nf-btn-dark:hover { background-color: rgba(109, 109, 110, 0.45); }
+    .nf-btn-dark:hover { background-color: rgba(109, 109, 110, 0.48); }
+
+    #mediaStage:fullscreen,
+    #mediaStage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      background: #000;
+    }
 
     #videoContainer iframe,
     #videoContainer video {
@@ -120,16 +129,16 @@
     </div>
   </div>
 
-  <section id="heroSection" class="relative w-full min-h-[420px] h-[58vh] max-h-[620px] overflow-hidden select-none">
+  <section id="heroSection" class="relative w-full h-[460px] sm:h-[540px] overflow-hidden select-none bg-[#141414]">
     <img id="heroBackdrop" src="" alt="" decoding="async"
       class="w-full h-full object-cover object-center" />
     <div class="nf-hero-side absolute inset-0"></div>
     <div class="nf-hero-bottom absolute inset-0"></div>
 
-    <div class="relative z-10 max-w-[1440px] mx-auto h-full px-4 sm:px-8 pb-8 flex flex-col justify-end">
-      <div class="max-w-xl space-y-3">
+    <div class="absolute inset-0 z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pb-7 flex flex-col justify-end">
+      <div class="max-w-xl space-y-2.5">
         <div class="flex items-center gap-2">
-          <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Serie</span>
+          <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Destacado</span>
           <span id="heroBadge" class="text-xs font-bold text-neutral-200"></span>
           <span id="heroCategory" class="text-xs text-neutral-400"></span>
         </div>
@@ -150,11 +159,11 @@
         </div>
       </div>
 
-      <div class="mt-5 flex items-center justify-between gap-4">
+      <div class="mt-4 flex items-center justify-between gap-4">
         <div id="heroDots" class="flex items-center gap-2"></div>
         <div class="flex items-center gap-2">
-          <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white cursor-pointer">‹</button>
-          <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white cursor-pointer">›</button>
+          <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">‹</button>
+          <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">›</button>
         </div>
       </div>
     </div>
@@ -202,6 +211,11 @@
             <button id="stopInlineBtn" onclick="stopInlinePlayback()"
               class="hidden px-4 py-2.5 rounded nf-btn-dark font-bold text-sm cursor-pointer">
               Ver portada
+            </button>
+
+            <button id="fullscreenRotateBtn" onclick="toggleFullscreenLandscape()"
+              class="px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
+              Pantalla completa
             </button>
 
             <button id="noSandboxBtn" onclick="reloadExternalWithoutSandbox()"
@@ -338,7 +352,7 @@
     }
     function coverFor(item) {
       if (item.cover) {
-        if (String(item.cover).startsWith('data:image/svg+xml')) return item.cover;
+        if (String(item.cover).startsWith('./') || String(item.cover).startsWith('data:image/svg+xml')) return item.cover;
         return item.cover.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
       }
       const cached = getCachedPlaylist(item);
@@ -386,12 +400,14 @@
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
     function setupHeroSlides() {
+      const featuredIds = ['friends', 'onegai-my-melody-temp-1', 'death-note', 'spider-man-brand-new-day'];
+      const picked = featuredIds.map(id => allItems().find(i => i.id === id)).filter(Boolean);
       const series = allItems().filter(i => i.category === 'Series' || i.category === 'Anime');
-      heroSlides = series.length ? series : allItems().slice(0, 3);
+      heroSlides = picked.length ? picked : (series.length ? series : allItems().slice(0, 4));
       heroIndex = 0;
       renderHero();
       clearInterval(heroTimer);
-      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 8000);
+      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 7000);
     }
 
     function renderHero() {
@@ -411,7 +427,7 @@
       document.getElementById('heroDots').innerHTML = heroSlides.map((_, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
     }
     function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
-    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 8000); } }
+    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 7000); } }
     function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
     function playHeroItem() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id, { autoplay: true }); }
     function openDetailsFromHero() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id); }
@@ -461,6 +477,42 @@
         container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${filtered.map(cardTemplate).join('')}</div>`;
       }
     }
+
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (e) {}
+    }
+
+    function unlockOrientationSafe() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    async function toggleFullscreenLandscape() {
+      const stage = document.getElementById('mediaStage');
+      if (!stage) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+        if (req) await req.call(stage);
+        await lockLandscapeSafe();
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) await exit.call(document);
+        unlockOrientationSafe();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) unlockOrientationSafe();
+    });
 
     function setFallbackLink(url) {
       const link = document.getElementById('directFallbackLink');
@@ -784,6 +836,7 @@
     }
 
     function closePlayerModal(fromPopstate = false) {
+      unlockOrientationSafe();
       destroyPlayers();
       currentItem = null;
       currentSeason = null;
