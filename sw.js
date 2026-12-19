@@ -1,5 +1,11 @@
-const CACHE_NAME = 'streamsv-v20';
-const ASSETS = ['./', './index.html', './catalog.json', './covers.js'];
+const CACHE_NAME = 'streamsv-v21';
+const ASSETS = [
+  './',
+  './index.html',
+  './catalog.json',
+  './covers.js',
+  './manifest.json'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -7,13 +13,16 @@ self.addEventListener('install', (event) => {
       Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {})))
     )
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -26,12 +35,16 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const url = event.request.url;
+  const parsed = new URL(event.request.url);
+  if (parsed.origin !== self.location.origin) return;
+
+  const path = parsed.pathname;
   const isDocOrCatalog =
     event.request.mode === 'navigate' ||
-    url.endsWith('/catalog.json') ||
-    url.endsWith('/covers.js') ||
-    url.endsWith('/index.html');
+    path.endsWith('/catalog.json') ||
+    path.endsWith('/covers.js') ||
+    path.endsWith('/index.html') ||
+    path.endsWith('/manifest.json');
 
   if (isDocOrCatalog) {
     event.respondWith(
@@ -43,12 +56,28 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return Response.error();
+        })
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      });
+    })
   );
 });
