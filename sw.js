@@ -1,11 +1,15 @@
-const CACHE_NAME = 'streamsv-v16';
-const ASSETS = ['./', './index.html', './catalog.json'];
+const CACHE_NAME = 'streamsv-v15';
+const ASSETS = ['./', './index.html', './catalog.json', './covers.js'];
 
 self.addEventListener('install', (event) => {
+  // Cada archivo se guarda por separado: si uno falta, los demás se instalan igual.
+  // Ya no se llama a skipWaiting() aquí: así la web muestra "Nueva versión disponible"
+  // y no se recarga sola mientras alguien está viendo un capítulo.
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {})))
+    )
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,17 +29,21 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  const url = event.request.url;
   const isDocOrCatalog =
     event.request.mode === 'navigate' ||
-    event.request.url.endsWith('/catalog.json') ||
-    event.request.url.endsWith('/index.html');
+    url.endsWith('/catalog.json') ||
+    url.endsWith('/covers.js') ||
+    url.endsWith('/index.html');
 
   if (isDocOrCatalog) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))
