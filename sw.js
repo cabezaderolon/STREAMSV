@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v39';
+const CACHE_NAME = 'streamsv-v40';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const ASSETS = [
   './barbielaprincesadelaisla.jpg',
   './laeradehielo1.jpg',
   './laeradehielo2.jpg',
-  './spider-man-brand-new-day.jpg'
+  './spider-man-brand-new-day.jpg',
+  './valiente.jpg',
 ];
 
 self.addEventListener('install', (event) => {
