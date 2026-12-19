@@ -1,5 +1,5 @@
 (function () {
-  const VER = 'v41';
+  const VER = 'v42';
 
   const EXTRA_COVERS = {
     'friends': `./friends.jpg?v=${VER}`,
@@ -10,7 +10,7 @@
     'la-era-de-hielo-1': `./laeradehielo1.jpg?v=${VER}`,
     'la-era-de-hielo-2': `./laeradehielo2.jpg?v=${VER}`,
     'valiente-2012': `./valiente.jpg?v=${VER}`,
-    'spider-man-un-nuevo-universo': `./spider-man-un-nuevo-universo.jpg?v=${VER}`
+    'spider-man-un-nuevo-universo': `./spider-man-brand-new-day.jpg?v=${VER}`
   };
 
   const MEGA_OVERRIDES = {
@@ -32,7 +32,6 @@
   function applyCatalogPatch() {
     if (typeof catalogItems === 'undefined' || !Array.isArray(catalogItems)) return;
 
-    // Eliminar spider-man-brand-new-day si quedó en caché o en algún array previo
     for (let i = catalogItems.length - 1; i >= 0; i--) {
       if (catalogItems[i].id === 'spider-man-brand-new-day') {
         catalogItems.splice(i, 1);
@@ -66,7 +65,6 @@
         item.url = MEGA_OVERRIDES[item.id];
         item.badge = 'MEGA';
       }
-      // Prioriza la portada local definida en catalog.json (o EXTRA_COVERS) sin pisar tus portadas de YouTube/externas
       if (EXTRA_COVERS[item.id]) {
         item.cover = EXTRA_COVERS[item.id];
       } else if (item.cover && !String(item.cover).startsWith('./')) {
