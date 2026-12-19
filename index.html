@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141414" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <title>STREAMSV</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script defer src="https://www.youtube.com/iframe_api"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -27,7 +31,8 @@
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
     .nf-nav {
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.78) 70%, transparent 100%);
+      padding-top: env(safe-area-inset-top, 0px);
+      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.88) 75%, rgba(20, 20, 20, 0.4) 100%);
     }
 
     .nf-hero-bottom {
@@ -116,7 +121,7 @@
   </div>
 
   <section id="heroSection" class="relative w-full min-h-[420px] h-[58vh] max-h-[620px] overflow-hidden select-none">
-    <img id="heroBackdrop" src="" alt="" onerror="this.onerror=null;this.src=PLACEHOLDER"
+    <img id="heroBackdrop" src="" alt="" decoding="async"
       class="w-full h-full object-cover object-center" />
     <div class="nf-hero-side absolute inset-0"></div>
     <div class="nf-hero-bottom absolute inset-0"></div>
@@ -175,7 +180,7 @@
 
       <div class="p-4 sm:p-6 space-y-5 flex-1">
         <div id="mediaStage" class="relative w-full aspect-video rounded-lg overflow-hidden bg-black ring-1 ring-white/10">
-          <img id="infoCover" src="" alt="" onerror="this.onerror=null;this.src=PLACEHOLDER"
+          <img id="infoCover" src="" alt="" decoding="async"
             class="w-full h-full object-cover" />
           <div id="videoContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
         </div>
@@ -255,11 +260,12 @@
   </footer>
 
   <script>
+    const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
     const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
     const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v2';
-    const PLACEHOLDER = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#181818"/><polygon points="600,290 600,430 715,360" fill="#e50914"/></svg>');
+    const FALLBACK_FRAME = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1280&q=85';
 
     function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -289,6 +295,26 @@
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function synopsisFor(item) { return (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`; }
 
+    function handleThumbError(img) {
+      const src = img.getAttribute('src') || '';
+      if (src.includes('maxresdefault.jpg')) {
+        img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg');
+        return;
+      }
+      if (src.includes('sddefault.jpg')) {
+        img.src = src.replace('sddefault.jpg', 'hqdefault.jpg');
+        return;
+      }
+      if (src !== FALLBACK_FRAME) {
+        img.onerror = null;
+        img.src = FALLBACK_FRAME;
+      }
+    }
+
+    function ytFrameUrl(id) {
+      return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    }
+
     function extractYouTubeId(url) {
       const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : null;
@@ -313,17 +339,19 @@
       return Array.isArray(item.episodes) ? item.episodes : [];
     }
     function coverFor(item) {
-      if (item.cover) return item.cover;
+      if (item.cover) {
+        return item.cover.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
+      }
       const cached = getCachedPlaylist(item);
-      if (cached && cached.length) return `https://i.ytimg.com/vi/${cached[0]}/hqdefault.jpg`;
+      if (cached && cached.length) return ytFrameUrl(cached[0]);
       const eps = getFirstEpisodesFromItem(item);
       if (eps.length) {
         const yt = extractYouTubeId(eps[0].url || '');
-        if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+        if (yt) return ytFrameUrl(yt);
       }
       const yt = extractYouTubeId(item.url || '');
-      if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
-      return PLACEHOLDER;
+      if (yt) return ytFrameUrl(yt);
+      return FALLBACK_FRAME;
     }
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
@@ -369,6 +397,7 @@
       const item = heroSlides[heroIndex % heroSlides.length];
       const bg = document.getElementById('heroBackdrop');
       bg.alt = item.title;
+      bg.onerror = () => handleThumbError(bg);
       bg.src = coverFor(item);
       document.getElementById('heroBadge').textContent = badgeFor(item);
       document.getElementById('heroCategory').textContent = item.category;
@@ -386,7 +415,7 @@
       return `
         <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
           <div class="relative aspect-video">
-            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover" />
+            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
             <span class="absolute top-2 left-2 bg-black/75 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
             <div class="absolute inset-x-0 bottom-0 p-3">
@@ -451,10 +480,23 @@
       document.getElementById('episodeBar').classList.add('hidden');
     }
 
-    function showPlayerNotice(msg) {
+    function showPlayerNotice(msg = PLAYER_ERROR_MSG) {
       const el = document.getElementById('playerNotice');
       el.textContent = msg;
       el.classList.remove('hidden');
+    }
+
+    function showPlayerFailureOverlay(fallbackUrl = '') {
+      const container = document.getElementById('videoContainer');
+      container.classList.remove('hidden');
+      document.getElementById('stopInlineBtn').classList.remove('hidden');
+      showPlayerNotice(PLAYER_ERROR_MSG);
+      if (fallbackUrl) setFallbackLink(fallbackUrl);
+      container.innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#111]">
+          <p class="text-sm sm:text-base font-bold text-white max-w-md">${escapeHtml(PLAYER_ERROR_MSG)}</p>
+        </div>
+      `;
     }
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
@@ -482,7 +524,7 @@
       if (!manualEpisodes.length) {
         grid.innerHTML = '';
         document.getElementById('episodeNav').classList.add('hidden');
-        showPlayerNotice('Esta temporada aún no tiene capítulos cargados.');
+        showPlayerNotice(PLAYER_ERROR_MSG);
         return;
       }
       grid.innerHTML = manualEpisodes.map((ep, idx) => `<button onclick="selectManualEpisode(${idx}, true)" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span></button>`).join('');
@@ -502,12 +544,13 @@
       document.getElementById('episodeBar').classList.remove('hidden');
       if (autoplay) {
         if (ep.url) renderSingleSource(ep.url, prefix + (ep.title || `Capítulo ${idx + 1}`));
-        else showPlayerNotice('Este capítulo aún no tiene enlace asignado.');
+        else showPlayerFailureOverlay('');
       }
     }
 
     function startPlaylist(item) {
       const listId = extractPlaylistId(item.playlistUrl);
+      if (!listId) { showPlayerFailureOverlay(item.playlistUrl || ''); return; }
       document.getElementById('videoContainer').classList.remove('hidden');
       document.getElementById('stopInlineBtn').classList.remove('hidden');
       document.getElementById('episodeBar').classList.remove('hidden');
@@ -515,13 +558,17 @@
       const cached = lsGet(LS_PLAYLIST + listId, null);
       if (cached && cached.length) { episodeIds = cached; renderEpisodes(); }
       const create = () => {
-        const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
-        if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
-        ytPlayer = new YT.Player('ytPlayer', {
-          width: '100%', height: '100%', playerVars: vars,
-          events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
-        });
-        ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
+        try {
+          const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
+          if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+          ytPlayer = new YT.Player('ytPlayer', {
+            width: '100%', height: '100%', playerVars: vars,
+            events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
+          });
+          ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
+        } catch (e) {
+          showPlayerFailureOverlay(item.playlistUrl);
+        }
       };
       let waited = 0;
       ytWaitTimer = setInterval(() => {
@@ -531,8 +578,9 @@
     }
 
     function fallbackPlaylist(listId) {
-      document.getElementById('videoContainer').innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      showPlayerNotice('Modo básico de YouTube activo.');
+      const src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1`;
+      document.getElementById('videoContainer').innerHTML = `<iframe src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onerror="showPlayerFailureOverlay('https://www.youtube.com/playlist?list=${encodeURIComponent(listId)}')"></iframe>`;
+      showPlayerNotice(PLAYER_ERROR_MSG);
     }
 
     function syncPlaylist() {
@@ -579,11 +627,12 @@
       if (manualEpisodes.length) { selectManualEpisode(activeManualIndex - 1, true); return; }
       if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i > 0) ytPlayer.playVideoAt(i - 1); }
     }
-    function onYtError() { showPlayerNotice('No se pudo reproducir este video de YouTube aquí.'); }
+    function onYtError() {
+      showPlayerFailureOverlay(currentItem && currentItem.playlistUrl ? currentItem.playlistUrl : '');
+    }
 
     function renderSingleSource(url, title, opts = {}) {
       const container = document.getElementById('videoContainer');
-      const ytId = extractYouTubeId(url);
       currentExternal = null;
       document.getElementById('playerNotice').classList.add('hidden');
       document.getElementById('noSandboxBtn').classList.add('hidden');
@@ -591,31 +640,50 @@
       container.classList.remove('hidden');
       document.getElementById('stopInlineBtn').classList.remove('hidden');
 
+      if (!url) {
+        showPlayerFailureOverlay('');
+        return;
+      }
+
+      const ytId = extractYouTubeId(url);
       if (ytId) {
         setFallbackLink(toWatchYouTubeUrl(url));
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      } else if (url && url.includes('.m3u8')) {
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen onerror="showPlayerFailureOverlay('${escapeHtml(toWatchYouTubeUrl(url))}')"></iframe>`;
+      } else if (url.includes('.m3u8')) {
         container.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
         const video = document.getElementById('hlsVideo');
-        if (Hls.isSupported()) { hlsInstance = new Hls(); hlsInstance.loadSource(url); hlsInstance.attachMedia(video); }
-        else video.src = url;
-      } else if (url && /\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-        container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
-      } else if (url) {
-        const u = new URL(url);
-        let embedUrl = url;
-        if (/mega\.nz$/i.test(u.hostname)) {
-          const m = u.pathname.match(/^\/file\/([^/#]+)\/?$/i);
-          if (m) embedUrl = `${u.origin}/embed/${m[1]}${u.hash}`;
-        } else if (/hgcloud\.to$/i.test(u.hostname)) {
-          const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
-          if (m) embedUrl = `${u.origin}/e/${m[1]}`;
+        video.onerror = () => showPlayerFailureOverlay(url);
+        if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+            if (data && data.fatal) showPlayerFailureOverlay(url);
+          });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(video);
+        } else {
+          video.src = url;
         }
-        currentExternal = { url, title };
-        const sandbox = opts.noSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
-        container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
-        if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
-        setFallbackLink(url);
+      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></video>`;
+      } else {
+        try {
+          const u = new URL(url);
+          let embedUrl = url;
+          if (/mega\.nz$/i.test(u.hostname)) {
+            const m = u.pathname.match(/^\/file\/([^/#]+)\/?$/i);
+            if (m) embedUrl = `${u.origin}/embed/${m[1]}${u.hash}`;
+          } else if (/hgcloud\.to$/i.test(u.hostname)) {
+            const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
+            if (m) embedUrl = `${u.origin}/e/${m[1]}`;
+          }
+          currentExternal = { url, title };
+          const sandbox = opts.noSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
+          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></iframe>`;
+          if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+          setFallbackLink(url);
+        } catch (e) {
+          showPlayerFailureOverlay(url);
+        }
       }
     }
 
@@ -633,6 +701,8 @@
           document.getElementById('currentEpisodeLabel').textContent = `${prefix}${ep.title || 'Capítulo 1'}`;
           document.getElementById('episodeBar').classList.remove('hidden');
           renderSingleSource(ep.url, prefix + (ep.title || 'Capítulo 1'));
+        } else {
+          showPlayerFailureOverlay('');
         }
       } else if (currentItem.playlistUrl) {
         startPlaylist(currentItem);
@@ -640,6 +710,8 @@
         document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
         document.getElementById('episodeBar').classList.remove('hidden');
         renderSingleSource(currentItem.url, currentItem.title);
+      } else {
+        showPlayerFailureOverlay('');
       }
     }
 
@@ -663,7 +735,7 @@
       grid.innerHTML = related.map(r => `
         <div onclick="openPlayerModal('${escapeHtml(r.id)}')" class="group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
           <div class="relative aspect-video">
-            <img src="${escapeHtml(coverFor(r))}" alt="${escapeHtml(r.title)}" loading="lazy" class="w-full h-full object-cover" />
+            <img src="${escapeHtml(coverFor(r))}" alt="${escapeHtml(r.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
             <div class="absolute inset-x-0 bottom-0 p-2.5">
               <h4 class="text-xs font-bold text-white line-clamp-2">${escapeHtml(r.title)}</h4>
@@ -688,7 +760,9 @@
       document.getElementById('modalCategory').textContent = item.category;
       document.getElementById('modalBadge').textContent = badgeFor(item);
       document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('infoCover').src = coverFor(item);
+      const coverEl = document.getElementById('infoCover');
+      coverEl.onerror = () => handleThumbError(coverEl);
+      coverEl.src = coverFor(item);
       document.getElementById('modalSynopsis').textContent = synopsisFor(item);
 
       const epSection = document.getElementById('episodesSection');
@@ -795,11 +869,17 @@
       deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
     }
 
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     document.getElementById('searchInput').addEventListener('input', renderCatalog);
 
     renderCategories();
     syncRemoteCatalog();
   </script>
-  <script src="./covers.js"></script>
+  <script defer src="./covers.js"></script>
 </body>
 </html>
