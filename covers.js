@@ -1,5 +1,5 @@
 (function () {
-  const VER = 'v40';
+  const VER = 'v41';
 
   const EXTRA_COVERS = {
     'friends': `./friends.jpg?v=${VER}`,
@@ -10,12 +10,7 @@
     'la-era-de-hielo-1': `./laeradehielo1.jpg?v=${VER}`,
     'la-era-de-hielo-2': `./laeradehielo2.jpg?v=${VER}`,
     'valiente-2012': `./valiente.jpg?v=${VER}`,
-    'spider-man-brand-new-day': `./spider-man-brand-new-day.jpg?v=${VER}`,
-    'spider-man-un-nuevo-universo': `./spider-man-brand-new-day.jpg?v=${VER}`,
-  };
-
-  const EXTRA_SYNOPSES = {
-    'spider-man-brand-new-day': 'Peter Parker enfrenta una nueva etapa como Spider-Man entre alianzas inesperadas, amenazas callejeras y el peso de su identidad.'
+    'spider-man-un-nuevo-universo': `./spider-man-un-nuevo-universo.jpg?v=${VER}`
   };
 
   const MEGA_OVERRIDES = {
@@ -37,24 +32,20 @@
   function applyCatalogPatch() {
     if (typeof catalogItems === 'undefined' || !Array.isArray(catalogItems)) return;
 
+    // Eliminar spider-man-brand-new-day si quedó en caché o en algún array previo
+    for (let i = catalogItems.length - 1; i >= 0; i--) {
+      if (catalogItems[i].id === 'spider-man-brand-new-day') {
+        catalogItems.splice(i, 1);
+      }
+    }
+    if (typeof titlesSynopses !== 'undefined' && titlesSynopses) {
+      delete titlesSynopses['spider-man-brand-new-day'];
+    }
+
     if (typeof categories !== 'undefined' && Array.isArray(categories) && !categories.includes('Anime')) {
       const idx = categories.indexOf('Series');
       categories.splice(idx >= 0 ? idx + 1 : 1, 0, 'Anime');
     }
-
-    if (typeof titlesSynopses !== 'undefined' && titlesSynopses) {
-      Object.assign(titlesSynopses, EXTRA_SYNOPSES);
-    }
-
-    ensureItem(catalogItems, {
-      id: 'spider-man-brand-new-day',
-      title: 'Spider-Man: Brand New Day',
-      category: 'Superhéroes',
-      badge: 'Pronto',
-      cover: EXTRA_COVERS['spider-man-brand-new-day'],
-      synopsis: EXTRA_SYNOPSES['spider-man-brand-new-day'],
-      url: ''
-    });
 
     ensureItem(catalogItems, {
       id: 'spider-man-un-nuevo-universo',
@@ -75,8 +66,12 @@
         item.url = MEGA_OVERRIDES[item.id];
         item.badge = 'MEGA';
       }
-      item.cover = EXTRA_COVERS[item.id] || (item.cover ? upgradeYtThumb(item.cover) : item.cover);
-      if (EXTRA_SYNOPSES[item.id] && !item.synopsis) item.synopsis = EXTRA_SYNOPSES[item.id];
+      // Prioriza la portada local definida en catalog.json (o EXTRA_COVERS) sin pisar tus portadas de YouTube/externas
+      if (EXTRA_COVERS[item.id]) {
+        item.cover = EXTRA_COVERS[item.id];
+      } else if (item.cover && !String(item.cover).startsWith('./')) {
+        item.cover = upgradeYtThumb(item.cover);
+      }
     });
   }
 
