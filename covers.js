@@ -8,8 +8,8 @@
     'barbie-princesa-de-la-isla': `./barbielaprincesadelaisla.jpg?v=${VER}`,
     'la-era-de-hielo-1': `./laeradehielo1.jpg?v=${VER}`,
     'la-era-de-hielo-2': `./laeradehielo2.jpg?v=${VER}`,
-    'spider-man-brand-new-day': `./spider-man-brand-new-day.jpg?v=${VER}`,
-    'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85'
+    'spider-man-brand-new-day': `./​spider-man-brand-new-day.jpg`,
+    'spider-man-un-nuevo-universo': './​spider-man-brand-new-day.jpg'
   };
 
   const EXTRA_SYNOPSES = {
