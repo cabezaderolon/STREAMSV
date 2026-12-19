@@ -3,7 +3,7 @@
     'friends': './friends.jpg',
     'onegai-my-melody-temp-1': './my-melody.jpg',
     'death-note': './death-note.jpg',
-    'spider-man-brand-new-day': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
+    'spider-man-brand-new-day': './spider-man-brand-new-day.jpg',
     'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85',
     'la-era-de-hielo-1': 'https://i.ytimg.com/vi/EgO7nlihBck/maxresdefault.jpg',
     'la-era-de-hielo-2': 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/maxresdefault.jpg'
