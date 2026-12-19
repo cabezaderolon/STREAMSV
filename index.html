@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#8b5cf6" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141414" />
   <title>STREAMSV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -11,104 +11,65 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --glass-border: rgba(196, 181, 253, 0.16);
-      --nf-fade: #07050c;
+      --nf-bg: #141414;
+      --nf-surface: #181818;
+      --nf-red: #e50914;
+      --nf-red-hover: #f6121d;
     }
 
-    body {
+    html, body {
+      background-color: var(--nf-bg);
+      color: #ffffff;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--nf-fade);
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.18), transparent 36%),
-        radial-gradient(circle at 82% 24%, rgba(168, 85, 247, 0.12), transparent 40%),
-        radial-gradient(circle at 50% 88%, rgba(109, 40, 217, 0.14), transparent 45%);
-      color: #f3f4f6;
     }
 
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .glass-panel {
-      background: linear-gradient(145deg, rgba(35, 25, 58, 0.84), rgba(14, 10, 24, 0.92));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 14px 34px rgba(0, 0, 0, 0.6);
+    .nf-nav {
+      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.78) 70%, transparent 100%);
     }
 
-    .glass-btn {
-      background: linear-gradient(145deg, rgba(46, 33, 76, 0.78), rgba(18, 13, 31, 0.9));
-      border: 1px solid rgba(196, 181, 253, 0.2);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 6px 18px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .glass-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: rgba(192, 132, 252, 0.6);
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
-    }
-
-    .glass-btn-active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(168, 85, 247, 0.32));
-      border: 1px solid rgba(216, 180, 254, 0.8);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.35),
-        0 0 22px rgba(139, 92, 246, 0.5);
-      color: #ffffff;
-    }
-
-    .glass-input {
-      background: rgba(15, 11, 26, 0.86);
-      border: 1px solid rgba(196, 181, 253, 0.2);
-    }
-
-    .glass-input:focus {
-      outline: none;
-      border-color: rgba(192, 132, 252, 0.8);
-      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
-    }
-
-    .card-hover {
-      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
-    }
-
-    .card-hover:hover {
-      transform: translateY(-5px) scale(1.02);
-      border-color: rgba(192, 132, 252, 0.6);
-      box-shadow: 0 18px 36px -12px rgba(139, 92, 246, 0.45);
-    }
-
-    .hero-vignette-bottom {
+    .nf-hero-bottom {
       background: linear-gradient(
         to top,
-        var(--nf-fade) 0%,
-        rgba(7, 5, 12, 0.88) 28%,
-        rgba(7, 5, 12, 0.35) 62%,
-        rgba(7, 5, 12, 0.12) 100%
+        #141414 0%,
+        rgba(20, 20, 20, 0.92) 32%,
+        rgba(20, 20, 20, 0.45) 68%,
+        rgba(20, 20, 20, 0.15) 100%
       );
     }
 
-    .hero-vignette-side {
+    .nf-hero-side {
       background: linear-gradient(
         to right,
-        var(--nf-fade) 0%,
-        rgba(7, 5, 12, 0.82) 38%,
-        rgba(7, 5, 12, 0.25) 72%,
+        #141414 0%,
+        rgba(20, 20, 20, 0.85) 42%,
+        rgba(20, 20, 20, 0.25) 75%,
         transparent 100%
       );
     }
 
-    .nf-top-grad {
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+    .nf-btn-red {
+      background-color: var(--nf-red);
+      color: #fff;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .nf-btn-red:hover { background-color: var(--nf-red-hover); }
+
+    .nf-btn-dark {
+      background-color: rgba(109, 109, 110, 0.7);
+      color: #fff;
+      transition: background-color 0.2s ease;
+    }
+    .nf-btn-dark:hover { background-color: rgba(109, 109, 110, 0.45); }
+
+    .nf-top-hud {
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
     }
 
-    .nf-bottom-grad {
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 62%, transparent 100%);
+    .nf-bottom-hud {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.75) 65%, transparent 100%);
     }
 
     #videoContainer iframe,
@@ -129,187 +90,174 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-[#141414] text-white">
 
-  <!-- NAVBAR -->
-  <header id="mainHeader" class="sticky top-0 z-40 transition-colors duration-300 bg-[#07050c]/80 backdrop-blur-xl border-b border-purple-300/10">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-
-      <div class="flex items-center gap-6">
-        <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 group select-none">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#c084fc] via-[#8b5cf6] to-[#6d28d9] p-2 shadow-lg shadow-purple-600/35 border border-purple-200/35 group-hover:scale-105 transition-transform flex items-center justify-center">
-            <svg viewBox="0 0 64 64" class="w-full h-full fill-white">
-              <path d="M32 6C17.64 6 6 17.64 6 32s11.64 26 26 26c9.85 0 18.42-5.48 22.83-13.56-3.42 3.1-7.96 4.98-12.95 4.98-10.65 0-19.28-8.63-19.28-19.28 0-8.98 6.14-16.52 14.46-18.67A26.2 26.2 0 0 0 32 6z"/>
-              <polygon points="33,22 48,31 33,40" />
-            </svg>
-          </div>
-          <span class="text-sm sm:text-base font-extrabold tracking-[0.22em] text-white uppercase">STREAMSV</span>
+  <!-- NAVBAR NETFLIX -->
+  <header id="mainHeader" class="sticky top-0 z-40 nf-nav backdrop-blur-md border-b border-white/10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-6 min-w-0">
+        <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 select-none shrink-0">
+          <span class="text-xl sm:text-2xl font-black tracking-[0.14em] text-[#e50914] uppercase">STREAMSV</span>
         </a>
-
         <nav class="hidden lg:flex items-center gap-2" id="categoryBar"></nav>
       </div>
 
-      <div class="flex items-center gap-3 flex-1 lg:flex-initial max-w-md justify-end">
+      <div class="flex items-center gap-2.5 flex-1 lg:flex-initial max-w-md justify-end">
         <div class="relative flex-1 sm:w-64">
-          <input id="searchInput" type="text" placeholder="Buscar..."
-            class="w-full glass-input rounded-full py-1.5 pl-4 pr-9 text-sm text-white placeholder-purple-200/45 transition" />
-          <svg class="w-4 h-4 text-purple-300/80 absolute right-3 top-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <input id="searchInput" type="text" placeholder="Títulos, géneros, series..."
+            class="w-full bg-black/75 border border-white/25 focus:border-white rounded px-3.5 py-1.5 pr-9 text-sm text-white placeholder-neutral-400 outline-none transition" />
+          <svg class="w-4 h-4 text-neutral-300 absolute right-3 top-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </div>
 
         <button id="installPwaBtn" onclick="installPWA()"
-          class="hidden glass-btn-active text-white text-xs font-bold px-3.5 py-2 rounded-full transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12"></path>
-            <path d="m7 10 5 5 5-5"></path>
-            <path d="M5 21h14"></path>
-          </svg>
-          <span>Instalar App</span>
+          class="hidden nf-btn-red text-xs font-bold px-3.5 py-2 rounded cursor-pointer shrink-0">
+          Instalar App
         </button>
       </div>
     </div>
 
-    <div class="lg:hidden max-w-[1440px] mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBarMobile"></div>
+    <div class="lg:hidden max-w-[1440px] mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBarMobile"></div>
   </header>
 
-  <!-- AVISO PARA EL PÚBLICO -->
-  <div class="bg-purple-500/10 border-b border-purple-300/15 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 text-xs sm:text-sm text-purple-100/90 flex flex-wrap items-center justify-between gap-2">
+  <!-- AVISO -->
+  <div class="bg-[#1f1f1f] border-b border-white/10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-2 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-2">
       <span>
-        Para tener una mejor experiencia sin anuncios te recomendamos usar
-        <a href="https://brave.com/download/" target="_blank" rel="noopener noreferrer"
-          class="font-extrabold underline text-purple-300 hover:text-white transition">
-          Brave
-        </a>.
+        Para evitar anuncios en fuentes externas te recomendamos
+        <a href="https://brave.com/download/" target="_blank" rel="noopener noreferrer" class="font-bold underline text-white hover:text-[#e50914]">Brave</a>.
       </span>
-      <span id="catalogSyncStatus" class="text-xs text-purple-200/75">Catálogo local listo</span>
+      <span id="catalogSyncStatus" class="text-neutral-400">Catálogo local listo</span>
     </div>
   </div>
 
-  <!-- HERO DE SERIES ESTILO NETFLIX -->
-  <section id="heroSection" class="relative w-full h-[66vh] min-h-[430px] max-h-[640px] overflow-hidden select-none">
-    <img id="heroBackdrop" src="" alt=""
-      onerror="this.onerror=null;this.src=PLACEHOLDER"
-      class="w-full h-full object-cover object-center transition-opacity duration-500 scale-[1.02]" />
-    <div class="hero-vignette-side absolute inset-0"></div>
-    <div class="hero-vignette-bottom absolute inset-0"></div>
+  <!-- HERO NETFLIX -->
+  <section id="heroSection" class="relative w-full min-h-[420px] h-[58vh] max-h-[620px] overflow-hidden select-none">
+    <img id="heroBackdrop" src="" alt="" onerror="this.onerror=null;this.src=PLACEHOLDER"
+      class="w-full h-full object-cover object-center" />
+    <div class="nf-hero-side absolute inset-0"></div>
+    <div class="nf-hero-bottom absolute inset-0"></div>
 
-    <div class="relative z-10 max-w-[1440px] mx-auto h-full px-4 sm:px-8 pb-12 flex flex-col justify-end">
-      <div class="max-w-xl space-y-3.5">
+    <div class="relative z-10 max-w-[1440px] mx-auto h-full px-4 sm:px-8 pb-8 flex flex-col justify-end">
+      <div class="max-w-xl space-y-3">
         <div class="flex items-center gap-2">
-          <span id="heroBadge" class="px-2.5 py-0.5 rounded bg-purple-600/80 text-[11px] font-extrabold uppercase tracking-wider text-white">Serie destacada</span>
-          <span id="heroCategory" class="text-xs font-semibold text-purple-200/80"></span>
+          <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Serie</span>
+          <span id="heroBadge" class="text-xs font-bold text-neutral-200"></span>
+          <span id="heroCategory" class="text-xs text-neutral-400"></span>
         </div>
-        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight drop-shadow-lg"></h1>
-        <p id="heroSynopsis" class="text-sm sm:text-base text-purple-100/85 line-clamp-3 leading-relaxed"></p>
+        <h1 id="heroTitle" class="text-2xl sm:text-5xl font-extrabold text-white leading-tight drop-shadow"></h1>
+        <p id="heroSynopsis" class="text-xs sm:text-sm text-neutral-200 line-clamp-3 leading-relaxed"></p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
           <button onclick="playHeroItem()"
-            class="px-6 py-2.5 rounded-lg bg-white text-black hover:bg-purple-100 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer transition shadow-lg">
+            class="px-5 py-2.5 rounded bg-white text-black hover:bg-neutral-200 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
             <span>Reproducir</span>
           </button>
           <button onclick="openDetailsFromHero()"
-            class="px-5 py-2.5 rounded-lg glass-btn text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+            class="px-5 py-2.5 rounded nf-btn-dark font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span>Más info</span>
           </button>
         </div>
       </div>
 
-      <div class="mt-6 flex items-center justify-between gap-4">
+      <div class="mt-5 flex items-center justify-between gap-4">
         <div id="heroDots" class="flex items-center gap-2"></div>
         <div class="flex items-center gap-2">
-          <button onclick="prevHeroSlide()" aria-label="Serie anterior"
-            class="w-9 h-9 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer">‹</button>
-          <button onclick="nextHeroSlide()" aria-label="Siguiente serie"
-            class="w-9 h-9 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer">›</button>
+          <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white cursor-pointer">‹</button>
+          <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white cursor-pointer">›</button>
         </div>
       </div>
     </div>
   </section>
 
   <!-- CATÁLOGO -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 space-y-10">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-7 space-y-9">
     <div class="flex items-center justify-between">
-      <h2 id="sectionTitle" class="text-xl sm:text-2xl font-extrabold text-white">Todo el Catálogo</h2>
-      <span id="resultsCount" class="text-xs text-purple-200/70"></span>
+      <h2 id="sectionTitle" class="text-lg sm:text-2xl font-extrabold text-white">Todo el Catálogo</h2>
+      <span id="resultsCount" class="text-xs text-neutral-400"></span>
     </div>
-    <div id="catalogContent" class="space-y-9"></div>
+    <div id="catalogContent" class="space-y-8"></div>
   </main>
 
-  <!-- REPRODUCTOR INMERSIVO ESTILO NETFLIX -->
+  <!-- REPRODUCTOR NETFLIX (SIEMPRE CON SALIDA CLARA Y SOPORTE BOTÓN ATRÁS) -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black select-none overflow-hidden">
     <div id="videoStage" class="relative w-full h-full bg-black">
       <div id="videoContainer" class="w-full h-full relative"></div>
 
-      <!-- CONTROLES FLOTANTES SUPERIORES -->
-      <div id="nfTopBar" class="nf-top-grad absolute top-0 inset-x-0 z-20 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 transition-opacity duration-300">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="modalCategory" class="text-[11px] font-extrabold uppercase tracking-wider text-purple-300"></span>
-            <span id="modalBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-600/70 text-white"></span>
+      <!-- HUD SUPERIOR -->
+      <div id="nfTopBar" class="nf-top-hud absolute top-0 inset-x-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3 transition-opacity duration-200">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="closePlayerModal()" aria-label="Volver al catálogo"
+            class="px-3 py-1.5 rounded bg-black/80 hover:bg-[#e50914] border border-white/25 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+            <span>←</span>
+            <span>Catálogo</span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="modalCategory" class="text-[10px] font-extrabold uppercase tracking-wider text-[#e50914]"></span>
+              <span id="modalBadge" class="text-[10px] font-semibold text-neutral-300"></span>
+            </div>
+            <h2 id="modalTitle" class="text-sm sm:text-lg font-extrabold text-white truncate"></h2>
           </div>
-          <h2 id="modalTitle" class="text-base sm:text-xl font-extrabold text-white truncate"></h2>
         </div>
 
-        <button onclick="closePlayerModal()" aria-label="Cerrar reproductor"
-          class="w-10 h-10 rounded-full bg-black/65 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center cursor-pointer transition shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+        <button onclick="closePlayerModal()" aria-label="Cerrar"
+          class="w-9 h-9 rounded-full bg-black/80 hover:bg-[#e50914] border border-white/25 text-white flex items-center justify-center cursor-pointer transition shrink-0">
+          ✕
         </button>
       </div>
 
-      <!-- CONTROLES FLOTANTES INFERIORES -->
-      <div id="nfBottomBar" class="nf-bottom-grad absolute bottom-0 inset-x-0 z-20 px-4 sm:px-8 pt-10 pb-5 space-y-3 transition-opacity duration-300">
-        <p id="playerNotice" class="hidden px-4 py-2 rounded-lg text-xs font-semibold text-purple-100 bg-purple-950/85 border border-purple-300/25"></p>
+      <!-- BOTÓN FLOTANTE PARA MOSTRAR/OCULTAR CONTROLES SI SE AUTO-OCULTAN -->
+      <button id="hudToggleBtn" onclick="toggleHudManual()" aria-label="Mostrar controles"
+        class="fixed bottom-4 right-4 z-30 px-3 py-1.5 rounded bg-black/75 border border-white/25 text-xs font-bold text-white cursor-pointer">
+        Controles
+      </button>
+
+      <!-- HUD INFERIOR -->
+      <div id="nfBottomBar" class="nf-bottom-hud absolute bottom-0 inset-x-0 z-30 px-4 sm:px-8 pt-10 pb-14 sm:pb-5 space-y-2.5 transition-opacity duration-200">
+        <p id="playerNotice" class="hidden px-3.5 py-2 rounded text-xs font-semibold text-neutral-100 bg-[#1f1f1f]/95 border border-white/15"></p>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p id="currentEpisodeLabel" class="text-sm sm:text-base font-bold text-white min-w-0 flex-1 truncate"></p>
+          <p id="currentEpisodeLabel" class="text-xs sm:text-sm font-bold text-white min-w-0 flex-1 truncate"></p>
 
           <div class="flex flex-wrap items-center gap-2">
             <div id="episodeNav" class="hidden flex items-center gap-2">
               <button id="prevBtn" onclick="prevEpisode()"
-                class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="4" y="5" width="2.5" height="14" rx="0.8"></rect>
-                  <polygon points="20,5 9,12 20,19"></polygon>
-                </svg>
-                <span>Anterior</span>
+                class="px-3 py-1.5 rounded text-xs font-bold nf-btn-dark cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                ‹ Anterior
               </button>
               <button id="nextBtn" onclick="nextEpisode()"
-                class="px-3.5 py-2 rounded-lg bg-white text-black hover:bg-purple-100 text-xs font-extrabold cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed inline-flex items-center gap-1.5 transition">
-                <span>Siguiente</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="4,5 15,12 4,19"></polygon>
-                  <rect x="17.5" y="5" width="2.5" height="14" rx="0.8"></rect>
-                </svg>
+                class="px-3 py-1.5 rounded text-xs font-extrabold bg-white text-black hover:bg-neutral-200 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                Siguiente ›
               </button>
             </div>
 
             <button id="toggleEpisodesBtn" onclick="toggleDrawer('episodes')"
-              class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer inline-flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"></rect><rect x="3" y="10" width="18" height="4" rx="1"></rect><rect x="3" y="16" width="18" height="4" rx="1"></rect></svg>
-              <span>Episodios</span>
+              class="hidden px-3 py-1.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
+              Episodios
             </button>
 
             <button onclick="toggleDrawer('info')"
-              class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer inline-flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              <span>Sinopsis</span>
+              class="px-3 py-1.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
+              Sinopsis
             </button>
 
+            <label id="localFileLabel" class="hidden px-3 py-1.5 rounded text-xs font-bold nf-btn-red cursor-pointer">
+              Elegir archivo local
+              <input id="localFileInput" type="file" accept="video/mp4,video/webm,video/ogg,video/*" class="hidden" onchange="playPickedLocalFile(this)" />
+            </label>
+
             <button id="noSandboxBtn" onclick="reloadExternalWithoutSandbox()"
-              class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-purple-600/70 hover:bg-purple-600 text-white cursor-pointer transition">
+              class="hidden px-3 py-1.5 rounded text-xs font-bold nf-btn-red cursor-pointer">
               Sin bloqueo
             </button>
 
             <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
-              class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 text-purple-200 hover:text-white transition">
+              class="hidden px-3 py-1.5 rounded text-xs font-bold nf-btn-dark text-white">
               Abrir fuente ↗
             </a>
           </div>
@@ -317,47 +265,45 @@
       </div>
 
       <!-- CAJÓN LATERAL: TEMPORADAS Y CAPÍTULOS -->
-      <aside id="episodesDrawer" class="hidden absolute top-0 right-0 bottom-0 z-30 w-full max-w-md bg-[#0b0714]/95 backdrop-blur-xl border-l border-purple-300/20 flex flex-col">
-        <div class="px-5 py-4 border-b border-purple-300/15 flex items-center justify-between">
+      <aside id="episodesDrawer" class="hidden absolute top-0 right-0 bottom-0 z-40 w-full max-w-md bg-[#181818] border-l border-white/15 flex flex-col">
+        <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
           <div>
             <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Temporadas y Capítulos</h3>
-            <span id="episodesCount" class="text-xs text-purple-300/75"></span>
+            <span id="episodesCount" class="text-xs text-neutral-400"></span>
           </div>
-          <button onclick="closeDrawers()" class="w-8 h-8 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer">✕</button>
+          <button onclick="closeDrawers()" class="w-8 h-8 rounded-full nf-btn-dark text-white cursor-pointer">✕</button>
         </div>
-        <div id="seasonsBar" class="hidden px-5 py-3 border-b border-purple-300/10 flex items-center gap-2 overflow-x-auto scrollbar-hide shrink-0"></div>
+        <div id="seasonsBar" class="hidden px-5 py-3 border-b border-white/10 flex items-center gap-2 overflow-x-auto scrollbar-hide shrink-0"></div>
         <div class="p-5 flex-1 overflow-y-auto space-y-3">
-          <p id="episodesLoading" class="text-xs text-purple-200/65">Cargando capítulos…</p>
-          <div id="episodesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <p id="episodesLoading" class="text-xs text-neutral-400">Cargando capítulos…</p>
+          <div id="episodesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </aside>
 
-      <!-- PANEL FLOTANTE: SINOPSIS Y DETALLES -->
-      <aside id="infoDrawer" class="hidden absolute top-0 right-0 bottom-0 z-30 w-full max-w-md bg-[#0b0714]/95 backdrop-blur-xl border-l border-purple-300/20 flex flex-col">
-        <div class="px-5 py-4 border-b border-purple-300/15 flex items-center justify-between">
+      <!-- CAJÓN LATERAL: SINOPSIS -->
+      <aside id="infoDrawer" class="hidden absolute top-0 right-0 bottom-0 z-40 w-full max-w-md bg-[#181818] border-l border-white/15 flex flex-col">
+        <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Ficha del título</h3>
-          <button onclick="closeDrawers()" class="w-8 h-8 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer">✕</button>
+          <button onclick="closeDrawers()" class="w-8 h-8 rounded-full nf-btn-dark text-white cursor-pointer">✕</button>
         </div>
         <div class="p-5 space-y-4 overflow-y-auto">
-          <img id="infoCover" src="" alt="" onerror="this.onerror=null;this.src=PLACEHOLDER" class="w-full aspect-video object-cover rounded-2xl border border-purple-300/15" />
+          <img id="infoCover" src="" alt="" onerror="this.onerror=null;this.src=PLACEHOLDER" class="w-full aspect-video object-cover rounded border border-white/10" />
           <div>
-            <span id="infoCategory" class="text-xs font-bold text-purple-300"></span>
+            <span id="infoCategory" class="text-xs font-bold text-[#e50914]"></span>
             <h4 id="infoTitle" class="text-xl font-extrabold text-white mt-0.5"></h4>
           </div>
-          <p id="modalSynopsis" class="text-sm text-purple-100/85 leading-relaxed"></p>
+          <p id="modalSynopsis" class="text-sm text-neutral-200 leading-relaxed"></p>
         </div>
       </aside>
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-purple-300/15 py-6 text-center text-xs text-purple-200/60">
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-neutral-400">
     STREAMSV
   </footer>
 
   <script>
-    const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-purple-300" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
-
+    const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
 
     const defaultCatalog = [
@@ -412,188 +358,12 @@
               { title: 'Capítulo 21', url: 'https://mega.nz/file/My8WCIDC#nU5iYDMl2DiRlHWr39YfZV5inWjaCZU4wOC-YoQHyzY' }
             ]
           },
-          {
-            season: 2,
-            label: 'Temporada 2',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/A29UkSJI#sGAsqbDYqFiorNUuQaJUpJ2sEWzfGYTd9hqHzKNm3JY' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/lj8lGSyb#YMLXJPBHLHokePhCx2a52T79X7i747gCLsRVRgdXImo' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/F6VwXTpI#-5JqsDyPTaQVtld_adBmpXiuAsv7wwvqimw7NhFTpBM' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/g2VhwKCB#FVexF4oEPC_QHjmsq-ei950VqkCCH9RSMvb8jkFmQ-M' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/xz9iwBhA#lHD6u1Qa8MA2NC4a5wA-gCKsFXyxNiF3IrwuRbpXmj4' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/pqthSToD#TK5WC86kycDARWoJyu0kCPs-oFA0dBjQFp7GGRBDk5U' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/QmczhCoY#I_43IZ_BnaW9RWXH0cUp7sMPbu_s8YwKT3ROAb_0Pjg' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/grsn3b6T#M56zkwJzylw28R4cyTZPhgcRAK0rXEMnGNYtdVyOLJc' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/Q3dzhQTK#XBbLkrrwig6qP8TXE_SlLYRCzGtVloMNt9vYN2oqmE8' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/U3dm2I5C#fY_mFZJyB21ylpJtqzwwn12CNQKCwGwFaD9JLX-Xoh8' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/YytmiIbI#1zGjt2YbTruUOfSHTN7P8EpGdeHQpObG4brD4ElmCcA' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/Q7FB2LYI#-PHIITXsHUD_XCHhlh-BD7M0SBbNuY-AyUY9gg5XCvU' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/djlDSBBQ#xFBayYfjaPQXGH5wheUWT3n1eZTpHAcuqQMLx1yJMnk' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/pzEFGJCT#IEYZkwI_JSt5DC-4aJnJNoe1sXkAKQCBs7yglc6Z5HU' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/Z7szFBpY#cEVV5fezsTde7WBckq3_7t7M6luxdEk01LNkzjYmchA' },
-              { title: 'Capítulo 16', url: 'https://mega.nz/file/931hnK6Y#ga5JdpINJIkJR3nWibZr56rSlJNuPsKtWYwpJMtav0s' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/Bi1BnRRQ#06G1I5nqnSG0xlQ9SBXpeCZAIHvBaybYNwfugyAhGuY' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/42dAgIAJ#pCT4EJeRJiQfZMnTdeZZWVyxSox3V_oS7IKBNXzC8q4' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/1yFFFZYY#T1SDhtdw-Z_HzQ1ndJOmCsUF4GzlsmvjhFeHmGyfABk' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/cjM3RQSb#Hxbe1C2jjniXQNdeBrVJUZ-t64PED3flnIZYG7oG_ls' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/py02UAxB#cEuIvQYOQ1CGNpJXgFccZhgDEBFVBZLuF6DOtPCnuV0' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/t3dhSZZK#sU1Du2u-e7xi-1F8_ziTGEydqBczE_-oIZ1VaURFMAY' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/96tEBRrI#-gtOppYDCblYNJkjeavB83rXO1PmKqEoFRWWHZUH7X8' },
-              { title: 'Capítulo 24', url: '' }
-            ]
-          },
-          {
-            season: 3,
-            label: 'Temporada 3',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/A2t1ySiL#VdInszc0LgrYh9KgAv_6m8-I8Z9Icpuz_qJ9L__6d4w' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/AmlgVLjT#BNWawBIZfdRZIybaK7WMZ525i6aVpvna-2VfHNOmyAU' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/FnEASCrY#zaTH3IhKXNLJi_ANf1TEwTalkNPkI_rkdsVDvyT8mUY' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/xi0hya4C#FFC1CxpGJmmxFWCcbw1DAOnWAFAADwn2fmAVHMcHERU' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/FvlU0bCR#7pEkqXkSxV5iDka9Er26JQuD3cEfBZ_cO5GwpCYNt2k' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/0rdB1bbR#yoYomfeh74fNpyGgbF5YWnGLoo4_iOUyWEOpeyxK2Fc' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/ln9nVbiC#H_selBZ_qt-DoD5o0fZjkojVjG69YDz6AAxDGpxlVBU' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/I78CmJgL#runGmt8yIOoNBsISiG9KO6OLg-wprdwJn-Gtbukl1Tw' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/BiFHRKKS#ORIrifrNdPH1MbFsgvtewG4DInGHcHNgNRPaGfayTnk' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/U3sQmCxL#o7wRDMxLtYHxW25QwAj-xLhxQ25qZpvQwgV1NVqq2DI' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/9yskECja#nlSz9bJV_twNUCLuNkZoPld91N24239-0eZEittKlRY' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/JnkSTSAD#AccS7IbZ9f8PEss3-QpDyyiWLyzNh4T1hNTTm-hqt94' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/d2tliQwA#iVK2vPTOxPCZxhCvDZ4f3nPAEiBpVqs071lXOjL245w' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/Rv0BhIgY#r96L8MLFMN5GyVKRQcZI6nBkBaPg6fve8MtGWn_xmQk' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/ZrV2Da5J#jvwr6N_2UyKPupQgrA46zcl83A4a-s4L7KFSHv9dEok' },
-              { title: 'Capítulo 16', url: 'https://mega.nz/file/l6V1lTaJ#nnoQuf3rsCJgVK1zQ_oZ3WdJ06H7IxRpCv9QLory5nY' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/oqERWD7A#BdWcHo6vZWTgGDoua18sssFBPXThGCrTn5J0rrjCKGg' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/F2tHACpA#TxvilK9XqsLs1N1Jdl-v2Q0KwooZr7ucCTeOnTHaLDQ' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/g2NySL4Q#RWD20q3iL_aykQvrm_S2e-nImeNgpq157OxJzV0zFIw' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/p3NHxCRR#SqxWovvdNySXE4D-9gGiVFeQQQpPpJLP8wVWPe7mzlw' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/pqEG1b4T#--AniwlvLlQV5OH6y571zp5ABNlM9AshqvxHSHwU9aE' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/UzETHJSS#EOMI1MScwRJVqm1GShscn22O2ZgcAQ3wN3eQsYijqZQ' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/Yv00AZQb#a0kssaVqO8HoKoK5TVh0cYrylngTs6nFP8n4Lck_reA' },
-              { title: 'Capítulo 24', url: '' },
-              { title: 'Capítulo 25', url: '' }
-            ]
-          },
-          {
-            season: 4,
-            label: 'Temporada 4',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/9u02FLjQ#3q6V54R4kDbNVBh3YyQOeQxxmvl20Cv_Hj46DSFc9-Y' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/9nEXDCAC#_v92UlYIKVuwBdwv-jqgcw6XsI2B6Nt-_4NgNn9R2YA' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/M3EGATpJ#0sJ7nH_Nxcedl6g7Hgb3GwIBaLiwJzIbsBEM461Kce0' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/4m1FxBqZ#eLzBVQNS530pEL8bwa68buPWxlkIngOQdfe_8oFyt5w' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/lrUHSZDY#gPiSe851zfVhXYKHFh_KAR3AgJV5BYfG12-qhKivedY' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/Jy103TRb#MWL8XtC5kn9TOG6D-b3MgLKL-EOD6ohRmZW7ZwAQKRY' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/h3EU3AQT#jFb5nJUPfdlHRC-muzDQJD7M9fN2CJ0bnPAtDO2TDso' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/puEWlJ4L#SPxAH3BLw6OWc-4xP06w7cWSQtzvbFHt8c95e97mPBg' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/06V1jIzC#fGVRqcFejJGuop_ci96CzEUjcirhdk4HeJqTuy1EN3M' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/xisl2DwC#n6qV50Zcb1bQfay3yFeH5y0G6kWswXpLo9fr7M5CiT8' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/969lBJ6J#i4FUrjgw9QVBU-0wy3-1pI9Oi090cTt-EgqTLQCc9pk' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/kj0DnYLK#Mw7y4K7LBEw8o_-eUWSGaEfO9iUbqWTD5fLs0ZetqTE' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/ZudEBajI#mjOhBH_X_FsySNYwiw7RoQikcencSpKS2c6DOGQDlas' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/xyEFWarL#kPAZV8SAXYc9_rrwd03q7u4tutVY19uDyV--LoOg1Fc' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/wjUiXDaQ#pGzgu1KPElBGcv7mfGNZZbIBHKEcOx93SWTgkjzM3cw' },
-              { title: 'Capítulo 16', url: 'https://mega.nz/file/xmV1GIJT#1u6gDuppBjldt-UX96juLasEoVx4lb4FHdxL41BkkA4' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/Y69HUZAL#VxsjSMhpAJweveR0YK2gzTLAMac9NHqmgUPvoC2kri8' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/d7kjwaRZ#Z0X1nEwJ0DdHOkpGoqhIymqf8QmyqqxDuAVef8ok5u4' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/k7l3mY4A#8Uo3HAcaHWN6UiOhNalkASFTtVJbWON8zFP69u7MYvg' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/lvsDEQyT#3ddDazc-6_4f5xxkT6Vu9qmPmFCFAtkw4cFXQpkpd88' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/cmV2XaJD#69csS-0alzGhIHMY0xCFEtdxsZn9m85hHjbSCTgkLE8' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/oj9EERLK#w8IBxZFoUtHutYqAMGatHt_Cxx1brEVQpsIOSaz10u8' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/8nkwhLYQ#eBqQeqohHLscEjtOY65p0B8vWdbTdr6JItc2fNk2W7Y' },
-              { title: 'Capítulo 24', url: 'https://mega.nz/file/g6kR3a4Z#_Jey99SHFlE23ZEbPHf1UKX6_gtqIg81tKHkpHvwjxY' }
-            ]
-          },
-          {
-            season: 5,
-            label: 'Temporada 5',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/wuUiSAyL#rLp1vKYqLVKCGoXEukBKUdcz88Xs5BG5H7oNd1_F2SQ' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/JzlGRQCS#8jNgryk_GwONNR8L3tBd3mWk_GC7h0rooilIuNSVVps' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/A6sSgIrT#goCsx0O-W9at0XIwuQbt8AybyN0Jb8zSzdjDtmljFP0' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/s2E1VbqI#PFON9CEdqZ2d3LRoRJCZunF5zceskiN_0ykrwm79A_g' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/prlW1TaL#uwN6xOjQnf5J-Qytpc0LuLgo56V0RkgibHhzqINEeqA' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/QmUjHBxa#5XLLHdPevI-jGVJ4UdcH7oeAIOnV5o1n7c2zJSY0TIo' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/Q71gETiB#zOmytBekzNNapaJMg5TkqF_MJcxaBkzOLiX_72a5J1c' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/AqsxgZSA#XqjvvR_TwRCw8QN9ljzKcovYbdjiKMf9XOIZNBSCils' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/dut3DJjK#5Izgooxqq9YrApdNEQdMJT74Y573pBagwHXJ3dQ9QJM' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/Vvk0DQQa#I4e6OxYdaRqiL02b7Lf7xtVKiOJF_ebZqk6QZhyHFsE' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/9IBS1aSC#py3u7ubuyRrt-OBUP7z6vGiHZhNWlqTiD5LcZ9IfxyQ' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/5y8hQZBK#-2Cvi08Tb-psoi17E39XxYM50drDU64QTq8nMkAbfds' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/sjsWCIaa#4TTQHB7lQ7HGY6y9PMKcYMhj34jSHK9m_1Tiylyg7Yk' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/Bysm2LoS#ncGigb8wQ7wn0iW5Qn2L2E3rhWcKh2LdGn0IvWbvDzU' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/BmdmCTJJ#Q4gobevdAsrOPo7qyWLWANzcgAYMWQTasC_XeUI7sAM' },
-              { title: 'Capítulo 16', url: 'https://mega.nz/file/F7cTiKoA#Oqc2lkkAAPU0y6i5gU2wMqwAOm-Jbo70n4Z965_oZ_Q' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/d7tXWTSS#ONBj4fjBVIALxYdTV5xY5fxSg4AglxublgOoxP9ZtUY' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/o7dAWCjT#cl4EVbi324LhEO6YQU7LoIiH_M10zEeE6WVWVhXj5C4' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/Mn8D1YrL#b4ichQj3c-tR26EFFiw3FV48oVQuTs0q_V3blu07BBg' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/ZrV2SarL#FOhWVD_TWVTYpFx6FmusG3Jxjn0INrWk2Qh495JDQ3Y' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/4mc1XACC#a1GlpcGQyQgQwy_6pqZ5s20ph3XiR5QZIrTCX4kFJPU' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/AzEDDBhK#L-CwQ0rV9Ilf74djSgcU9HhhH0x7ca7sIweMurF-TFY' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/E2kQAbzJ#cCIfIBEiKNSCgLeoNPSlIqAAGOlOzcW3HsBTmedv6YQ' },
-              { title: 'Capítulo 24', url: 'https://mega.nz/file/E2kQAbzJ#cCIfIBEiKNSCgLeoNPSlIqAAGOlOzcW3HsBTmedv6YQ' },
-              { title: 'Capítulo 25', url: 'https://mega.nz/file/F2UwhABY#HXt98RaXywE_wJsL4heBQifjmcB7cVD1-N1nR5cdxMY' }
-            ]
-          },
-          {
-            season: 6,
-            label: 'Temporada 6',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/PM0VVbZS#qxqSNgC8PTUvJUKhTOEwv8p-R4UYmjG8NL0tUxpt4ew' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/PZdyQApS#TSMCTtGE6XEbb-hzKKAuZ-g1KqtGMuWEDkS-cXVuGwE' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/LRF03DIJ#UwL6kc3KBjhX5XmzkVpnsyg_0ZuTmGgulB4PJxyWHSQ' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/DF0z0TBK#l708Kq2m5MFN-LgLkzHM15IFv9dQLJeW5xceTOB86pc' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/LVszWDYS#2c2njRi64GhPqgHiagI-XLWZLAyxXWHbAKmL8YX5dno' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/nJ9RTT6K#_zXSKohAH4BR-6jqC7NtbuZo_fjJAQOiCOmtJhQ2oc8' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/CAMCnAaA#BVb3K4bsyiH6yeLwBFh7ltg3ptUZrmt-x5E0s0tnJ4E' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/bQshSQDZ#usQR0wW1r8gXY_I597m44tleuWPt2e6kqXZ81xDz8A8' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/OANEwI7A#oYWzqksfKTPqmk14CMEnFF3_DkSkPYlJ_CmEC5WThKw' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/mZ93WKjB#58J_cRt0Q1kp7mOD_JFw9nVoNhbLeSZDwOkbCDK9KvE' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/PREBVLYR#8z8HF6c7D6kp_bEfOZXDQk0ZT-AJFsHZRNK0bVeNuW4' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/HNsjhLRD#97heORAp_OBaU6UZf5TuvOMrG9WRxYtPRJ5Ei9glSoE' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/rYkzTBKZ#rCXyftzHdx2o2PwzJr8CmuJOYDA1ZHrB6Y1iWlp4-BQ' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/DRs1SahY#4RRFjkADi3gwiYr_XeCSu0vdIKZMkj9OU3pN613plnA' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/eVtglTLB#BPfidm3aausCCnRiOeFZfg-kez3bojKRjZlfzeI5Wmg' },
-              { title: 'Capítulo 16', url: 'https://mega.nz/file/bElg3I4Q#yXrVbJIWNh-EeZPM17ZUGV3PHIDmhsz2pkQT68Y1KK8' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/nQEByD4L#1a4C5ICGc1JBOgZNaMSSbPIBC1Gp6ZuRDCdi4XHJQcc' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/zBM2hZhJ#I4q5VKkJpj3TVOV_PjnHYQ2RwtO3k7Qo-k0sVRa8_sk' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/PItwDZCR#KvLA63Tv5E93U5em5X56hBh7BsIFQFRboqYpBgODQms' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/HIVDULDD#itCPFqdxBsORZ7ygi-ffriilwn9ImAc1We2utI09ymY' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/7c0RSIxZ#jGf4frx3CYDfd3F8w4unZOCHbQGailQ1WFLh7UuW1Ck' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/KNMwTIjA#h5npGawa4mq8BfA51WvpHjg4QqJELRed-3GkSa8DfFQ' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/6AtywbYY#1CLO2omZlKQ1jtBKkH2emqEQYSMM6ydixUGdpYPyp6Y' },
-              { title: 'Capítulo 24', url: 'https://mega.nz/file/2IEBgAjZ#vteDVI9-fBiSyRRDklrOaP7IYbUQc3-9HnVx4sD-Jso' },
-              { title: 'Capítulo 25', url: 'https://mega.nz/file/SQVy1SYB#1KgUpXZfBrq2y9BMKrV3B9XIYHQid0ciMi7Fc24F-Vg' }
-            ]
-          },
-          {
-            season: 7,
-            label: 'Temporada 7',
-            episodes: [
-              { title: 'Capítulo 1', url: 'https://mega.nz/file/HAUkQLIT#KnUXqcJLvRL5gSghjwXUn8u-AhRSpnEunR5JVpONgUE' },
-              { title: 'Capítulo 2', url: 'https://mega.nz/file/LFs1kKoI#fQ5-Df-l0fTw4UbKMcj0z5EO24ycn8iwVR0-JjK9HaM' },
-              { title: 'Capítulo 3', url: 'https://mega.nz/file/iFkCWBaQ#mxQ_pq07fMbGcQ4jlfuj0y0hJCY-Clb3q3bDaluRoBM' },
-              { title: 'Capítulo 4', url: 'https://mega.nz/file/TYVkHDxb#4XthJw6JmmN9WYauuCWgsa-8Xr2IYhffBlvLLqUiuf8' },
-              { title: 'Capítulo 5', url: 'https://mega.nz/file/DYVUGb4Z#WnZkTcK3W32UfDsiRGSvynvZm7tnGWfgqxJG8_DYSYo' },
-              { title: 'Capítulo 6', url: 'https://mega.nz/file/2RcCBbRQ#8TlNFNVrDxaJFazBeLI6mLgLhIj6zLwhC5ftUHtlYRQ' },
-              { title: 'Capítulo 7', url: 'https://mega.nz/file/7dNkCb4K#kvR1kOYZboyJmKqCNxB7LFbNTJDBEjp18SKf9gCYPEU' },
-              { title: 'Capítulo 8', url: 'https://mega.nz/file/vR92FYSB#ExTYofEdIgbgp2qfQaFYspx3xFCzVi_EJSC-TcleoBs' },
-              { title: 'Capítulo 9', url: 'https://mega.nz/file/uZVXAYxI#LwzUHgQ8z7CnqaEUv7QTkLLd6QRzPrpNNzXLnQtuZKs' },
-              { title: 'Capítulo 10', url: 'https://mega.nz/file/TAk2VZKY#luGUnCcEqvKVVGB9h2Toy9lDHECjkyYXNpr6qmDPoTA' },
-              { title: 'Capítulo 11', url: 'https://mega.nz/file/yBFUTAoB#TCRLbY6xbsVanhNYDTZNdK0hNSMwNahaQxkUrLERKvo' },
-              { title: 'Capítulo 12', url: 'https://mega.nz/file/uZdljS6Z#ca0qgeG9sDobKPF7ilUdIAmXIcK6emeOMUur4_1gs94' },
-              { title: 'Capítulo 13', url: 'https://mega.nz/file/XJ9myTTA#fMFjSkpjGFYJA0A9bP_zjoGQ1ZovJ0ubt0oBHP0vBMw' },
-              { title: 'Capítulo 14', url: 'https://mega.nz/file/Gd1iGBZZ#Hc2bfXSAhMmX05wWUDNNHrdDE7Jc6KToJW7DsdE9b2g' },
-              { title: 'Capítulo 15', url: 'https://mega.nz/file/XZsESRIQ#NuO4LF6Pgw5T3Pz6lReCf6ZycQhqagn4LiQ0-uX_tN0' },
-              { title: 'Capítulo 17', url: 'https://mega.nz/file/6NUHmbAD#azfapa6k4qyK7qHoP7G0y-mJzPAjwcblJa5bxqQp9bU' },
-              { title: 'Capítulo 18', url: 'https://mega.nz/file/bZV10SrZ#1_xQvSYCXjmZabE4vdQp2A3GRCI30YeTgjlT2taPmaA' },
-              { title: 'Capítulo 19', url: 'https://mega.nz/file/TdcFCTAC#oU-t-RqFFRNWEmeMsSqLp4W2yX1TjM4m-g-a30CkifA' },
-              { title: 'Capítulo 20', url: 'https://mega.nz/file/WQklCK6D#zpAbtaslW7pQvRR3b3f0rZPVePkeyd55rFSvp3kDcdY' },
-              { title: 'Capítulo 21', url: 'https://mega.nz/file/3F1wEDRJ#drS8sOSPJBtmX9KEhSP_S6_iFK0kHELBOuEUuRDZhRU' },
-              { title: 'Capítulo 22', url: 'https://mega.nz/file/aAtgBbhC#NXVOOolXfsPlsVwdxQ6za153gjsL7xJ47LJ__AY27m0' },
-              { title: 'Capítulo 23', url: 'https://mega.nz/file/vQVz2JCZ#lHhISEG1kS_epUoJzr2LAfkxNzx1KDmGDwZMROgcqa4' },
-              { title: 'Capítulo 24', url: 'https://mega.nz/file/LIV3kRrB#L_Gsm-dUytxf9yuWFDBIaObCJ-SglXNtzoXUid1X2WY' }
-            ]
-          },
+          { season: 2, label: 'Temporada 2', episodes: [] },
+          { season: 3, label: 'Temporada 3', episodes: [] },
+          { season: 4, label: 'Temporada 4', episodes: [] },
+          { season: 5, label: 'Temporada 5', episodes: [] },
+          { season: 6, label: 'Temporada 6', episodes: [] },
+          { season: 7, label: 'Temporada 7', episodes: [] },
           { season: 8, label: 'Temporada 8', episodes: [] },
           { season: 9, label: 'Temporada 9', episodes: [] },
           { season: 10, label: 'Temporada 10', episodes: [] }
@@ -601,478 +371,149 @@
       },
 
       // PRINCESAS
-      {
-        id: 'barbie-princesa-de-la-isla',
-        title: 'Barbie: La Princesa de la Isla',
-        category: 'Princesas',
-        badge: 'Princesas',
-        cover: 'https://m.media-amazon.com/images/M/MV5BMTg4NjM4NjI2OF5BMl5BanBnXkFtZTcwNjQ3MzQ1MQ@@._V1_.jpg',
-        url: 'https://hgcloud.to/kf41r5q3xtig'
-      },
-      {
-        id: 'barbie-escuela-de-princesas',
-        title: 'Barbie: Escuela de Princesas',
-        category: 'Princesas',
-        badge: 'Princesas',
-        cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4'
-      },
-      {
-        id: 'barbie-12-princesas-bailarinas',
-        title: 'Barbie en las 12 Princesas Bailarinas',
-        category: 'Princesas',
-        badge: 'Princesas',
-        cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4'
-      },
-      {
-        id: 'aventuras-de-princesas',
-        title: 'Aventuras de Princesas',
-        category: 'Princesas',
-        badge: 'Princesas',
-        cover: 'https://i.ytimg.com/vi/TFInKP2HHsk/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=TFInKP2HHsk'
-      },
-      {
-        id: 'princesa-y-pony-prohibido',
-        title: 'La Princesa y el Pony Prohibido',
-        category: 'Princesas',
-        badge: 'Princesas',
-        cover: 'https://i.ytimg.com/vi/Dhn0MS_qu9o/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=Dhn0MS_qu9o'
-      },
+      { id: 'barbie-princesa-de-la-isla', title: 'Barbie: La Princesa de la Isla', category: 'Princesas', badge: 'Princesas', cover: 'https://m.media-amazon.com/images/M/MV5BMTg4NjM4NjI2OF5BMl5BanBnXkFtZTcwNjQ3MzQ1MQ@@._V1_.jpg', url: 'https://hgcloud.to/kf41r5q3xtig' },
+      { id: 'barbie-escuela-de-princesas', title: 'Barbie: Escuela de Princesas', category: 'Princesas', badge: 'Princesas', cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4' },
+      { id: 'barbie-12-princesas-bailarinas', title: 'Barbie en las 12 Princesas Bailarinas', category: 'Princesas', badge: 'Princesas', cover: 'https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=4_8cYTt7D-4' },
+      { id: 'aventuras-de-princesas', title: 'Aventuras de Princesas', category: 'Princesas', badge: 'Princesas', cover: 'https://i.ytimg.com/vi/TFInKP2HHsk/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=TFInKP2HHsk' },
+      { id: 'princesa-y-pony-prohibido', title: 'La Princesa y el Pony Prohibido', category: 'Princesas', badge: 'Princesas', cover: 'https://i.ytimg.com/vi/Dhn0MS_qu9o/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=Dhn0MS_qu9o' },
 
-      // ANIMADAS
+      // ANIMADAS (La Era de Hielo 1 con archivo propio)
       {
         id: 'la-era-de-hielo-1',
         title: 'La Era de Hielo 1',
         category: 'Animadas',
-        badge: 'Animación',
+        badge: 'Archivo local',
         cover: 'https://i.ytimg.com/vi/EgO7nlihBck/hqdefault.jpg',
-        url: 'https://youtu.be/EgO7nlihBck?feature=shared'
+        localUrl: './media/la-era-de-hielo-1.mp4',
+        url: ''
       },
-      {
-        id: 'la-era-de-hielo-2',
-        title: 'La Era de Hielo 2',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/hqdefault.jpg',
-        url: 'https://youtu.be/XEEr3ZUn6Ww?feature=shared'
-      },
-      {
-        id: 'la-era-de-hielo-3',
-        title: 'La Era de Hielo 3: El Origen de los Dinosaurios',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/z1Erxwh1J0o/hqdefault.jpg',
-        url: 'https://youtu.be/z1Erxwh1J0o?si=eTi77kzo9tpwyLA9'
-      },
-      {
-        id: 'la-era-de-hielo-4',
-        title: 'La Era de Hielo 4',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://play-lh.googleusercontent.com/yx_bFBkWnGO2WzWbdZV5tSs3RDVZPyysdo6T5x06stS1ZM66_3yA_G5ofpuvC5EYwr0',
-        url: 'https://www.youtube.com/watch?v=iY5VbPSMun8'
-      },
-      {
-        id: 'valiente-2012',
-        title: 'Valiente (2012)',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://static.wikia.nocookie.net/doblaje/images/d/d7/ValientePixar.jpg/revision/latest?cb=20200731231525&path-prefix=es',
-        url: 'https://www.youtube.com/watch?v=z56YXLmgAb8'
-      },
-      {
-        id: 'arthur-y-los-minimoys',
-        title: 'Arthur y los Minimoys',
-        category: 'Animadas',
-        badge: 'Rocket Películas',
-        cover: 'https://i.ytimg.com/vi/-jQqy5g2Qm0/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=-jQqy5g2Qm0'
-      },
-      {
-        id: 'el-libro-de-la-vida',
-        title: 'El Libro de la Vida (2014)',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg',
-        url:  'https://youtu.be/Z8iBblJ4vH4?si=uxEiiyEqakmE-r8C'
-      },
-      {
-        id: 'bilal-animada',
-        title: 'Bilal',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=OBn5MHLfa94'
-      },
-      {
-        id: 'ozzy-animada',
-        title: 'Ozzy',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/H_KR9TgdtMk/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=H_KR9TgdtMk'
-      },
-      {
-        id: 'barbie-magia-de-pegaso',
-        title: 'Barbie y La Magia de Pegaso',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/in7HFmjQZF8/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=in7HFmjQZF8'
-      },
-      {
-        id: 'barbie-big-city-big-dreams',
-        title: 'Barbie: Big City, Big Dreams',
-        category: 'Animadas',
-        badge: 'Animación',
-        cover: 'https://i.ytimg.com/vi/3xf8zI5smJM/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=3xf8zI5smJM'
-      },
+      { id: 'la-era-de-hielo-2', title: 'La Era de Hielo 2', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/XEEr3ZUn6Ww/hqdefault.jpg', url: 'https://youtu.be/XEEr3ZUn6Ww?feature=shared' },
+      { id: 'la-era-de-hielo-3', title: 'La Era de Hielo 3: El Origen de los Dinosaurios', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/z1Erxwh1J0o/hqdefault.jpg', url: 'https://youtu.be/z1Erxwh1J0o?si=eTi77kzo9tpwyLA9' },
+      { id: 'la-era-de-hielo-4', title: 'La Era de Hielo 4', category: 'Animadas', badge: 'Animación', cover: 'https://play-lh.googleusercontent.com/yx_bFBkWnGO2WzWbdZV5tSs3RDVZPyysdo6T5x06stS1ZM66_3yA_G5ofpuvC5EYwr0', url: 'https://www.youtube.com/watch?v=iY5VbPSMun8' },
+      { id: 'valiente-2012', title: 'Valiente (2012)', category: 'Animadas', badge: 'Animación', cover: 'https://static.wikia.nocookie.net/doblaje/images/d/d7/ValientePixar.jpg/revision/latest?cb=20200731231525&path-prefix=es', url: 'https://www.youtube.com/watch?v=z56YXLmgAb8' },
+      { id: 'arthur-y-los-minimoys', title: 'Arthur y los Minimoys', category: 'Animadas', badge: 'Rocket Películas', cover: 'https://i.ytimg.com/vi/-jQqy5g2Qm0/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=-jQqy5g2Qm0' },
+      { id: 'el-libro-de-la-vida', title: 'El Libro de la Vida (2014)', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg', url: 'https://youtu.be/Z8iBblJ4vH4?si=uxEiiyEqakmE-r8C' },
+      { id: 'bilal-animada', title: 'Bilal', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=OBn5MHLfa94' },
+      { id: 'ozzy-animada', title: 'Ozzy', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/H_KR9TgdtMk/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=H_KR9TgdtMk' },
+      { id: 'barbie-magia-de-pegaso', title: 'Barbie y La Magia de Pegaso', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/in7HFmjQZF8/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=in7HFmjQZF8' },
+      { id: 'barbie-big-city-big-dreams', title: 'Barbie: Big City, Big Dreams', category: 'Animadas', badge: 'Animación', cover: 'https://i.ytimg.com/vi/3xf8zI5smJM/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=3xf8zI5smJM' },
 
       // ACCIÓN & AVENTURA
-      {
-        id: 'cubo-cero-rocket',
-        title: 'Cubo Cero',
-        category: 'Acción & Aventura',
-        badge: 'Rocket Películas',
-        cover: 'https://i.ytimg.com/vi/s6jFSNsRT9Y/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=s6jFSNsRT9Y'
-      },
-      {
-        id: 'persecucion-implacable-rocket',
-        title: 'Un Viaje sin Salida | Persecución Implacable',
-        category: 'Acción & Aventura',
-        badge: 'Rocket Películas',
-        cover: 'https://i.ytimg.com/vi/_GGCB14r_wM/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=_GGCB14r_wM'
-      },
-      {
-        id: 'impacto-mortal-rocket',
-        title: 'Un Vuelo Fuera de Control | Impacto Mortal',
-        category: 'Acción & Aventura',
-        badge: 'Rocket Películas',
-        cover: 'https://i.ytimg.com/vi/13yBwol3JUY/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=13yBwol3JUY'
-      },
-      {
-        id: 'ecos-de-balas',
-        title: 'Ecos de Balas',
-        category: 'Acción & Aventura',
-        badge: 'Acción',
-        cover: 'https://i.ytimg.com/vi/FZsIQl8kWbI/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=FZsIQl8kWbI'
-      },
-      {
-        id: 'dos-veintidos-222',
-        title: '2:22',
-        category: 'Acción & Aventura',
-        badge: 'Acción',
-        cover: 'https://i.ytimg.com/vi/OX0kRtUNmIs/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=OX0kRtUNmIs'
-      },
-      {
-        id: 'despertar-de-aventuras',
-        title: 'Despertar de Aventuras',
-        category: 'Acción & Aventura',
-        badge: 'Aventura',
-        cover: 'https://i.ytimg.com/vi/eTEjbLn9jBw/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=eTEjbLn9jBw'
-      },
-      {
-        id: 'unexpected-getaway',
-        title: 'Unexpected Getaway',
-        category: 'Acción & Aventura',
-        badge: 'Aventura',
-        cover: 'https://i.ytimg.com/vi/vmdY39-633g/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=vmdY39-633g'
-      },
+      { id: 'cubo-cero-rocket', title: 'Cubo Cero', category: 'Acción & Aventura', badge: 'Rocket Películas', cover: 'https://i.ytimg.com/vi/s6jFSNsRT9Y/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=s6jFSNsRT9Y' },
+      { id: 'persecucion-implacable-rocket', title: 'Un Viaje sin Salida | Persecución Implacable', category: 'Acción & Aventura', badge: 'Rocket Películas', cover: 'https://i.ytimg.com/vi/_GGCB14r_wM/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=_GGCB14r_wM' },
+      { id: 'impacto-mortal-rocket', title: 'Un Vuelo Fuera de Control | Impacto Mortal', category: 'Acción & Aventura', badge: 'Rocket Películas', cover: 'https://i.ytimg.com/vi/13yBwol3JUY/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=13yBwol3JUY' },
+      { id: 'ecos-de-balas', title: 'Ecos de Balas', category: 'Acción & Aventura', badge: 'Acción', cover: 'https://i.ytimg.com/vi/FZsIQl8kWbI/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=FZsIQl8kWbI' },
+      { id: 'dos-veintidos-222', title: '2:22', category: 'Acción & Aventura', badge: 'Acción', cover: 'https://i.ytimg.com/vi/OX0kRtUNmIs/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=OX0kRtUNmIs' },
+      { id: 'despertar-de-aventuras', title: 'Despertar de Aventuras', category: 'Acción & Aventura', badge: 'Aventura', cover: 'https://i.ytimg.com/vi/eTEjbLn9jBw/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=eTEjbLn9jBw' },
+      { id: 'unexpected-getaway', title: 'Unexpected Getaway', category: 'Acción & Aventura', badge: 'Aventura', cover: 'https://i.ytimg.com/vi/vmdY39-633g/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=vmdY39-633g' },
 
       // ROMÁNTICAS
-      {
-        id: 'a-dos-metros-de-ti',
-        title: 'A Dos Metros de Ti',
-        category: 'Románticas',
-        badge: 'Romance',
-        cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=aAEOAbADcXI'
-      },
-      {
-        id: 'un-paraiso-real',
-        title: 'Un Paraíso Real',
-        category: 'Románticas',
-        badge: 'Romance',
-        cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc'
-      },
-      {
-        id: 'un-paraiso-real-2',
-        title: 'Un Paraíso Real 2',
-        category: 'Románticas',
-        badge: 'Romance',
-        cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc'
-      },
-      {
-        id: 'me-vuelves-loca',
-        title: 'Me Vuelves Loca',
-        category: 'Románticas',
-        badge: 'Romance',
-        cover: 'https://i.ytimg.com/vi/wZnwigveQv8/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=wZnwigveQv8'
-      },
+      { id: 'a-dos-metros-de-ti', title: 'A Dos Metros de Ti', category: 'Románticas', badge: 'Romance', cover: 'https://i.ytimg.com/vi/aAEOAbADcXI/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=aAEOAbADcXI' },
+      { id: 'un-paraiso-real', title: 'Un Paraíso Real', category: 'Románticas', badge: 'Romance', cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc' },
+      { id: 'un-paraiso-real-2', title: 'Un Paraíso Real 2', category: 'Románticas', badge: 'Romance', cover: 'https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=RJJ1OElsBUc' },
+      { id: 'me-vuelves-loca', title: 'Me Vuelves Loca', category: 'Románticas', badge: 'Romance', cover: 'https://i.ytimg.com/vi/wZnwigveQv8/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=wZnwigveQv8' },
 
       // GUERRA
-      {
-        id: 'trampa-de-guerra',
-        title: 'Trampa de Guerra',
-        category: 'Guerra',
-        badge: 'Guerra',
-        cover: 'https://i.ytimg.com/vi/Jqh0iWCOfis/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=Jqh0iWCOfis'
-      },
-      {
-        id: 'guerra-del-pacifico-2',
-        title: 'La Guerra del Pacífico 2',
-        category: 'Guerra',
-        badge: 'Guerra',
-        cover: 'https://i.ytimg.com/vi/TkStLhyXSAc/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=TkStLhyXSAc'
-      },
-      {
-        id: 'vietnam-prisionero-de-guerra',
-        title: 'Vietnam, Prisionero de Guerra',
-        category: 'Guerra',
-        badge: 'Guerra',
-        cover: 'https://i.ytimg.com/vi/mYqS5JY6u5I/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=mYqS5JY6u5I'
-      },
+      { id: 'trampa-de-guerra', title: 'Trampa de Guerra', category: 'Guerra', badge: 'Guerra', cover: 'https://i.ytimg.com/vi/Jqh0iWCOfis/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=Jqh0iWCOfis' },
+      { id: 'guerra-del-pacifico-2', title: 'La Guerra del Pacífico 2', category: 'Guerra', badge: 'Guerra', cover: 'https://i.ytimg.com/vi/TkStLhyXSAc/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=TkStLhyXSAc' },
+      { id: 'vietnam-prisionero-de-guerra', title: 'Vietnam, Prisionero de Guerra', category: 'Guerra', badge: 'Guerra', cover: 'https://i.ytimg.com/vi/mYqS5JY6u5I/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=mYqS5JY6u5I' },
 
       // SUPERHÉROES
-      {
-        id: 'superheroes-la-pelicula',
-        title: 'Superhéroes: La Película',
-        category: 'Superhéroes',
-        badge: 'Superhéroes',
-        cover: 'https://i.ytimg.com/vi/ooEQE4prcTo/hqdefault.jpg',
-        url: 'https://www.youtube.com/watch?v=ooEQE4prcTo'
-      }
+      { id: 'superheroes-la-pelicula', title: 'Superhéroes: La Película', category: 'Superhéroes', badge: 'Superhéroes', cover: 'https://i.ytimg.com/vi/ooEQE4prcTo/hqdefault.jpg', url: 'https://www.youtube.com/watch?v=ooEQE4prcTo' }
     ];
 
     const titlesSynopses = {
-      'onegai-my-melody-temp-1': 'My Melody llega al mundo humano con la misión de detener a Kuromi y su melodía oscura, mientras intenta ayudar a sus amigos sin provocar más caos.',
-      'no-game-no-life': 'Dos hermanos invencibles en los videojuegos son transportados a Disboard, un mundo donde todo se decide mediante apuestas y juegos.',
-      'friends': 'Seis inseparables amigos navegan el amor, el trabajo y la vida adulta en Manhattan entre risas, enredos y el icónico Central Perk.',
-      'barbie-princesa-de-la-isla': 'Tras naufragar de niña y crecer junto a animales parlantes, Ro llega a la realeza para descubrir su verdadero origen y proteger su reino.',
-      'barbie-escuela-de-princesas': 'Una joven becada ingresa a una prestigiosa academia real donde deberá aprender etiqueta, baile y valentía para reclamar su corona.',
-      'barbie-12-princesas-bailarinas': 'Doce hermanas reales descubren un pasadizo secreto hacia un mundo mágico donde bailan toda la noche, hasta que su reino corre peligro.',
-      'aventuras-de-princesas': 'Relatos de fantasía y compañerismo en los que jóvenes herederas enfrentan misterios y pruebas lejos del castillo.',
-      'princesa-y-pony-prohibido': 'Un vínculo inesperado entre una princesa y un corcel legendario desata una travesía por tierras encantadas.',
-      'la-era-de-hielo-1': 'Un mamut solitario, un perezoso torpe y un tigre dientes de sable unen fuerzas para devolver un bebé humano a su tribu.',
-      'la-era-de-hielo-2': 'El deshielo amenaza el valle y la manada emprende un viaje contrarreloj mientras descubre que no es la última de su especie.',
-      'la-era-de-hielo-3': 'La búsqueda de Sid lleva al grupo a un mundo subterráneo repleto de dinosaurios y viejos rivales.',
-      'la-era-de-hielo-4': 'Una deriva continental separa a Manny de su familia y lo obliga a enfrentarse a una tripulación pirata en alta mar.',
-      'valiente-2012': 'Decidida a labrar su propio destino en las Tierras Altas de Escocia, Mérida recurre a un hechizo imprudente que pone en peligro a su familia.',
-      'arthur-y-los-minimoys': 'Para salvar la casa de su abuelo, un niño se adentra en el jardín y se encoge para aliarse con los diminutos habitantes del reino.',
-      'el-libro-de-la-vida': 'En el Día de los Muertos, un joven músico viaja entre tres mundos mágicos para reencontrarse con su gran amor.',
-      'bilal-animada': 'Inspirada en una historia real, sigue a un niño con el sueño de ser guerrero que encuentra su voz y liderazgo en medio de la adversidad.',
-      'ozzy-animada': 'Un perro mimado es enviado a un hotel canino que resulta ser una trampa, y deberá organizar una fuga con sus nuevos amigos.',
-      'barbie-magia-de-pegaso': 'Annika surca las nubes junto a un pegaso alado para romper una maldición que convirtió a su familia en piedra.',
-      'barbie-big-city-big-dreams': 'Con el mismo nombre y una gran ambición musical, dos artistas compiten y se apoyan para brillar en Nueva York.',
-      'cubo-cero-rocket': 'Un thriller de encierro y supervivencia donde cada decisión dentro de una estructura letal puede ser la última.',
-      'persecucion-implacable-rocket': 'Un trayecto cotidiano se convierte en una carrera contrarreloj cuando una amenaza implacable cierra todas las salidas.',
-      'impacto-mortal-rocket': 'A miles de pies de altura, una emergencia a bordo obliga a improvisar para evitar una catástrofe.',
-      'ecos-de-balas': 'Tensión, lealtades fracturadas y ajuste de cuentas en una historia de acción sin respiro.',
-      'dos-veintidos-222': 'Patrones inquietantes y coincidencias exactas arrastran a sus protagonistas hacia un desenlace inevitable.',
-      'despertar-de-aventuras': 'Una expedición fuera de mapa pone a prueba el ingenio y la resistencia de quienes se atreven a cruzar.',
-      'unexpected-getaway': 'Una escapada que prometía calma se transforma en una misión improvisada llena de giros.',
-      'a-dos-metros-de-ti': 'Dos jóvenes pacientes con fibrosis quística construyen una conexión intensa mientras respetan una distancia vital.',
-      'un-paraiso-real': 'Un romance marcado por los contrastes, los secretos familiares y la decisión de seguir al corazón.',
-      'un-paraiso-real-2': 'La historia continúa con nuevos dilemas, reencuentros y el peso de lo que quedó pendiente.',
-      'me-vuelves-loca': 'Comedia y enredos sentimentales donde las primeras impresiones quedan completamente superadas.',
-      'trampa-de-guerra': 'En territorio hostil, un pelotón debe sobrevivir a una emboscada calculada milímetro a milímetro.',
-      'guerra-del-pacifico-2': 'Crónica bélica de resistencia y estrategia en escenarios marítimos y costeros de alto riesgo.',
-      'vietnam-prisionero-de-guerra': 'Drama de supervivencia y camaradería centrado en el intento de resistir y regresar a casa.',
-      'superheroes-la-pelicula': 'Parodia de acción y humor sobre orígenes accidentales, trajes imposibles y villanos fuera de control.'
+      'onegai-my-melody-temp-1': 'My Melody llega al mundo humano para frenar a Kuromi y sus travesuras musicales.',
+      'no-game-no-life': 'Dos hermanos prodigio en los videojuegos son llevados a Disboard, donde todo se resuelve jugando.',
+      'friends': 'Seis amigos en Manhattan comparten romances, empleos y momentos inolvidables en Central Perk.',
+      'la-era-de-hielo-1': 'Un mamut solitario, un perezoso torpe y un tigre dientes de sable se unen para devolver un bebé humano a su tribu.'
     };
-
-    const EMBED_RULES = [
-      { host: /(^|\.)hgcloud\.to$/i, path: /^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i, embed: (m, u) => `${u.origin}/e/${m[1]}` },
-      { host: /(^|\.)mega\.nz$/i, path: /^\/file\/([^/#]+)\/?$/i, embed: (m, u) => `${u.origin}/embed/${m[1]}${u.hash}` },
-      { host: /(^|\.)(filemoon|streamwish|dood|doodstream|voe|mixdrop|streamtape)\.[a-z.]+$/i,
-        path: /^\/(?:[a-z]\/)?([a-z0-9]+)(?:\/.*)?$/i, embed: (m, u) => `${u.origin}/e/${m[1]}` },
-      { host: /(^|\.)vimeo\.com$/i, path: /^\/(\d+)/, embed: (m) => `https://player.vimeo.com/video/${m[1]}` },
-      { host: /(^|\.)dailymotion\.com$/i, path: /^\/video\/([a-z0-9]+)/i, embed: (m) => `https://www.dailymotion.com/embed/video/${m[1]}` },
-      { host: /(^|\.)drive\.google\.com$/i, path: /^\/file\/d\/([^/]+)/, embed: (m) => `https://drive.google.com/file/d/${m[1]}/preview` },
-      { host: /(^|\.)ok\.ru$/i, path: /^\/video\/(\d+)/, embed: (m) => `https://ok.ru/videoembed/${m[1]}` }
-    ];
-
-    const ALREADY_EMBED = /\/(e|embed|embed-[^/]+|videoembed|preview|player)(\/|$)/i;
-
-    function resolveEmbedUrl(url) {
-      try {
-        const u = new URL(url);
-        if (ALREADY_EMBED.test(u.pathname) || u.hostname.startsWith('player.')) return url;
-        for (const rule of EMBED_RULES) {
-          if (!rule.host.test(u.hostname)) continue;
-          const m = u.pathname.match(rule.path);
-          if (m) return rule.embed(m, u);
-        }
-      } catch (e) {}
-      return url;
-    }
 
     const LS_PLAYLIST = 'streamsv_pl_';
     const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v1';
-    const PLACEHOLDER = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#281a44"/><stop offset="1" stop-color="#0d0818"/></linearGradient></defs><rect width="1200" height="675" fill="url(#g)"/><polygon points="560,280 560,395 660,337" fill="#a855f7"/></svg>');
+    const PLACEHOLDER = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#181818"/><polygon points="600,290 600,430 715,360" fill="#e50914"/></svg>');
 
-    function lsGet(key, fallback) {
-      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
-    }
-    function lsSet(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    }
+    function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
     let catalogItems = [...defaultCatalog];
     let activeCategory = 'Todos';
     let heroSlides = [];
     let heroIndex = 0;
     let heroTimer = null;
-    let hudTimer = null;
+    let hudAutoTimer = null;
+    let hudVisible = true;
     let hlsInstance = null;
+    let ytPlayer = null;
+    let ytWaitTimer = null;
+    let ytFailTimer = null;
+    let ytConfirmed = false;
+    let currentItem = null;
+    let currentSeason = null;
+    let episodeIds = [];
+    let manualEpisodes = [];
+    let activeManualIndex = 0;
+    let currentExternal = null;
+    let localObjectUrl = null;
     let deferredPrompt = null;
-    let pendingWorker = null;
-    let refreshingPage = false;
 
     const categories = ['Todos', 'Series', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
 
     function allItems() { return catalogItems; }
     function findItem(id) { return allItems().find(i => i.id === id); }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function synopsisFor(item) { return (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`; }
 
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function extractYouTubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
-
-    function synopsisFor(item) {
-      if (item.synopsis && String(item.synopsis).trim()) return String(item.synopsis).trim();
-      if (titlesSynopses[item.id]) return titlesSynopses[item.id];
-      return `Disfruta de ${item.title} en ${item.category} dentro de STREAMSV.`;
+    function extractPlaylistId(url) {
+      const m = String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : null;
     }
-
-    function mergeItemWithFallback(remoteItem, fallbackItem) {
-      if (!fallbackItem) return remoteItem;
-      const merged = { ...fallbackItem, ...remoteItem };
-      if (!merged.cover && fallbackItem.cover) merged.cover = fallbackItem.cover;
-      if (!merged.synopsis && fallbackItem.synopsis) merged.synopsis = fallbackItem.synopsis;
-
-      if (Array.isArray(fallbackItem.seasons) && fallbackItem.seasons.length) {
-        const remoteSeasons = Array.isArray(remoteItem.seasons) ? remoteItem.seasons : [];
-        const byNum = new Map();
-        for (const s of fallbackItem.seasons) byNum.set(Number(s.season), { ...s });
-        for (const rs of remoteSeasons) {
-          const num = Number(rs.season);
-          const prev = byNum.get(num);
-          if (!prev) byNum.set(num, { ...rs });
-          else {
-            const hasRemoteEps = Array.isArray(rs.episodes) && rs.episodes.length > 0;
-            byNum.set(num, { ...prev, ...rs, episodes: hasRemoteEps ? rs.episodes : (prev.episodes || []) });
-          }
-        }
-        merged.seasons = Array.from(byNum.values()).sort((a, b) => Number(a.season) - Number(b.season));
+    function toWatchYouTubeUrl(url) {
+      const id = extractYouTubeId(url);
+      return id ? `https://www.youtube.com/watch?v=${id}` : url;
+    }
+    function getCachedPlaylist(item) {
+      const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null;
+      return listId ? lsGet(LS_PLAYLIST + listId, null) : null;
+    }
+    function getFirstEpisodesFromItem(item) {
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        const s = item.seasons.find(x => Array.isArray(x.episodes) && x.episodes.length);
+        return s ? s.episodes : [];
       }
-      return merged;
+      return Array.isArray(item.episodes) ? item.episodes : [];
     }
-
-    function applyCatalogList(items) {
-      if (!Array.isArray(items) || !items.length) return;
-      const fallbackMap = new Map(defaultCatalog.map(i => [i.id, i]));
-      catalogItems = items.map(item => mergeItemWithFallback(item, fallbackMap.get(item.id)));
-      setupHeroSlides();
-      renderCatalog();
-    }
-
-    async function syncRemoteCatalog() {
-      const statusEl = document.getElementById('catalogSyncStatus');
-      const cached = lsGet(LS_CATALOG_CACHE, null);
-      if (Array.isArray(cached) && cached.length) {
-        applyCatalogList(cached);
-        statusEl.textContent = 'Catálogo en caché';
+    function coverFor(item) {
+      if (item.cover) return item.cover;
+      const cached = getCachedPlaylist(item);
+      if (cached && cached.length) return `https://i.ytimg.com/vi/${cached[0]}/hqdefault.jpg`;
+      const eps = getFirstEpisodesFromItem(item);
+      if (eps.length) {
+        const yt = extractYouTubeId(eps[0].url || '');
+        if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
       }
-
-      try {
-        const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const remoteItems = Array.isArray(data) ? data : data.items;
-        if (!Array.isArray(remoteItems) || !remoteItems.length) throw new Error('Lista vacía');
-
-        lsSet(LS_CATALOG_CACHE, remoteItems);
-        applyCatalogList(remoteItems);
-        statusEl.textContent = 'Catálogo remoto sincronizado';
-      } catch (err) {
-        statusEl.textContent = (Array.isArray(cached) && cached.length)
-          ? 'Sin red: usando caché local'
-          : 'Catálogo local activo';
-      }
+      const yt = extractYouTubeId(item.url || '');
+      if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+      return PLACEHOLDER;
     }
-
-    function setupHeroSlides() {
-      const series = allItems().filter(i => i.category === 'Series');
-      heroSlides = series.length ? series : allItems().slice(0, 3);
-      heroIndex = 0;
-      renderHero();
-      clearInterval(heroTimer);
-      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 8000);
+    function badgeFor(item) {
+      if (item.localUrl) return 'Archivo propio';
+      const cached = getCachedPlaylist(item);
+      if (cached && cached.length) return `${cached.length} eps.`;
+      if (Array.isArray(item.seasons) && item.seasons.length) return `Temp 1–${item.seasons.length}`;
+      const eps = getFirstEpisodesFromItem(item);
+      if (eps.length) return `${eps.length} eps.`;
+      return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
     }
-
-    function renderHero() {
-      const heroSection = document.getElementById('heroSection');
-      const query = document.getElementById('searchInput').value.trim();
-      if (!heroSlides.length || activeCategory !== 'Todos' || query) {
-        heroSection.classList.add('hidden');
-        return;
-      }
-      heroSection.classList.remove('hidden');
-
-      const item = heroSlides[heroIndex % heroSlides.length];
-      document.getElementById('heroBackdrop').src = coverFor(item);
-      document.getElementById('heroBackdrop').alt = item.title;
-      document.getElementById('heroBadge').textContent = badgeFor(item);
-      document.getElementById('heroCategory').textContent = item.category;
-      document.getElementById('heroTitle').textContent = item.title;
-      document.getElementById('heroSynopsis').textContent = synopsisFor(item);
-
-      const dots = document.getElementById('heroDots');
-      dots.innerHTML = heroSlides.map((s, idx) => `
-        <button onclick="goToHeroSlide(${idx})" aria-label="Ir a ${escapeHtml(s.title)}"
-          class="h-1.5 rounded-full transition-all cursor-pointer ${idx === heroIndex ? 'w-7 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'}"></button>
-      `).join('');
-    }
-
-    function goToHeroSlide(idx) {
-      if (!heroSlides.length) return;
-      heroIndex = (idx + heroSlides.length) % heroSlides.length;
-      renderHero();
-    }
-    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) resetHeroTimer(); }
-    function prevHeroSlide() { goToHeroSlide(heroIndex - 1); resetHeroTimer(); }
-    function resetHeroTimer() { clearInterval(heroTimer); if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 8000); }
-    function playHeroItem() { const item = heroSlides[heroIndex]; if (item) openPlayerModal(item.id); }
-    function openDetailsFromHero() { const item = heroSlides[heroIndex]; if (item) openPlayerModal(item.id, { openInfo: true }); }
 
     function renderCategories() {
       const html = categories.map(cat => {
-        const isActive = activeCategory === cat;
-        return `
-          <button onclick="selectCategory('${cat}')"
-            class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
-              isActive ? 'glass-btn-active' : 'glass-btn text-purple-100/85'
-            }">
-            ${cat}
-          </button>
-        `;
+        const active = activeCategory === cat;
+        return `<button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded text-xs font-bold whitespace-nowrap cursor-pointer ${active ? 'bg-[#e50914] text-white' : 'bg-white/10 text-neutral-200 hover:bg-white/20'}">${cat}</button>`;
       }).join('');
       document.getElementById('categoryBar').innerHTML = html;
       document.getElementById('categoryBarMobile').innerHTML = html;
@@ -1085,65 +526,48 @@
       renderHero();
       renderCatalog();
     }
-
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
-    function getCachedPlaylist(item) {
-      const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null;
-      return listId ? lsGet(LS_PLAYLIST + listId, null) : null;
+    function setupHeroSlides() {
+      const series = allItems().filter(i => i.category === 'Series');
+      heroSlides = series.length ? series : allItems().slice(0, 3);
+      heroIndex = 0;
+      renderHero();
+      clearInterval(heroTimer);
+      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 8000);
     }
 
-    function getFirstEpisodesFromItem(item) {
-      if (Array.isArray(item.seasons) && item.seasons.length) {
-        const firstWithEps = item.seasons.find(s => Array.isArray(s.episodes) && s.episodes.length);
-        return firstWithEps ? firstWithEps.episodes : [];
-      }
-      return Array.isArray(item.episodes) ? item.episodes : [];
+    function renderHero() {
+      const sec = document.getElementById('heroSection');
+      const q = document.getElementById('searchInput').value.trim();
+      if (!heroSlides.length || activeCategory !== 'Todos' || q) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      const item = heroSlides[heroIndex % heroSlides.length];
+      const bg = document.getElementById('heroBackdrop');
+      delete bg.dataset.artDone;
+      bg.alt = item.title;
+      bg.src = coverFor(item);
+      document.getElementById('heroBadge').textContent = badgeFor(item);
+      document.getElementById('heroCategory').textContent = item.category;
+      document.getElementById('heroTitle').textContent = item.title;
+      document.getElementById('heroSynopsis').textContent = synopsisFor(item);
+      document.getElementById('heroDots').innerHTML = heroSlides.map((s, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
     }
-
-    function coverFor(item) {
-      if (item.cover) return item.cover;
-      const cached = getCachedPlaylist(item);
-      if (cached && cached.length) return `https://i.ytimg.com/vi/${cached[0]}/hqdefault.jpg`;
-      const eps = getFirstEpisodesFromItem(item);
-      if (eps.length) {
-        const firstYt = extractYouTubeId(eps[0].url || '');
-        if (firstYt) return `https://i.ytimg.com/vi/${firstYt}/hqdefault.jpg`;
-      }
-      const directYt = extractYouTubeId(item.url || '');
-      if (directYt) return `https://i.ytimg.com/vi/${directYt}/hqdefault.jpg`;
-      return PLACEHOLDER;
-    }
-
-    function badgeFor(item) {
-      const cached = getCachedPlaylist(item);
-      if (cached && cached.length) return `${cached.length} eps.`;
-      if (Array.isArray(item.seasons) && item.seasons.length) return `Temp 1–${item.seasons.length}`;
-      const eps = getFirstEpisodesFromItem(item);
-      if (eps.length) return `${eps.length} eps.`;
-      return item.badge || (item.playlistUrl ? 'Playlist' : 'Video');
-    }
+    function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
+    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 8000); } }
+    function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
+    function playHeroItem() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id); }
+    function openDetailsFromHero() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id, { openInfo: true }); }
 
     function cardTemplate(item) {
       return `
-        <div onclick="openPlayerModal('${escapeHtml(item.id)}')"
-          class="group relative glass-panel rounded-2xl overflow-hidden cursor-pointer card-hover flex flex-col shrink-0 w-44 sm:w-52 md:w-auto">
-          <div class="relative aspect-[3/4] bg-[#120c22] overflow-hidden">
-            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}"
-              onerror="this.onerror=null;this.src=PLACEHOLDER"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#07050c] via-transparent to-transparent opacity-95"></div>
-            <span class="absolute top-2.5 left-2.5 glass-btn text-[10px] font-bold px-2.5 py-1 rounded-md text-purple-200">
-              ${escapeHtml(badgeFor(item))}
-            </span>
-            <span class="absolute bottom-2.5 right-2.5 glass-btn-active text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-              Reproducir
-            </span>
-          </div>
-          <div class="p-3.5 flex-1 flex flex-col justify-between">
-            <div>
-              <p class="text-[11px] text-purple-300/70 font-medium">${escapeHtml(item.category)}</p>
-              <h3 class="text-sm font-bold text-white group-hover:text-purple-300 transition line-clamp-2 mt-0.5">${escapeHtml(item.title)}</h3>
+        <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
+          <div class="relative aspect-video">
+            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
+            <span class="absolute top-2 left-2 bg-black/75 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
+            <div class="absolute inset-x-0 bottom-0 p-3">
+              <h3 class="text-sm font-bold text-white line-clamp-2">${escapeHtml(item.title)}</h3>
             </div>
           </div>
         </div>
@@ -1152,106 +576,71 @@
 
     function renderCatalog() {
       renderHero();
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const filtered = allItems().filter(item => {
         const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
-        const matchQuery = !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query) || synopsisFor(item).toLowerCase().includes(query);
-        return matchCat && matchQuery;
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || synopsisFor(item).toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
-
       document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
       const container = document.getElementById('catalogContent');
-
-      if (activeCategory === 'Todos' && !query) {
-        const rowCats = categories.filter(c => c !== 'Todos');
-        container.innerHTML = rowCats.map(cat => {
+      if (activeCategory === 'Todos' && !q) {
+        container.innerHTML = categories.filter(c => c !== 'Todos').map(cat => {
           const items = filtered.filter(i => i.category === cat);
           if (!items.length) return '';
           return `
-            <section class="space-y-3">
+            <section class="space-y-2.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(cat)}</h3>
-                <button onclick="selectCategory('${escapeHtml(cat)}')" class="text-xs font-bold text-purple-300 hover:text-white cursor-pointer">Ver todo ›</button>
+                <button onclick="selectCategory('${escapeHtml(cat)}')" class="text-xs font-bold text-neutral-300 hover:text-white cursor-pointer">Ver todo ›</button>
               </div>
-              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-x-auto md:overflow-visible scrollbar-hide pb-2">
+              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-x-auto md:overflow-visible scrollbar-hide pb-2">
                 ${items.map(cardTemplate).join('')}
               </div>
             </section>
           `;
         }).join('');
       } else {
-        container.innerHTML = `
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
-            ${filtered.map(cardTemplate).join('')}
-          </div>
-        `;
+        container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${filtered.map(cardTemplate).join('')}</div>`;
       }
     }
 
-    function extractYouTubeId(url) {
-      const regExp = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = String(url || '').match(regExp);
-      return match ? match[1] : null;
-    }
-
-    function extractPlaylistId(url) {
-      const match = String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/);
-      return match ? match[1] : null;
-    }
-
-    function toWatchYouTubeUrl(url) {
-      const id = extractYouTubeId(url);
-      return id ? `https://www.youtube.com/watch?v=${id}` : url;
-    }
-
-    let ytPlayer = null;
-    let ytWaitTimer = null;
-    let ytFailTimer = null;
-    let ytConfirmed = false;
-    let currentItem = null;
-    let currentSeason = null;
-    let episodeIds = [];
-    let manualEpisodes = [];
-    let activeManualIndex = 0;
-    let currentExternal = null;
-
-    const EP_BTN_BASE = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2.5 w-full ';
-    const EP_BTN_IDLE = EP_BTN_BASE + 'glass-btn text-purple-100';
-    const EP_BTN_ACTIVE = EP_BTN_BASE + 'glass-btn-active text-white';
-
-    const SEASON_BTN_BASE = 'px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ';
-    const SEASON_BTN_IDLE = SEASON_BTN_BASE + 'glass-btn text-purple-100/85';
-    const SEASON_BTN_ACTIVE = SEASON_BTN_BASE + 'glass-btn-active text-white';
-
-    function setHudVisible(visible) {
+    function applyHudState() {
       const top = document.getElementById('nfTopBar');
       const bottom = document.getElementById('nfBottomBar');
-      const cls = visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none';
+      const cls = hudVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none';
       top.className = top.className.replace(/opacity-(0|100)\s+pointer-events-(none|auto)/g, '').trim() + ' ' + cls;
       bottom.className = bottom.className.replace(/opacity-(0|100)\s+pointer-events-(none|auto)/g, '').trim() + ' ' + cls;
     }
 
     function wakeHud() {
-      setHudVisible(true);
-      clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => {
+      hudVisible = true;
+      applyHudState();
+      clearTimeout(hudAutoTimer);
+      hudAutoTimer = setTimeout(() => {
         const epOpen = !document.getElementById('episodesDrawer').classList.contains('hidden');
         const infoOpen = !document.getElementById('infoDrawer').classList.contains('hidden');
-        if (!epOpen && !infoOpen) setHudVisible(false);
-      }, 4200);
+        if (!epOpen && !infoOpen) { hudVisible = false; applyHudState(); }
+      }, 6000);
+    }
+
+    function toggleHudManual() {
+      hudVisible = !hudVisible;
+      applyHudState();
+      if (hudVisible) wakeHud();
     }
 
     function toggleDrawer(which) {
-      const epDrawer = document.getElementById('episodesDrawer');
-      const infoDrawer = document.getElementById('infoDrawer');
+      const ep = document.getElementById('episodesDrawer');
+      const info = document.getElementById('infoDrawer');
       if (which === 'episodes') {
-        const willOpen = epDrawer.classList.contains('hidden');
-        infoDrawer.classList.add('hidden');
-        epDrawer.classList.toggle('hidden', !willOpen);
+        const open = ep.classList.contains('hidden');
+        info.classList.add('hidden');
+        ep.classList.toggle('hidden', !open);
       } else {
-        const willOpen = infoDrawer.classList.contains('hidden');
-        epDrawer.classList.add('hidden');
-        infoDrawer.classList.toggle('hidden', !willOpen);
+        const open = info.classList.contains('hidden');
+        ep.classList.add('hidden');
+        info.classList.toggle('hidden', !open);
       }
       wakeHud();
     }
@@ -1272,16 +661,15 @@
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
       ytPlayer = null;
-      clearInterval(ytWaitTimer);
-      clearTimeout(ytFailTimer);
-      clearTimeout(hudTimer);
+      clearInterval(ytWaitTimer); clearTimeout(ytFailTimer); clearTimeout(hudAutoTimer);
+      if (localObjectUrl) { URL.revokeObjectURL(localObjectUrl); localObjectUrl = null; }
       ytConfirmed = false;
-      clearPlayerNotice();
-      setFallbackLink('');
       currentExternal = null;
-      episodeIds = [];
-      manualEpisodes = [];
-      activeManualIndex = 0;
+      episodeIds = []; manualEpisodes = []; activeManualIndex = 0;
+      document.getElementById('playerNotice').classList.add('hidden');
+      document.getElementById('localFileLabel').classList.add('hidden');
+      document.getElementById('noSandboxBtn').classList.add('hidden');
+      setFallbackLink('');
       document.getElementById('videoContainer').innerHTML = '';
     }
 
@@ -1290,69 +678,37 @@
       el.textContent = msg;
       el.classList.remove('hidden');
     }
-    function clearPlayerNotice() {
-      const el = document.getElementById('playerNotice');
-      el.textContent = '';
-      el.classList.add('hidden');
-    }
 
-    const FILE_NOTICE = 'Estás abriendo la web como archivo local (file://). YouTube bloquea sus videos en ese modo. Para que funcione, súbela a un hosting (GitHub Pages, Netlify, Cloudflare Pages…) o ábrela desde un servidor local.';
+    const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
+    const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
+    const S_IDLE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-white/10 text-neutral-200 hover:bg-white/20';
+    const S_ACTIVE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-[#e50914] text-white';
 
     function renderSeasonsBar(seasons, activeIdx) {
       const bar = document.getElementById('seasonsBar');
-      if (!Array.isArray(seasons) || !seasons.length) {
-        bar.classList.add('hidden');
-        bar.innerHTML = '';
-        return;
-      }
+      if (!Array.isArray(seasons) || !seasons.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
       bar.classList.remove('hidden');
-      bar.innerHTML = seasons.map((s, idx) => {
-        const label = s.label || `Temporada ${s.season || idx + 1}`;
-        return `<button onclick="selectSeason(${idx})" class="${idx === activeIdx ? SEASON_BTN_ACTIVE : SEASON_BTN_IDLE}">${escapeHtml(label)}</button>`;
-      }).join('');
+      bar.innerHTML = seasons.map((s, idx) => `<button onclick="selectSeason(${idx})" class="${idx === activeIdx ? S_ACTIVE : S_IDLE}">${escapeHtml(s.label || `Temporada ${s.season || idx + 1}`)}</button>`).join('');
     }
 
     function selectSeason(seasonIdx) {
       if (!currentItem || !Array.isArray(currentItem.seasons)) return;
-      const seasonObj = currentItem.seasons[seasonIdx];
-      if (!seasonObj) return;
-
+      const s = currentItem.seasons[seasonIdx];
+      if (!s) return;
       destroyPlayers();
-      currentSeason = seasonObj;
+      currentSeason = s;
       renderSeasonsBar(currentItem.seasons, seasonIdx);
-
-      const sLabel = seasonObj.label || `Temporada ${seasonObj.season || seasonIdx + 1}`;
-      manualEpisodes = Array.isArray(seasonObj.episodes) ? seasonObj.episodes : [];
+      manualEpisodes = Array.isArray(s.episodes) ? s.episodes : [];
       document.getElementById('episodesLoading').classList.add('hidden');
-      document.getElementById('episodesCount').textContent = `${sLabel} • ${manualEpisodes.length}`;
-
+      document.getElementById('episodesCount').textContent = `${s.label || 'Temporada ' + s.season} • ${manualEpisodes.length}`;
       const grid = document.getElementById('episodesGrid');
       if (!manualEpisodes.length) {
         grid.innerHTML = '';
         document.getElementById('episodeNav').classList.add('hidden');
-        document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — ${sLabel}`;
-        showPlayerNotice(`${sLabel} aún no tiene capítulos cargados.`);
+        showPlayerNotice('Esta temporada aún no tiene capítulos cargados.');
         return;
       }
-
-      grid.innerHTML = manualEpisodes.map((ep, idx) => `
-        <button onclick="selectManualEpisode(${idx})" class="${EP_BTN_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span></button>
-      `).join('');
-
-      document.getElementById('episodeNav').classList.remove('hidden');
-      selectManualEpisode(0);
-    }
-
-    function startManualEpisodes(item) {
-      manualEpisodes = Array.isArray(item.episodes) ? item.episodes : [];
-      document.getElementById('episodesLoading').classList.add('hidden');
-      document.getElementById('episodesCount').textContent = `${manualEpisodes.length} capítulos`;
-
-      const grid = document.getElementById('episodesGrid');
-      grid.innerHTML = manualEpisodes.map((ep, idx) => `
-        <button onclick="selectManualEpisode(${idx})" class="${EP_BTN_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span></button>
-      `).join('');
-
+      grid.innerHTML = manualEpisodes.map((ep, idx) => `<button onclick="selectManualEpisode(${idx})" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span></button>`).join('');
       document.getElementById('episodeNav').classList.remove('hidden');
       selectManualEpisode(0);
     }
@@ -1361,36 +717,20 @@
       if (!manualEpisodes.length || idx < 0 || idx >= manualEpisodes.length) return;
       activeManualIndex = idx;
       const ep = manualEpisodes[idx];
-      const epLabel = ep.title || `Capítulo ${idx + 1}`;
       const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-      document.getElementById('currentEpisodeLabel').textContent = `${prefix}${epLabel}`;
-
-      const buttons = document.querySelectorAll('#episodesGrid button');
-      buttons.forEach((btn, i) => { btn.className = i === idx ? EP_BTN_ACTIVE : EP_BTN_IDLE; });
-      if (buttons[idx]) buttons[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
+      document.getElementById('currentEpisodeLabel').textContent = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
+      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === idx ? EP_ACTIVE : EP_IDLE; });
       document.getElementById('prevBtn').disabled = idx <= 0;
       document.getElementById('nextBtn').disabled = idx >= manualEpisodes.length - 1;
-
-      if (ep.url) {
-        clearPlayerNotice();
-        renderSingleSource(ep.url, `${prefix}${epLabel}`);
-        wakeHud();
-      } else {
-        document.getElementById('videoContainer').innerHTML = '';
-        showPlayerNotice('Este capítulo aún no tiene enlace asignado.');
-      }
+      if (ep.url) renderSingleSource(ep.url, prefix + (ep.title || `Capítulo ${idx + 1}`));
+      else showPlayerNotice('Este capítulo aún no tiene enlace asignado.');
     }
 
     function startPlaylist(item) {
       const listId = extractPlaylistId(item.playlistUrl);
-      const container = document.getElementById('videoContainer');
-      container.innerHTML = '<div id="ytPlayer"></div>';
-
+      document.getElementById('videoContainer').innerHTML = '<div id="ytPlayer"></div>';
       const cached = lsGet(LS_PLAYLIST + listId, null);
       if (cached && cached.length) { episodeIds = cached; renderEpisodes(); }
-      if (location.protocol === 'file:') showPlayerNotice(FILE_NOTICE);
-
       const create = () => {
         const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
         if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
@@ -1398,42 +738,28 @@
           width: '100%', height: '100%', playerVars: vars,
           events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: onYtError }
         });
-        ytFailTimer = setTimeout(() => {
-          if (!ytConfirmed) fallbackPlaylist(listId, 'El reproductor de YouTube no respondió. Se cargó el modo básico.');
-        }, 12000);
+        ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
       };
-
       let waited = 0;
       ytWaitTimer = setInterval(() => {
         if (window.YT && window.YT.Player) { clearInterval(ytWaitTimer); create(); }
-        else if ((waited += 150) > 8000) {
-          clearInterval(ytWaitTimer);
-          fallbackPlaylist(listId, 'No se pudo cargar la API de YouTube. Se cargó el modo básico.');
-        }
+        else if ((waited += 150) > 8000) { clearInterval(ytWaitTimer); fallbackPlaylist(listId); }
       }, 150);
     }
 
-    function fallbackPlaylist(listId, message) {
-      clearInterval(ytWaitTimer); clearTimeout(ytFailTimer);
-      if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
-      ytPlayer = null;
-      document.getElementById('videoContainer').innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1" title="Playlist" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      document.getElementById('episodeNav').classList.add('hidden');
-      document.getElementById('episodesLoading').textContent = 'En modo básico los capítulos se cambian desde los controles del reproductor.';
-      document.getElementById('episodesLoading').classList.remove('hidden');
-      document.getElementById('episodesGrid').innerHTML = '';
-      showPlayerNotice(location.protocol === 'file:' ? FILE_NOTICE : message);
+    function fallbackPlaylist(listId) {
+      document.getElementById('videoContainer').innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      showPlayerNotice('Modo básico de YouTube activo.');
     }
 
     function syncPlaylist() {
       if (!ytPlayer || !currentItem || typeof ytPlayer.getPlaylist !== 'function') return;
       const ids = ytPlayer.getPlaylist();
-      if (ids && ids.length) { ytConfirmed = true; clearTimeout(ytFailTimer); }
-      if (ids && ids.length && ids.join() !== episodeIds.join()) {
+      if (ids && ids.length) {
+        ytConfirmed = true; clearTimeout(ytFailTimer);
         episodeIds = ids;
         lsSet(LS_PLAYLIST + extractPlaylistId(currentItem.playlistUrl), ids);
         renderEpisodes();
-        renderCatalog();
       }
       updateNowPlaying();
     }
@@ -1442,7 +768,7 @@
       const grid = document.getElementById('episodesGrid');
       document.getElementById('episodesLoading').classList.add('hidden');
       document.getElementById('episodesCount').textContent = `${episodeIds.length} capítulos`;
-      grid.innerHTML = episodeIds.map((id, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_BTN_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
+      grid.innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
       document.getElementById('episodeNav').classList.remove('hidden');
       updateNowPlaying();
     }
@@ -1451,70 +777,72 @@
       if (!ytPlayer || typeof ytPlayer.getPlaylistIndex !== 'function' || !currentItem) return;
       const idx = ytPlayer.getPlaylistIndex();
       if (idx == null || idx < 0) return;
-      let videoTitle = '';
-      try { videoTitle = (ytPlayer.getVideoData() || {}).title || ''; } catch (e) {}
-      const total = episodeIds.length || '';
-      document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — Capítulo ${idx + 1}${total ? '/' + total : ''}${videoTitle ? ': ' + videoTitle : ''}`;
-      const buttons = document.querySelectorAll('#episodesGrid button');
-      buttons.forEach((btn, i) => { btn.className = i === idx ? EP_BTN_ACTIVE : EP_BTN_IDLE; });
-      if (buttons[idx]) buttons[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — Capítulo ${idx + 1}/${episodeIds.length || ''}`;
+      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === idx ? EP_ACTIVE : EP_IDLE; });
       document.getElementById('prevBtn').disabled = idx <= 0;
-      document.getElementById('nextBtn').disabled = !episodeIds.length || idx >= episodeIds.length - 1;
+      document.getElementById('nextBtn').disabled = idx >= episodeIds.length - 1;
     }
 
-    function jumpToEpisode(idx) { if (ytPlayer && typeof ytPlayer.playVideoAt === 'function') { ytPlayer.playVideoAt(idx); wakeHud(); } }
+    function jumpToEpisode(idx) { if (ytPlayer && ytPlayer.playVideoAt) ytPlayer.playVideoAt(idx); }
     function nextEpisode() {
       if (manualEpisodes.length) { selectManualEpisode(activeManualIndex + 1); return; }
-      if (!ytPlayer) return;
-      const idx = ytPlayer.getPlaylistIndex();
-      if (idx < episodeIds.length - 1) { ytPlayer.playVideoAt(idx + 1); wakeHud(); }
+      if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i < episodeIds.length - 1) ytPlayer.playVideoAt(i + 1); }
     }
     function prevEpisode() {
       if (manualEpisodes.length) { selectManualEpisode(activeManualIndex - 1); return; }
-      if (!ytPlayer) return;
-      const idx = ytPlayer.getPlaylistIndex();
-      if (idx > 0) { ytPlayer.playVideoAt(idx - 1); wakeHud(); }
+      if (ytPlayer) { const i = ytPlayer.getPlaylistIndex(); if (i > 0) ytPlayer.playVideoAt(i - 1); }
     }
+    function onYtError() { showPlayerNotice('No se pudo reproducir este video de YouTube aquí.'); }
 
-    function onYtError(e) {
-      if (e.data === 100) { showPlayerNotice('Este video de YouTube no está disponible o fue eliminado.'); setTimeout(nextEpisode, 1500); }
-      else if ([101, 150].includes(e.data)) {
-        let vidId = '';
-        try { vidId = (ytPlayer.getVideoData() || {}).video_id || ''; } catch (err) {}
-        if (vidId) setFallbackLink(`https://www.youtube.com/watch?v=${vidId}`);
-        showPlayerNotice('El propietario bloqueó la reproducción externa. Ábrelo en YouTube.');
-      } else if (e.data === 153) {
-        showPlayerNotice(location.protocol === 'file:' ? FILE_NOTICE : 'YouTube rechazó el reproductor (error 153).');
-      }
+    function playPickedLocalFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+      localObjectUrl = URL.createObjectURL(file);
+      document.getElementById('videoContainer').innerHTML = `<video src="${localObjectUrl}" controls autoplay playsinline></video>`;
+      document.getElementById('currentEpisodeLabel').textContent = `${currentItem ? currentItem.title : 'Video'} — ${file.name}`;
+      document.getElementById('playerNotice').classList.add('hidden');
     }
 
     function renderSingleSource(url, title, opts = {}) {
       const container = document.getElementById('videoContainer');
-      const safeTitle = escapeHtml(title);
       const ytId = extractYouTubeId(url);
-      document.getElementById('noSandboxBtn').classList.add('hidden');
       currentExternal = null;
+
+      if (currentItem && currentItem.localUrl && !opts.forceUrl) {
+        document.getElementById('localFileLabel').classList.remove('hidden');
+        container.innerHTML = `<video id="localVideoPlayer" src="${escapeHtml(currentItem.localUrl)}" controls autoplay playsinline></video>`;
+        const v = document.getElementById('localVideoPlayer');
+        v.addEventListener('error', () => {
+          showPlayerNotice('No se encontró ./media/la-era-de-hielo-1.mp4 en el servidor. Usa "Elegir archivo local" para reproducir tu archivo.');
+        }, { once: true });
+        return;
+      }
 
       if (ytId) {
         setFallbackLink(toWatchYouTubeUrl(url));
-        showPlayerNotice('Si el video muestra bloqueo en sitios externos, usa "Abrir fuente ↗".');
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${safeTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      } else if (url.includes('.m3u8')) {
-        container.innerHTML = `<video id="html5Player" controls autoplay playsinline></video>`;
-        const video = document.getElementById('html5Player');
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (url && url.includes('.m3u8')) {
+        container.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
+        const video = document.getElementById('hlsVideo');
         if (Hls.isSupported()) { hlsInstance = new Hls(); hlsInstance.loadSource(url); hlsInstance.attachMedia(video); }
-        else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = url;
-      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        else video.src = url;
+      } else if (url && /\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
         container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
-      } else {
-        const embedUrl = resolveEmbedUrl(url);
-        const isBlogPage = /blogspot\.com/i.test(embedUrl);
+      } else if (url) {
+        const u = new URL(url);
+        let embedUrl = url;
+        if (/mega\.nz$/i.test(u.hostname)) {
+          const m = u.pathname.match(/^\/file\/([^/#]+)\/?$/i);
+          if (m) embedUrl = `${u.origin}/embed/${m[1]}${u.hash}`;
+        } else if (/hgcloud\.to$/i.test(u.hostname)) {
+          const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
+          if (m) embedUrl = `${u.origin}/e/${m[1]}`;
+        }
         currentExternal = { url, title };
-        const useNoSandbox = opts.noSandbox || isBlogPage;
-        const sandbox = useNoSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
-        const focusClass = isBlogPage ? 'blog-focus-frame' : '';
-        container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${safeTitle}" class="${focusClass}" ${sandbox} scrolling="yes" style="background:#000;" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
-        if (!useNoSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+        const sandbox = opts.noSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
+        container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+        if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
         setFallbackLink(url);
       }
     }
@@ -1522,7 +850,6 @@
     function reloadExternalWithoutSandbox() {
       if (!currentExternal) return;
       renderSingleSource(currentExternal.url, currentExternal.title, { noSandbox: true });
-      wakeHud();
     }
 
     function openPlayerModal(itemId, opts = {}) {
@@ -1534,44 +861,36 @@
       currentItem = item;
       currentSeason = null;
 
-      const syn = synopsisFor(item);
+      if (!history.state || !history.state.streamsvModal) {
+        history.pushState({ streamsvModal: itemId }, '', '#watch');
+      }
+
       document.getElementById('modalCategory').textContent = item.category;
       document.getElementById('modalBadge').textContent = badgeFor(item);
       document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('modalSynopsis').textContent = syn;
       document.getElementById('infoCategory').textContent = item.category;
       document.getElementById('infoTitle').textContent = item.title;
       document.getElementById('infoCover').src = coverFor(item);
+      document.getElementById('modalSynopsis').textContent = synopsisFor(item);
       document.getElementById('currentEpisodeLabel').textContent = item.title;
-      document.getElementById('noSandboxBtn').classList.add('hidden');
-      document.getElementById('episodeNav').classList.add('hidden');
-      setFallbackLink('');
 
-      const toggleEpBtn = document.getElementById('toggleEpisodesBtn');
-      const episodesGrid = document.getElementById('episodesGrid');
+      const toggleEp = document.getElementById('toggleEpisodesBtn');
+      const grid = document.getElementById('episodesGrid');
 
       if (Array.isArray(item.seasons) && item.seasons.length) {
-        toggleEpBtn.classList.remove('hidden');
-        episodesGrid.innerHTML = '';
-        document.getElementById('episodesCount').textContent = '';
+        toggleEp.classList.remove('hidden');
+        grid.innerHTML = '';
         selectSeason(0);
       } else if (item.playlistUrl) {
         renderSeasonsBar(null, 0);
-        toggleEpBtn.classList.remove('hidden');
-        episodesGrid.innerHTML = '';
-        document.getElementById('episodesCount').textContent = '';
+        toggleEp.classList.remove('hidden');
+        grid.innerHTML = '';
         document.getElementById('episodesLoading').classList.remove('hidden');
         startPlaylist(item);
-      } else if (Array.isArray(item.episodes) && item.episodes.length) {
-        renderSeasonsBar(null, 0);
-        toggleEpBtn.classList.remove('hidden');
-        episodesGrid.innerHTML = '';
-        document.getElementById('episodesCount').textContent = '';
-        startManualEpisodes(item);
       } else {
         renderSeasonsBar(null, 0);
-        toggleEpBtn.classList.add('hidden');
-        episodesGrid.innerHTML = '';
+        toggleEp.classList.add('hidden');
+        grid.innerHTML = '';
         renderSingleSource(item.url, item.title);
       }
 
@@ -1581,92 +900,55 @@
       else wakeHud();
     }
 
-    function closePlayerModal() {
+    function closePlayerModal(fromPopstate = false) {
       destroyPlayers();
       closeDrawers();
       currentItem = null;
       currentSeason = null;
-      document.getElementById('seasonsBar').classList.add('hidden');
-      document.getElementById('seasonsBar').innerHTML = '';
-      document.getElementById('directFallbackLink').classList.add('hidden');
-      document.getElementById('noSandboxBtn').classList.add('hidden');
       document.getElementById('toggleEpisodesBtn').classList.add('hidden');
+      document.getElementById('episodeNav').classList.add('hidden');
       document.getElementById('playerModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
+      if (!fromPopstate && history.state && history.state.streamsvModal) {
+        history.back();
+      }
     }
+
+    window.addEventListener('popstate', () => {
+      const modalOpen = !document.getElementById('playerModal').classList.contains('hidden');
+      if (modalOpen) closePlayerModal(true);
+    });
 
     document.getElementById('videoStage').addEventListener('mousemove', wakeHud);
     document.getElementById('videoStage').addEventListener('touchstart', wakeHud, { passive: true });
-
-    function onFullscreenChange() {
-      const o = screen.orientation;
-      if (!o) return;
-      const fs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fs && o.lock) o.lock('landscape').catch(() => {});
-      else if (o.unlock) { try { o.unlock(); } catch (e) {} }
-    }
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
     document.addEventListener('keydown', (e) => {
       if (document.getElementById('playerModal').classList.contains('hidden')) return;
-      if (e.key === 'Escape') {
-        const epOpen = !document.getElementById('episodesDrawer').classList.contains('hidden');
-        const infoOpen = !document.getElementById('infoDrawer').classList.contains('hidden');
-        if (epOpen || infoOpen) closeDrawers();
-        else closePlayerModal();
-      }
-      wakeHud();
+      if (e.key === 'Escape') closePlayerModal();
     });
 
-    function showUpdateBanner(worker) {
-      pendingWorker = worker;
-      if (document.getElementById('pwaUpdateBanner')) return;
-      const banner = document.createElement('div');
-      banner.id = 'pwaUpdateBanner';
-      banner.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 glass-panel px-4 py-2.5 rounded-full flex items-center gap-3 text-xs font-bold text-white shadow-xl';
-      banner.innerHTML = `<span>Nueva versión disponible</span><button id="applyPwaUpdateBtn" type="button" class="glass-btn-active px-3 py-1 rounded-full text-white cursor-pointer">Actualizar</button>`;
-      document.body.appendChild(banner);
-      document.getElementById('applyPwaUpdateBtn').addEventListener('click', () => {
-        if (pendingWorker) pendingWorker.postMessage({ type: 'SKIP_WAITING' });
-        else window.location.reload();
-      });
-    }
-
-    const manifestData = {
-      name: 'STREAMSV',
-      short_name: 'STREAMSV',
-      start_url: '.',
-      display: 'standalone',
-      background_color: '#07050c',
-      theme_color: '#8b5cf6',
-      icons: [{
-        src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#8b5cf6"/><path fill="#fff" d="M32 10C19.85 10 10 19.85 10 32s9.85 22 22 22c8.3 0 15.53-4.6 19.25-11.4-2.88 2.6-6.7 4.18-10.9 4.18-8.98 0-16.25-7.27-16.25-16.25 0-7.57 5.17-13.93 12.18-15.74A22.1 22.1 0 0 0 32 10z"/><polygon fill="#fff" points="34,24 47,32 34,40"/></svg>'),
-        sizes: '192x192', type: 'image/svg+xml'
-      }]
-    };
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifestData)], { type: 'application/json' }));
-    document.head.appendChild(manifestLink);
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
-          if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
-          reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(newWorker);
-            });
-          });
-        }).catch(() => {});
-      });
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshingPage) return;
-        refreshingPage = true;
-        window.location.reload();
-      });
+    async function syncRemoteCatalog() {
+      const statusEl = document.getElementById('catalogSyncStatus');
+      try {
+        const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : data.items;
+        if (!Array.isArray(items) || !items.length) throw new Error();
+        const map = new Map(defaultCatalog.map(i => [i.id, i]));
+        catalogItems = items.map(it => ({ ...(map.get(it.id) || {}), ...it }));
+        lsSet(LS_CATALOG_CACHE, catalogItems);
+        setupHeroSlides();
+        renderCatalog();
+        statusEl.textContent = 'Catálogo sincronizado';
+      } catch (e) {
+        const cached = lsGet(LS_CATALOG_CACHE, null);
+        if (Array.isArray(cached) && cached.length) {
+          catalogItems = cached;
+          setupHeroSlides();
+          renderCatalog();
+          statusEl.textContent = 'Catálogo en caché';
+        }
+      }
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -1674,14 +956,10 @@
       deferredPrompt = e;
       document.getElementById('installPwaBtn').classList.remove('hidden');
     });
-
     function installPWA() {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(() => {
-        deferredPrompt = null;
-        document.getElementById('installPwaBtn').classList.add('hidden');
-      });
+      deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
     }
 
     document.getElementById('searchInput').addEventListener('input', renderCatalog);
