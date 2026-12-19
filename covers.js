@@ -51,8 +51,8 @@
       title: 'Spider-Man: Un Nuevo Universo',
       category: 'Animadas',
       badge: 'MEGA',
-      cover: EXTRA_COVERS['spider-man-un-nuevo-universo'],
-      url: MEGA_OVERRIDES['spider-man-un-nuevo-universo']
+      cover: EXTRA_COVERS['spider-man-brand-new-day'],
+      url: MEGA_OVERRIDES['spider-man-brand-new-day']
     });
 
     catalogItems.forEach((item) => {
