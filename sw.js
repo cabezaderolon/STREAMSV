@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v29';
+const CACHE_NAME = 'streamsv-v30';
 const ASSETS = [
   './',
   './index.html',
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isDocOrCatalog) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
