@@ -70,7 +70,7 @@
       "title": "Friends",
       "category": "Series",
       "badge": "Temp 1–10",
-      "cover": "./friends.jpg",
+      "cover": "./friends.jpg"
       "seasons": [
         {
           "season": 1,
