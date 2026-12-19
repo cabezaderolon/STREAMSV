@@ -1,13 +1,15 @@
 (function () {
-  const VER = 'v32';
+  const VER = 'v39';
   const EXTRA_COVERS = {
     'friends': `./friends.jpg?v=${VER}`,
     'onegai-my-melody-temp-1': `./my-melody.jpg?v=${VER}`,
+    'no-game-no-life': `./nogamenolife.jpg?v=${VER}`,
     'death-note': `./death-note.jpg?v=${VER}`,
+    'barbie-princesa-de-la-isla': `./barbielaprincesadelaisla.jpg?v=${VER}`,
+    'la-era-de-hielo-1': `./laeradehielo1.jpg?v=${VER}`,
+    'la-era-de-hielo-2': `./laeradehielo2.jpg?v=${VER}`,
     'spider-man-brand-new-day': `./spider-man-brand-new-day.jpg?v=${VER}`,
-    'spider-man-un-nuevo-universo': '​spider-man-brand-new-day.jpg`,
-    'la-era-de-hielo-1': `./laeradehielo1.jpg`,
-    'la-era-de-hielo-2': `./laeradehielo2.jpg`,
+    'spider-man-un-nuevo-universo': 'https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=1280&q=85'
   };
 
   const EXTRA_SYNOPSES = {
