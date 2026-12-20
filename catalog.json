@@ -1200,6 +1200,7 @@
       "title": "Avengers: Los Vengadores",
       "category": "Superhéroes",
       "badge": "Superhéroes",
+      "cover": https://images.mubicdn.net/images/film/91480/cache-90908-1745491860/image-w1280.jpg",
       "url": "https://mega.nz/file/IElCjJga#xd_yGlMGnZLOWSFwgA1XcxyVWQEVuRjwu1Qpny35mc8"
     },
     {
@@ -1207,6 +1208,7 @@
       "title": "Avengers: Endgame",
       "category": "Superhéroes",
       "badge": "Superhéroes",
+      "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/79265cce-e763-4e59-99d9-1006cfe5875e/compose?format=webp&width=2560",
       "url": "https://mega.nz/file/ZdMg2YwT#JeyhUh9JM3ExAoRNkHsovgfcn5FLGDhvzkljK9jPjMU"
     },
     {
@@ -1216,13 +1218,22 @@
       "badge": "Superhéroes",
       "cover": "./Ironman.jpg",
       "backdrop": "./Ironmanposterior.jpg",
-      "url": "https://hgcloud.to/e/pmjjmwe32ech"
+      "url": "https://mega.nz/file/JNlwCapS#0HSY-xf-KSYL92GARJ18pqzHG4H4Rspnf-DAFeIMHXw"
+    },
+    {
+    "id": "kung-fu-panda"
+    "title": "Kung Fu Panda",
+    "category": "animadas",
+    "badge": "disney",
+    "url": "https://mega.nz/file/BdtlmDgB#0bE0-c0j6B1dwqXk5ZYONE-i9IU6yjw5u_WtUQOEfZY",
+    "cover": "https://www.pluggedin.com/wp-content/uploads/2014/11/kung-fu-panda-2008-main-image-movie-review-1024x576.jpg"
     },
     {
       "id": "iron-man-2",
       "title": "Iron Man 2",
       "category": "Superhéroes",
       "badge": "Superhéroes",
+      "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/084394dd-1a96-485b-8f84-2bb3230fc5bd/compose?aspectRatio=1.78&format=webp&width=1200",
       "url": "https://hgcloud.to/e/qunfdxitnl5b"
     },
     {
@@ -1230,6 +1241,7 @@
       "title": "Iron Man 3",
       "category": "Superhéroes",
       "badge": "Superhéroes",
+      "cover": "https://cdn.marvel.com/content/2x/ironman3_lob_mas_hlf_01_2.webp",
       "url": "https://hgcloud.to/e/zjo7wxiy9f9y"
     },
     {
@@ -1237,12 +1249,14 @@
       "title": "Mentiroso Mentiroso",
       "category": "Comedia",
       "badge": "Comedia",
+      "cover": "https://m.media-amazon.com/images/S/pv-target-images/ca6b89e5eec2ea7aa837972cafa8c430fc925e55ef769b5afd65162a31ec5c53._UR1920,1080_.jpg",
       "url": "https://hgcloud.to/e/4kx58nwy207o"
     },
     {
       "id": "dragon-ball-beerus",
       "title": "Dragon Ball Z: La Saga de Beerus",
       "category": "Anime",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuK7D74ulnuCCg7f2umD_WLsw4OAJcvVo-Wsk9EI1kaHkUuACEO0vAFOM&s=10",
       "seasons": [
         {
           "season": 1,
