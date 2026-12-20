@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico STREAMSV</title>
+<style>
+  body{background:#141414;color:#fff;font:14px/1.45 system-ui,Arial,sans-serif;margin:0;padding:16px}
+  h1{font-size:19px;color:#e50914;margin:0 0 4px}
+  h2{font-size:15px;margin:24px 0 8px}
+  p{color:#ccc;margin:6px 0}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:7px 4px;border-bottom:1px solid #333;text-align:left;vertical-align:top;font-size:12px;word-break:break-all}
+  th{color:#999;font-weight:600}
+  .ok{color:#46d369;font-weight:700}.bad{color:#ff5a5f;font-weight:700}.warn{color:#f5c518;font-weight:700}
+  button{background:#e50914;color:#fff;border:0;border-radius:4px;padding:11px 14px;font-weight:700;font-size:13px;margin:4px 6px 4px 0}
+  code{background:#262626;padding:1px 5px;border-radius:3px;color:#ffd}
+  .box{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:10px;margin:8px 0}
+</style>
+</head>
+<body>
+<h1>Diagnóstico de STREAMSV</h1>
+<p id="where"></p>
+<button onclick="clearAll()">Limpiar caché y abrir la web</button>
+
+<h2>1. Portadas que usa el catálogo</h2>
+<p>Cada portada local se descarga y se revisa: si existe, qué formato tiene realmente y si el navegador la puede mostrar.</p>
+<div id="coversBox" class="box">Revisando…</div>
+
+<h2>2. Nombres reales de los archivos en GitHub</h2>
+<p id="repoNote"></p>
+<div id="repoBox" class="box">Revisando…</div>
+
+<h2>3. Service worker y caché</h2>
+<div id="swBox" class="box">Revisando…</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function magic(buf) {
+  const u = new Uint8Array(buf.slice(0, 16));
+  const hex = [...u].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const ascii = [...u].map((x) => (x >= 32 && x < 127 ? String.fromCharCode(x) : '.')).join('');
+  if (hex.startsWith('ffd8ff')) return 'JPEG';
+  if (hex.startsWith('89504e47')) return 'PNG';
+  if (ascii.startsWith('GIF8')) return 'GIF';
+  if (ascii.startsWith('RIFF') && ascii.slice(8, 12) === 'WEBP') return 'WEBP';
+  if (ascii.slice(4, 8) === 'ftyp') {
+    const brand = ascii.slice(8, 12);
+    if (/^(heic|heix|hevc|mif1|msf1)/.test(brand)) return 'HEIC (los navegadores no lo muestran)';
+    if (brand === 'avif') return 'AVIF';
+    return 'video/otro (' + brand + ')';
+  }
+  if (ascii[0] === '<') return 'HTML o texto (no es una imagen)';
+  return 'desconocido';
+}
+
+function oddChars(name) {
+  return [...name].filter((ch) => !/[A-Za-z0-9._-]/.test(ch))
+    .map((ch) => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+}
+
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+
+async function checkCover(url) {
+  const row = { url };
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    row.status = res.status;
+    const buf = await res.arrayBuffer();
+    row.size = buf.byteLength;
+    row.format = magic(buf);
+    if (res.ok) {
+      try { await createImageBitmap(new Blob([buf])); row.decode = true; } catch (e) { row.decode = false; }
+    }
+  } catch (e) { row.error = String(e); }
+  return row;
+}
+
+async function run() {
+  $('where').textContent = 'Página: ' + location.href;
+
+  // 1. Portadas
+  let covers = [];
+  try {
+    const res = await fetch('./catalog.json', { cache: 'no-store' });
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : data.items;
+    covers = [...new Set(items.map((i) => i.cover).filter((c) => c && String(c).startsWith('./')))];
+  } catch (e) {
+    $('coversBox').innerHTML = '<span class="bad">No se pudo leer catalog.json: ' + esc(e) + '</span>';
+  }
+  const rows = await Promise.all(covers.map(checkCover));
+  const missing = rows.filter((r) => r.status !== 200).map((r) => r.url.replace(/^\.\//, '').split('?')[0]);
+
+  let html = '<table><tr><th>Archivo</th><th>HTTP</th><th>Formato real</th><th>KB</th><th>Resultado</th></tr>';
+  for (const r of rows) {
+    let verdict;
+    if (r.error) verdict = '<span class="bad">Error de red</span>';
+    else if (r.status !== 200) verdict = '<span class="bad">NO EXISTE con ese nombre exacto</span>';
+    else if (!r.decode) verdict = '<span class="bad">Existe pero el navegador no puede mostrarla (' + esc(r.format) + ')</span>';
+    else verdict = '<span class="ok">OK</span>';
+    html += '<tr><td>' + esc(r.url) + '</td><td>' + (r.status || '-') + '</td><td>' + esc(r.format || '-') + '</td><td>' +
+      (r.size ? Math.round(r.size / 1024) : '-') + '</td><td>' + verdict + '</td></tr>';
+  }
+  html += '</table>';
+  if (rows.length) $('coversBox').innerHTML = html;
+
+  // 2. Archivos reales en GitHub
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
+  const repo = location.pathname.split('/')[1];
+  if (!owner || !repo) {
+    $('repoBox').textContent = 'Esta revisión solo funciona abriendo la web desde github.io.';
+  } else {
+    try {
+      const res = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/');
+      if (!res.ok) throw new Error('GitHub respondió ' + res.status);
+      const files = (await res.json()).filter((f) => f.type === 'file').map((f) => f.name).sort();
+      $('repoNote').textContent = 'Repositorio: ' + owner + '/' + repo;
+      let h = '<table><tr><th>Nombre real</th><th>Estado</th></tr>';
+      for (const name of files) {
+        const odd = oddChars(name);
+        h += '<tr><td>' + esc(name) + '</td><td>' +
+          (odd.length ? '<span class="bad">Tiene caracteres raros: ' + odd.join(' ') + '</span>' : '<span class="ok">Normal</span>') + '</td></tr>';
+      }
+      h += '</table>';
+      if (missing.length) {
+        h += '<p class="warn">Portadas que no se encuentran y el archivo más parecido:</p><table>';
+        for (const m of missing) {
+          const best = files.map((f) => ({ f, d: lev(f.toLowerCase(), m.toLowerCase()) })).sort((a, b) => a.d - b.d)[0];
+          h += '<tr><td>El código pide <code>' + esc(m) + '</code></td><td>' +
+            (best && best.d <= 4 ? 'Parecido: <code>' + esc(best.f) + '</code>' + (oddChars(best.f).length ? ' <span class="bad">(' + oddChars(best.f).join(' ') + ')</span>' : '') : 'No hay ningún archivo parecido') +
+            '</td></tr>';
+        }
+        h += '</table><p>Si el nombre real tiene caracteres raros o difiere, renómbralo en GitHub escribiéndolo de nuevo a mano, tal como lo pide el código.</p>';
+      }
+      $('repoBox').innerHTML = h;
+    } catch (e) {
+      $('repoBox').innerHTML = '<span class="warn">No se pudo consultar GitHub: ' + esc(e.message || e) + '</span>';
+    }
+  }
+
+  // 3. Service worker
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations?.()) || [];
+    const keys = await caches.keys();
+    $('swBox').innerHTML = 'Service workers activos: <b>' + regs.length + '</b><br>Cachés guardadas: <b>' + (keys.join(', ') || 'ninguna') + '</b>';
+  } catch (e) { $('swBox').textContent = 'No disponible: ' + e; }
+}
+
+async function clearAll() {
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations?.()) || [];
+    for (const r of regs) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) {}
+  location.href = './index.html?r=' + Date.now();
+}
+
+run();
+</script>
+</body>
+</html>
