@@ -41,7 +41,6 @@
       background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.9) 75%, rgba(20, 20, 20, 0.5) 100%);
     }
 
-    /* Degradado negro inferior: la portada se ve arriba y el texto queda legible abajo */
     .nf-hero-bottom {
       background: linear-gradient(
         to top,
@@ -52,7 +51,6 @@
       );
     }
 
-    /* Degradado negro lateral (solo en pantallas grandes) */
     .nf-hero-side {
       background: linear-gradient(
         to right,
@@ -510,11 +508,12 @@
 
     function setupHeroSlides() {
       const featuredIds = [
-        'como-si-fuera-la-primera-vez',
-        'spider-man-un-nuevo-universo',
         'friends',
         'onegai-my-melody-temp-1',
-        'death-note'
+        'spider-man-un-nuevo-universo',
+        'como-si-fuera-la-primera-vez',
+        'death-note',
+        'iron-man'
       ];
       const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
       const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
