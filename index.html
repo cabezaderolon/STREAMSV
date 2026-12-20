@@ -441,7 +441,9 @@
       'trampa-de-guerra': 'Eugène, un soldado francés, queda sepultado y atrapado bajo tierra tras una emboscada de las tropas alemanas en un fuerte durante la Segunda Guerra Mundial.',
       'guerra-del-pacifico-2': 'Una nueva generación de pilotos debe detener una segunda invasión de monstruos alienígenas.',
       'vietnam-prisionero-de-guerra': 'Relata los ocho años de prisión del comandante de la Marina estadounidense James Stockdale tras ser capturado en Vietnam del Norte.',
-      'superheroes-la-pelicula': 'Parodia de superhéroes: un joven adquiere poderes de forma accidental y debe aprender a usarlos.'
+      'superheroes-la-pelicula': 'Parodia de superhéroes: un joven adquiere poderes de forma accidental y debe aprender a usarlos.',
+      'spider-man-un-nuevo-universo' 'Después de que el hechizo del Dr. Stephen Strange hiciera que el mundo olvidara la existencia de Peter Parker , este decide proteger a su novia Michelle "MJ" Jones-Watson y a su mejor amigo Ned Leeds, negándose a volver a presentarse ante ellos. Durante los siguientes cuatro años, Parker protege anónimamente la ciudad de Nueva York como su célebre héroe, Spider-Man. Derrota a importantes criminales, incluyendo a Mac Gargan y a los ninjas de La Mano , ganándose la confianza de la detective Jean DeWolff . Parker visita regularmente la tumba de su tía May.'
+    
     };
 
     // Si una imagen falla: se busca el archivo real (portadas locales), se prueban versiones más pequeñas de YouTube y, al final, la portada propia del título
@@ -523,10 +525,10 @@
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
     function setupHeroSlides() {
-      const featuredIds = ['friends', 'onegai-my-melody-temp-1', 'death-note', 'spider-man-un-nuevo-universo'];
+      const featuredIds = ['como-si-fuera-la-primera-vez', 'spider-man-un-nuevo-universo', 'friends', 'onegai-my-melody-temp-1', 'death-note', 'spider-man-un-nuevo-universo'];
       const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
       const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
-      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 4));
+      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 6));
       heroIndex = 0;
       renderHero();
       clearInterval(heroTimer);
