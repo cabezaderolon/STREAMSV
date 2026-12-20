@@ -91,9 +91,6 @@
       background: #000;
     }
 
-    /* Respaldo manual de rotación: si la API de orientación no está disponible
-       (algunos navegadores/webviews Android no la soportan fuera de apps instaladas),
-       forzamos visualmente el giro a horizontal mientras el teléfono siga en vertical. */
     #mediaStage.force-landscape-rotate:fullscreen,
     #mediaStage.force-landscape-rotate:-webkit-full-screen {
       display: flex;
@@ -301,7 +298,7 @@
     const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v39';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v49';
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
     const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
@@ -334,7 +331,6 @@
     const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const synopsisFor = (item) => (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`;
 
-    /* ---------- PORTADA DE RESPALDO (propia de cada título) ---------- */
     const ART_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0b0e"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><polygon points="580,270 580,450 730,360" fill="#e50914" fill-opacity=".85"/></svg>'
     );
@@ -358,9 +354,6 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    /* ---------- RESCATE DE PORTADAS LOCALES ----------
-       Si el nombre real del archivo en GitHub difiere del que pide el catálogo
-       (caracteres ocultos, mayúsculas, espacios), se busca el archivo equivalente. */
     const LS_FILES = 'streamsv_repo_files_v1';
     const CONFUSABLES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ο': 'o', 'ν': 'v', 'ı': 'i' };
     function normName(s) {
@@ -406,13 +399,11 @@
       'onegai-my-melody-temp-1': 'My Melody y sus amigos de Mariland viven aventuras llenas de ternura, magia y amistad, mientras la traviesa Kuromi no deja de complicarles los planes.',
       'no-game-no-life': 'Sora y Shiro, dos hermanos invencibles en los videojuegos, son transportados a Disboard, un mundo donde todo se decide mediante juegos.',
       'friends': 'Seis amigos en Nueva York comparten amores, trabajos, enredos y mucho café en el sofá de Central Perk.',
-    
       'barbie-princesa-de-la-isla': 'Ro, una joven que creció en una isla rodeada de animales tras un naufragio, conoce a un príncipe y viaja a su reino, donde todo es nuevo para ella.',
       'barbie-escuela-de-princesas': 'Blair obtiene una beca para la exclusiva Escuela de Princesas, donde aprende etiqueta y valentía mientras descubre un secreto sobre su origen.',
       'barbie-12-princesas-bailarinas': 'Doce hermanas descubren un pasadizo secreto hacia un mundo mágico donde bailan cada noche, hasta que una amenaza pone en riesgo a su reino.',
       'aventuras-de-princesas': 'Una aventura de fantasía con princesas, amistad y misterios por resolver.',
       'princesa-y-pony-prohibido': 'Una princesa y su pony viven una aventura de fantasía sobre la amistad y el valor.',
-    
       'la-era-de-hielo-1': 'Un mamut solitario, un perezoso torpe y un tigre dientes de sable se unen para devolver un bebé humano a su tribu.',
       'la-era-de-hielo-2': 'El deshielo amenaza el valle y la manada emprende un viaje contrarreloj mientras descubre que no es la última de su especie.',
       'la-era-de-hielo-3': 'Sid adopta unos huevos que resultan ser de dinosaurio, y la manada baja a un mundo subterráneo para rescatarlo.',
@@ -424,7 +415,6 @@
       'ozzy-animada': 'Ozzy, un perro mimado, queda internado mientras su familia está de viaje y descubre que el lugar guarda un secreto; con nuevos amigos intentará escapar.',
       'barbie-magia-de-pegaso': 'Con la ayuda de un pegaso mágico, Annika se enfrenta a un hechizo oscuro para salvar a su reino.',
       'barbie-big-city-big-dreams': 'Brooklyn llega a Nueva York con el sueño de brillar en los escenarios y, junto a nuevas amigas, descubre cómo hacer realidad su talento.',
-    
       'cubo-cero-rocket': 'Ryjkin despierta atrapado en el Cubo, una estructura de habitaciones con trampas mortales, en la misma situación que Alderson en la primera película.',
       'persecucion-implacable-rocket': 'Película de acción y suspenso con una persecución sin salida.',
       'impacto-mortal-rocket': 'Película de acción y suspenso con una emergencia a bordo de un avión.',
@@ -432,21 +422,17 @@
       'dos-veintidos-222': 'Tras quedarse paralizado por una luz extraña a las 2:22 p. m., Dylan casi provoca el choque de dos aviones comerciales y termina suspendido.',
       'despertar-de-aventuras': 'Una película de aventuras sobre una travesía que pone a prueba a sus protagonistas.',
       'unexpected-getaway': 'Una escapada que prometía calma se convierte en una aventura llena de giros.',
-    
       'a-dos-metros-de-ti': 'Dos jóvenes pacientes con fibrosis quística se enamoran mientras respetan la distancia que su salud les exige.',
       'un-paraiso-real': 'Olivia, una novelista romántica con bloqueo creativo tras una ruptura, viaja a una isla tropical en busca de inspiración y conoce al príncipe Alejandro, que intenta alejarse de sus obligaciones reales y de un compromiso matrimonial. Inician un romance mientras él oculta su verdadera identidad.',
       'un-paraiso-real-2': 'La historia de amor continúa con nuevos obstáculos y reencuentros.',
       'me-vuelves-loca': 'Alisa alquila el departamento que creía ideal y descubre que el espejo del baño funciona como un portal hacia otra realidad, donde vive Iván, un fiestero carismático.',
-    
       'trampa-de-guerra': 'Eugène, un soldado francés, queda sepultado y atrapado bajo tierra tras una emboscada de las tropas alemanas en un fuerte durante la Segunda Guerra Mundial.',
       'guerra-del-pacifico-2': 'Una nueva generación de pilotos debe detener una segunda invasión de monstruos alienígenas.',
       'vietnam-prisionero-de-guerra': 'Relata los ocho años de prisión del comandante de la Marina estadounidense James Stockdale tras ser capturado en Vietnam del Norte.',
       'superheroes-la-pelicula': 'Parodia de superhéroes: un joven adquiere poderes de forma accidental y debe aprender a usarlos.',
-      'spider-man-un-nuevo-universo' 'Después de que el hechizo del Dr. Stephen Strange hiciera que el mundo olvidara la existencia de Peter Parker , este decide proteger a su novia Michelle "MJ" Jones-Watson y a su mejor amigo Ned Leeds, negándose a volver a presentarse ante ellos. Durante los siguientes cuatro años, Parker protege anónimamente la ciudad de Nueva York como su célebre héroe, Spider-Man. Derrota a importantes criminales, incluyendo a Mac Gargan y a los ninjas de La Mano , ganándose la confianza de la detective Jean DeWolff . Parker visita regularmente la tumba de su tía May.'
-    
+      'spider-man-un-nuevo-universo': 'Después de que el hechizo del Dr. Stephen Strange hiciera que el mundo olvidara la existencia de Peter Parker, este decide proteger a su novia Michelle "MJ" Jones-Watson y a su mejor amigo Ned Leeds, negándose a volver a presentarse ante ellos. Durante los siguientes cuatro años, Parker protege anónimamente la ciudad de Nueva York como su célebre héroe, Spider-Man. Derrota a importantes criminales, incluyendo a Mac Gargan y a los ninjas de La Mano, ganándose la confianza de la detective Jean DeWolff. Parker visita regularmente la tumba de su tía May.'
     };
 
-    // Si una imagen falla: se busca el archivo real (portadas locales), se prueban versiones más pequeñas de YouTube y, al final, la portada propia del título
     function handleThumbError(img) {
       const src = img.getAttribute('src') || '';
       if (src.startsWith('data:image/svg+xml')) return;
@@ -486,8 +472,6 @@
       return ytUrl ? ytFrameUrl(ytUrl) : artFor(item);
     }
 
-    // Portada "posterior" (horizontal) usada en el carrusel destacado (hero).
-    // Si el título no define una, se reutiliza la portada normal como respaldo.
     function heroBackdropFor(item) {
       return item.backdrop || coverFor(item);
     }
@@ -525,7 +509,13 @@
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
     function setupHeroSlides() {
-      const featuredIds = ['como-si-fuera-la-primera-vez', 'spider-man-un-nuevo-universo', 'friends', 'onegai-my-melody-temp-1', 'death-note', 'spider-man-un-nuevo-universo'];
+      const featuredIds = [
+        'como-si-fuera-la-primera-vez',
+        'spider-man-un-nuevo-universo',
+        'friends',
+        'onegai-my-melody-temp-1',
+        'death-note'
+      ];
       const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
       const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
       heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 6));
@@ -611,7 +601,7 @@
           await screen.orientation.lock('landscape');
           return true;
         }
-      } catch (e) { /* API no soportada o bloqueada: usamos el respaldo CSS */ }
+      } catch (e) {}
       return false;
     }
     function unlockOrientationSafe() { try { screen.orientation?.unlock?.(); } catch (e) {} }
@@ -624,9 +614,6 @@
         const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
         if (req) { try { await req.call(stage); } catch (e) {} }
         const locked = await lockLandscapeSafe();
-        // Si el navegador no permite rotar la pantalla físicamente (común en
-        // webviews/navegadores Android fuera de una app instalada), forzamos
-        // el giro visual del reproductor mientras el teléfono siga en vertical.
         if (!locked) stage.classList.add('force-landscape-rotate');
       } else {
         stage.classList.remove('force-landscape-rotate');
@@ -840,8 +827,6 @@
             const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
             if (m) embedUrl = `${u.origin}/e/${m[1]}`;
           }
-          // Sin atributo "sandbox": varias fuentes externas no reproducen con el
-          // embed en sandbox, así que se carga directamente.
           container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
           setFallbackLink(url);
         } catch (e) { showPlayerFailureOverlay(url); }
