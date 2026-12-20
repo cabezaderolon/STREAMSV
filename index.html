@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141414" />
   <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="STREAMSV" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <title>STREAMSV</title>
@@ -82,6 +89,25 @@
       max-width: none;
       border-radius: 0;
       background: #000;
+    }
+
+    /* Respaldo manual de rotación: si la API de orientación no está disponible
+       (algunos navegadores/webviews Android no la soportan fuera de apps instaladas),
+       forzamos visualmente el giro a horizontal mientras el teléfono siga en vertical. */
+    #mediaStage.force-landscape-rotate:fullscreen,
+    #mediaStage.force-landscape-rotate:-webkit-full-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (orientation: portrait) {
+      #mediaStage.force-landscape-rotate:fullscreen,
+      #mediaStage.force-landscape-rotate:-webkit-full-screen {
+        width: 100vh;
+        height: 100vw;
+        transform: rotate(90deg);
+        transform-origin: center center;
+      }
     }
 
     #videoContainer iframe,
@@ -220,10 +246,6 @@
               class="px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
               Pantalla completa
             </button>
-            <button id="noSandboxBtn" onclick="reloadExternalWithoutSandbox()"
-              class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
-              Sin bloqueo
-            </button>
             <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
               class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark text-white">
               Abrir fuente ↗
@@ -306,7 +328,6 @@
     let episodeIds = [];
     let manualEpisodes = [];
     let activeManualIndex = 0;
-    let currentExternal = null;
     let deferredPrompt = null;
 
     const findItem = (id) => catalogItems.find((i) => i.id === id);
@@ -463,6 +484,12 @@
       return ytUrl ? ytFrameUrl(ytUrl) : artFor(item);
     }
 
+    // Portada "posterior" (horizontal) usada en el carrusel destacado (hero).
+    // Si el título no define una, se reutiliza la portada normal como respaldo.
+    function heroBackdropFor(item) {
+      return item.backdrop || coverFor(item);
+    }
+
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
       if (cached?.length) return `${cached.length} eps.`;
@@ -516,7 +543,7 @@
       delete bg.dataset.healed;
       bg.alt = item.title;
       bg.onerror = () => handleThumbError(bg);
-      bg.src = coverFor(item);
+      bg.src = heroBackdropFor(item);
       document.getElementById('heroBadge').textContent = badgeFor(item);
       document.getElementById('heroCategory').textContent = item.category;
       document.getElementById('heroTitle').textContent = item.title;
@@ -576,7 +603,15 @@
       }
     }
 
-    async function lockLandscapeSafe() { try { await screen.orientation?.lock?.('landscape'); } catch (e) {} }
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+          return true;
+        }
+      } catch (e) { /* API no soportada o bloqueada: usamos el respaldo CSS */ }
+      return false;
+    }
     function unlockOrientationSafe() { try { screen.orientation?.unlock?.(); } catch (e) {} }
 
     async function toggleFullscreenLandscape() {
@@ -585,17 +620,25 @@
       const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       if (!isFs) {
         const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
-        if (req) await req.call(stage);
-        await lockLandscapeSafe();
+        if (req) { try { await req.call(stage); } catch (e) {} }
+        const locked = await lockLandscapeSafe();
+        // Si el navegador no permite rotar la pantalla físicamente (común en
+        // webviews/navegadores Android fuera de una app instalada), forzamos
+        // el giro visual del reproductor mientras el teléfono siga en vertical.
+        if (!locked) stage.classList.add('force-landscape-rotate');
       } else {
+        stage.classList.remove('force-landscape-rotate');
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) await exit.call(document);
+        if (exit) { try { await exit.call(document); } catch (e) {} }
         unlockOrientationSafe();
       }
     }
 
     document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) unlockOrientationSafe();
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        unlockOrientationSafe();
+        document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
+      }
     });
 
     function setFallbackLink(url) {
@@ -623,16 +666,15 @@
       clearInterval(ytWaitTimer);
       clearTimeout(ytFailTimer);
       ytConfirmed = false;
-      currentExternal = null;
       episodeIds = [];
       manualEpisodes = [];
       activeManualIndex = 0;
       document.getElementById('playerNotice').classList.add('hidden');
-      document.getElementById('noSandboxBtn').classList.add('hidden');
       setFallbackLink('');
       document.getElementById('videoContainer').innerHTML = '';
       setVideoStageVisible(false);
       document.getElementById('episodeBar').classList.add('hidden');
+      document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
     }
 
     function showPlayerNotice(msg = PLAYER_ERROR_MSG) {
@@ -762,11 +804,9 @@
       if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
     }
 
-    function renderSingleSource(url, title, opts = {}) {
+    function renderSingleSource(url, title) {
       const container = document.getElementById('videoContainer');
-      currentExternal = null;
       document.getElementById('playerNotice').classList.add('hidden');
-      document.getElementById('noSandboxBtn').classList.add('hidden');
       setFallbackLink('');
       setVideoStageVisible(true);
       if (!url) { showPlayerFailureOverlay(''); return; }
@@ -798,17 +838,12 @@
             const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
             if (m) embedUrl = `${u.origin}/e/${m[1]}`;
           }
-          currentExternal = { url, title };
-          const sandbox = opts.noSandbox ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"';
-          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" ${sandbox} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
-          if (!opts.noSandbox) document.getElementById('noSandboxBtn').classList.remove('hidden');
+          // Sin atributo "sandbox": varias fuentes externas no reproducen con el
+          // embed en sandbox, así que se carga directamente.
+          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
           setFallbackLink(url);
         } catch (e) { showPlayerFailureOverlay(url); }
       }
-    }
-
-    function reloadExternalWithoutSandbox() {
-      if (currentExternal) renderSingleSource(currentExternal.url, currentExternal.title, { noSandbox: true });
     }
 
     function startInlinePlayback() {
