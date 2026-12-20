@@ -1,9 +1,13 @@
-const CACHE_NAME = 'streamsv-v44';
+const CACHE_NAME = 'streamsv-v45';
 const ASSETS = [
   './',
   './index.html',
   './catalog.json',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192-maskable.png',
+  './icon-512-maskable.png'
 ];
 
 self.addEventListener('install', (event) => {
