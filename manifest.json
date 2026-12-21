@@ -1,7 +1,9 @@
 {
+  "id": "./",
   "name": "STREAMSV",
   "short_name": "STREAMSV",
-  "start_url": "./index.html",
+  "description": "Catálogo y reproducción de series, anime, películas y más.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#141414",
@@ -31,12 +33,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23141414'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='120' fill='%23e50914'%3ESV%3C/text%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
