@@ -74,7 +74,23 @@
       "category": "Series",
       "badge": "17 eps.",
       "cover": "./nogamenolife.jpg",
-      "playlistUrl": "https://youtube.com/playlist?list=PLtUvTENQd1FqNmBMbSTbPujjMzghZK2ey&si=zq8V5Jjjq1L7VhE2"
+      "season": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {"title": "capitulo 1", "https://mega.nz/file/MZkl2R6K#MD126PMdDmhJoxZ4uThsx74jZI5BrNKGd-kqcO602x0"},
+            {"title": "capitulo 2", "https://mega.nz/file/EdFEyCpa#Dqh6P1eudSztC1hjAgN8fh50ac_kiQni6ey22huSlkg"},
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/NJkTCTjB#SK9eFNTuznrm_XNN6nozwOJZHGWF2ui9EbHnGWVy3nQ" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/wA9GXaSA#iyjQeI-dPa2NbwHJi9QbT2HOPw7ZLMWtaB1wSLTyEe4" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/RNkSgRiL#enbfJIJOtkwhevE7T6r7W7aYXcN45R95YayzE9cgUGU" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/kI8wwa4J#TOnOQL5z2YQmCahRIN5RGBC68Kh1TkouPUKaljAKiWs" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/kZtgCJpZ#F-5JJx_PKbQjot-KdoH5MTEOoIz8-H4pMSQ1LNmUDBE" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/RA1EibAJ#VEjB8SLCdQC9uAGxLuiwtMeZQF6cZtV7u9cr-Q1unWk" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/0NdjwKiJ#QCKWzdO1_betu6T2Sjibr9WlI3XtAXrqYzPcF6hNgVA" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/IFtVWaRR#MjC7MFZ9aC0rh0f4I542-SRGTNqF3eXMI688MzgepFU" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/lB1g3ATB#tyAyxe2wvhr1200pcvoDIZ_fdWIJydSHUyPCgdNp1sc" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/xc0mgYAa#kiRXWRuJlB383QA0S6Vv1YP3lX-EgyzjM4dEE3BF6dw" },
     },
     {
       "id": "friends",
