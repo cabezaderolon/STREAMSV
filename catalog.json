@@ -55,7 +55,7 @@
     "iron-man-2": "Con su identidad de héroe ya conocida por el mundo, un inventor blindado enfrenta nuevas amenazas y presiones del gobierno.",
     "iron-man-3": "Tras un ataque a su hogar, un héroe blindado debe arreglárselas sin su armadura para enfrentar a un enemigo que ataca desde las sombras.",
     "mentiroso-mentiroso": "Un abogado incapaz de decir una sola mentira durante 24 horas debe enfrentar las consecuencias en su vida profesional y familiar.",
-    "dragon-ball-beerus": "El dios de la destrucción despierta de un largo sueño y pone a prueba a los guerreros Z en busca de un rival a su altura."
+    "dragon-ball-beerus": "El dios de la destrucción despierta de un largo sueño y pone a prueba a los guerreros Z en busca de un rival a su altura.",
     "rapidos-y-furiosos-1": "Un policía encubierto se infiltra en las carreras callejeras ilegales de Los Ángeles para investigar robos de camiones, mientras forja una lealtad inesperada con el líder del grupo."
   },
   "items": [
@@ -72,15 +72,15 @@
       "id": "no-game-no-life",
       "title": "No Game No Life",
       "category": "Series",
-      "badge": "17 eps.",
+      "badge": "12 eps.",
       "cover": "./nogamenolife.jpg",
-      "season": [
+      "seasons": [
         {
           "season": 1,
           "label": "Temporada 1",
           "episodes": [
-            {"title": "capitulo 1", "https://mega.nz/file/MZkl2R6K#MD126PMdDmhJoxZ4uThsx74jZI5BrNKGd-kqcO602x0"},
-            {"title": "capitulo 2", "https://mega.nz/file/EdFEyCpa#Dqh6P1eudSztC1hjAgN8fh50ac_kiQni6ey22huSlkg"},
+            { "title": "capitulo 1", "url": "https://mega.nz/file/MZkl2R6K#MD126PMdDmhJoxZ4uThsx74jZI5BrNKGd-kqcO602x0"},
+            { "title": "capitulo 2", "url": "https://mega.nz/file/EdFEyCpa#Dqh6P1eudSztC1hjAgN8fh50ac_kiQni6ey22huSlkg"},
             { "title": "Capítulo 3", "url": "https://mega.nz/file/NJkTCTjB#SK9eFNTuznrm_XNN6nozwOJZHGWF2ui9EbHnGWVy3nQ" },
             { "title": "Capítulo 4", "url": "https://mega.nz/file/wA9GXaSA#iyjQeI-dPa2NbwHJi9QbT2HOPw7ZLMWtaB1wSLTyEe4" },
             { "title": "Capítulo 5", "url": "https://mega.nz/file/RNkSgRiL#enbfJIJOtkwhevE7T6r7W7aYXcN45R95YayzE9cgUGU" },
@@ -91,6 +91,9 @@
             { "title": "Capítulo 10", "url": "https://mega.nz/file/IFtVWaRR#MjC7MFZ9aC0rh0f4I542-SRGTNqF3eXMI688MzgepFU" },
             { "title": "Capítulo 11", "url": "https://mega.nz/file/lB1g3ATB#tyAyxe2wvhr1200pcvoDIZ_fdWIJydSHUyPCgdNp1sc" },
             { "title": "Capítulo 12", "url": "https://mega.nz/file/xc0mgYAa#kiRXWRuJlB383QA0S6Vv1YP3lX-EgyzjM4dEE3BF6dw" },
+          ]
+        }
+      ]
     },
     {
       "id": "friends",
