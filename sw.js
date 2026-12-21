@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v49';
+const CACHE_NAME = 'streamsv-v50';
 const ASSETS = [
   './',
   './index.html',
@@ -71,7 +71,9 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cached = await matchCachedIgnoreSearch(event.request);
           if (cached) return cached;
-          if (event.request.mode === 'navigate') return caches.match('./index.html');
+          if (event.request.mode === 'navigate') {
+            return (await caches.match('./index.html')) || (await caches.match('./'));
+          }
           return Response.error();
         })
     );
