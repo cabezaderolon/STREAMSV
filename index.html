@@ -296,7 +296,7 @@
     const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v49';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
     const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
@@ -974,14 +974,26 @@
       deferredPrompt = e;
       document.getElementById('installPwaBtn').classList.remove('hidden');
     });
-    function installPWA() {
+
+    async function installPWA() {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      const choice = await deferredPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        document.getElementById('installPwaBtn').classList.add('hidden');
+      }
+      deferredPrompt = null;
     }
 
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      document.getElementById('installPwaBtn').classList.add('hidden');
+    });
+
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
     }
 
     document.getElementById('searchInput').addEventListener('input', renderCatalog);
