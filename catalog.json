@@ -56,6 +56,7 @@
     "iron-man-3": "Tras un ataque a su hogar, un héroe blindado debe arreglárselas sin su armadura para enfrentar a un enemigo que ataca desde las sombras.",
     "mentiroso-mentiroso": "Un abogado incapaz de decir una sola mentira durante 24 horas debe enfrentar las consecuencias en su vida profesional y familiar.",
     "dragon-ball-beerus": "El dios de la destrucción despierta de un largo sueño y pone a prueba a los guerreros Z en busca de un rival a su altura."
+    "rapidos-y-furiosos-1": "Un policía encubierto se infiltra en las carreras callejeras ilegales de Los Ángeles para investigar robos de camiones, mientras forja una lealtad inesperada con el líder del grupo."
   },
   "items": [
     {
@@ -354,6 +355,14 @@
       "url": "https://www.youtube.com/watch?v=4_8cYTt7D-4"
     },
     {
+      "id": "rapidos-y-furiosos-1",
+      "title": "Rápidos y Furiosos 1",
+      "category": "Acción & Aventura",
+      "badge": "Acción",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnETAdS8LwmKHXy1Ft-ETZQv_tf_gLGIHJ9tyvzyfFwg&s=10",
+      "url": "https://mega.nz/file/9d83yKBY#RfWAb8vdrODfIRJ-j6zzrYaezdgCnlSZwZcsWh8aPt8"
+    },
+    {
       "id": "barbie-12-princesas-bailarinas",
       "title": "Barbie en las 12 Princesas Bailarinas",
       "category": "Princesas",
@@ -440,7 +449,7 @@
       "category": "Animadas",
       "badge": "Animación",
       "cover": "https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg",
-      "url": "https://youtu.be/Z8iBblJ4vH4?si=uxEiiyEqakmE-r8C"
+      "url": "https://mega.nz/file/5QkRRCiC#we2B4951oTi4yRKAy_rw1mhvyXwYZ_mSiPIzCmyWYeQ"
     },
     {
       "id": "bilal-animada",
@@ -671,6 +680,7 @@
       "id": "dragon-ball-beerus",
       "title": "Dragon Ball Z: La Saga de Beerus",
       "category": "Anime",
+      "badge": "10 caps",
       "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuK7D74ulnuCCg7f2umD_WLsw4OAJcvVo-Wsk9EI1kaHkUuACEO0vAFOM&s=10",
       "seasons": [
         {
