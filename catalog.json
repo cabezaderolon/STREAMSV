@@ -71,8 +71,8 @@
     {
       "id": "no-game-no-life",
       "title": "No Game No Life",
-      "category": "Series",
-      "badge": "17 eps.",
+      "category": "Anime",
+      "badge": "Anime",
       "cover": "./nogamenolife.jpg",
       "seasons": [
         {
@@ -99,7 +99,7 @@
       "id": "friends",
       "title": "Friends",
       "category": "Series",
-      "badge": "Temp 1–10",
+      "badge": "Comedia",
       "cover": "./friends.jpg",
       "seasons": [
         {
@@ -321,7 +321,7 @@
       "id": "death-note",
       "title": "Death Note",
       "category": "Anime",
-      "badge": "24 eps.",
+      "badge": "Anime",
       "cover": "./death-note.jpg",
       "seasons": [
         {
@@ -422,7 +422,7 @@
       "id": "la-era-de-hielo-1",
       "title": "La Era de Hielo 1",
       "category": "Animadas",
-      "badge": "MEGA",
+      "badge": "Dreamwork",
       "cover": "./laeradehielo1.jpg",
       "url": "https://mega.nz/file/KywTgCZB#AMPZ9bFd2HkgNoQzGyiPvscBm0GMsr4krGIi2OZt5Ng"
     },
@@ -430,15 +430,15 @@
       "id": "la-era-de-hielo-2",
       "title": "La Era de Hielo 2",
       "category": "Animadas",
-      "badge": "MEGA",
+      "badge": "Dreamwork",
       "cover": "./laeradehielo2.jpg",
       "url": "https://mega.nz/file/q7AUQara#0Jl3i79PBa45qZg59-BycSSvD75rbrp59GVMtbKsA54"
     },
     {
       "id": "spider-man-un-nuevo-universo",
       "title": "Spider-Man: Brand New Day",
-      "category": "Animadas",
-      "badge": "MEGA",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "./spider-man-brand-new-day.jpg",
       "url": "https://mega.nz/file/27p2HLLR#GI2L1PfLTXLnyz1uE5osXwRbslAue7oOdrOa3ibPNRw",
       "backdrop": "./spiderbrandposterior.jpg"
@@ -447,7 +447,7 @@
       "id": "la-era-de-hielo-3",
       "title": "La Era de Hielo 3: El Origen de los Dinosaurios",
       "category": "Animadas",
-      "badge": "Animación",
+      "badge": "Dreamwork",
       "cover": "https://i.ytimg.com/vi/z1Erxwh1J0o/hqdefault.jpg",
       "url": "https://youtu.be/z1Erxwh1J0o?si=eTi77kzo9tpwyLA9"
     },
@@ -455,7 +455,7 @@
       "id": "la-era-de-hielo-4",
       "title": "La Era de Hielo 4",
       "category": "Animadas",
-      "badge": "Animación",
+      "badge": "Dreamwork",
       "cover": "https://play-lh.googleusercontent.com/yx_bFBkWnGO2WzWbdZV5tSs3RDVZPyysdo6T5x06stS1ZM66_3yA_G5ofpuvC5EYwr0",
       "url": "https://www.youtube.com/watch?v=iY5VbPSMun8"
     },
@@ -463,7 +463,7 @@
       "id": "valiente-2012",
       "title": "Valiente (2012)",
       "category": "Animadas",
-      "badge": "Animación",
+      "badge": "Disney",
       "cover": "./valiente.jpg",
       "url": "https://www.youtube.com/watch?v=z56YXLmgAb8"
     },
@@ -648,7 +648,7 @@
       "title": "Amor de Medianoche",
       "category": "Románticas",
       "badge": "Romance",
-      "url": "https://my3cloud.com/e/c1yp88jm1eh8"
+      "url": "my3cloud.com/e/c1yp88jm1eh8"
     },
     {
       "id": "como-si-fuera-la-primera-vez",
@@ -657,13 +657,13 @@
       "badge": "Romance",
       "cover": "./comosifueralaprimeravez.jpg",
       "backdrop": "./comosifueralaprimeravezposterior.jpg",
-      "url": "https://my3cloud.com/e/idgwtx54qsqy"
+      "url": "https://mega.nz/file/pMsHjQTa#q3Ejq4F_J29IL_z4zLjcOxUJIiltU7msmidLMRw31V4"
     },
     {
       "id": "avengers-2012",
       "title": "Avengers: Los Vengadores",
       "category": "Superhéroes",
-      "badge": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "https://images.mubicdn.net/images/film/91480/cache-90908-1745491860/image-w1280.jpg",
       "url": "https://mega.nz/file/IElCjJga#xd_yGlMGnZLOWSFwgA1XcxyVWQEVuRjwu1Qpny35mc8"
     },
@@ -671,7 +671,7 @@
       "id": "avengers-endgame",
       "title": "Avengers: Endgame",
       "category": "Superhéroes",
-      "badge": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/79265cce-e763-4e59-99d9-1006cfe5875e/compose?format=webp&width=2560",
       "url": "https://mega.nz/file/ZdMg2YwT#JeyhUh9JM3ExAoRNkHsovgfcn5FLGDhvzkljK9jPjMU"
     },
@@ -679,7 +679,7 @@
       "id": "iron-man",
       "title": "Iron Man",
       "category": "Superhéroes",
-      "badge": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "./Ironman.jpg",
       "backdrop": "./Ironmanposterior.jpg",
       "url": "https://mega.nz/file/BJ0wnRoL#Cn7bZgF7u6uwSgWQImIOa3DEkOabuR8c-uFMbRgI-dU"
@@ -688,7 +688,7 @@
       "id": "kung-fu-panda",
       "title": "Kung Fu Panda",
       "category": "Animadas",
-      "badge": "MEGA",
+      "badge": "Dreamwork",
       "url": "https://mega.nz/file/BdtlmDgB#0bE0-c0j6B1dwqXk5ZYONE-i9IU6yjw5u_WtUQOEfZY",
       "cover": "https://www.pluggedin.com/wp-content/uploads/2014/11/kung-fu-panda-2008-main-image-movie-review-1024x576.jpg"
     },
@@ -696,7 +696,7 @@
       "id": "iron-man-2",
       "title": "Iron Man 2",
       "category": "Superhéroes",
-      "badge": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/084394dd-1a96-485b-8f84-2bb3230fc5bd/compose?aspectRatio=1.78&format=webp&width=1200",
       "url": "https://hgcloud.to/e/qunfdxitnl5b"
     },
@@ -704,7 +704,7 @@
       "id": "iron-man-3",
       "title": "Iron Man 3",
       "category": "Superhéroes",
-      "badge": "Superhéroes",
+      "badge": "MARVEL",
       "cover": "https://cdn.marvel.com/content/2x/ironman3_lob_mas_hlf_01_2.webp",
       "url": "https://hgcloud.to/e/zjo7wxiy9f9y"
     },
@@ -744,7 +744,7 @@
       "id": "dragon-ball-z-kai",
       "title": "Dragon Ball Z Kai",
       "category": "Anime",
-      "badge": "anime",
+      "badge": "Anime",
       "cover": "https://imgsrv.crunchyroll.com/cdn-cgi/image/fit=contain%2Cformat=auto%2Cquality=85%2Cwidth=1200%2Cheight=675/display/keyart/T00002548-base_asset_16x9-en-US",
       "seasons": [
         {
@@ -770,7 +770,7 @@
             { "title": "capitulo 17", "url": "https://mega.nz/file/UEUDySCJ#G_gtkpG-UbuE7CcKDFxbFw1YVMhEbVQuWw-ooex8rpY" },
             { "title": "capitulo 18", "url": "https://mega.nz/file/5NtAVQYI#2Mge-e3_A01T9k6GVAyUlVfAOF6fNZB6Kmxfk0WCLhQ" },
             { "title": "capitulo 19", "url": "https://mega.nz/file/QNtxUSzb#-jDGsQWe7XwSsXmetVhZ2IMOSsVCyl5LuTSUrET1zZw" },
-            { "title": "capitulo 20", "url": "" },
+            { "title": "capitulo 20", "url": "https://mega.nz/file/ZIcHhAJT#E6qfsESoWuqXZkor-0fNkJNvk4YskjgL93ZInuu7q20" },
             { "title": "capitulo 21", "url": "" },
             { "title": "capitulo 22", "url": "" },
             { "title": "capitulo 23", "url": "" },
@@ -919,7 +919,7 @@
       "id": "dragon-ball-beerus",
       "title": "Dragon Ball Z: La Saga de Beerus",
       "category": "Anime",
-      "badge": "10 caps",
+      "badge": "Anime",
       "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuK7D74ulnuCCg7f2umD_WLsw4OAJcvVo-Wsk9EI1kaHkUuACEO0vAFOM&s=10",
       "seasons": [
         {
