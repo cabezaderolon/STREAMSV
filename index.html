@@ -65,6 +65,15 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
+    /* Capítulos vistos en verde sin bordes extra */
+    .ep-watched {
+      background-color: rgba(21, 128, 61, 0.78);
+      color: #ecfdf5;
+    }
+    .ep-watched:hover {
+      background-color: rgba(22, 163, 74, 0.9);
+    }
+
     html, body {
       background-color: var(--nf-bg);
       color: #ffffff;
@@ -278,13 +287,13 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
               <span>Reproducir</span>
             </button>
-            <button id="stopInlineBtn" onclick="stopInlinePlayback()"
-              class="hidden px-4 py-2.5 rounded nf-btn-dark font-bold text-sm cursor-pointer">
-              Ver portada
-            </button>
             <button id="fullscreenRotateBtn" onclick="toggleFullscreenLandscape()"
-              class="px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark cursor-pointer">
+              class="px-5 py-2.5 rounded text-sm font-extrabold nf-btn-dark cursor-pointer">
               Pantalla completa
+            </button>
+            <button id="stopInlineBtn" onclick="stopInlinePlayback()"
+              class="hidden px-3.5 py-2.5 rounded nf-btn-dark font-bold text-xs cursor-pointer">
+              Ver portada
             </button>
             <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
               class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark text-white">
@@ -338,10 +347,12 @@
 
   <script>
     const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
-    const SVG_PLAY_SMALL = `<svg class="w-3.5 h-3.5 shrink-0 text-[#e50914]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
+    const playIcon = (cls = 'text-[#e50914]') =>
+      `<svg class="w-3.5 h-3.5 shrink-0 ${cls}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
     const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
+    const LS_PROGRESS = 'streamsv_progress_v1';
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
     const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
@@ -350,6 +361,23 @@
 
     function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    function getProgress(itemId) {
+      const all = lsGet(LS_PROGRESS, {});
+      return all[itemId] || { watched: {} };
+    }
+
+    function markWatched(itemId, key) {
+      if (!itemId || !key) return;
+      const all = lsGet(LS_PROGRESS, {});
+      const prev = all[itemId] || { watched: {} };
+      all[itemId] = { watched: { ...(prev.watched || {}), [key]: true } };
+      lsSet(LS_PROGRESS, all);
+    }
+
+    function epKey(seasonIdx, epIdx) {
+      return `s${seasonIdx}_e${epIdx}`;
+    }
 
     let catalogItems = [];
     let categories = ['Todos', 'Series', 'Anime', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
@@ -687,7 +715,19 @@
     }
 
     function syncEpisodeButtons(activeIdx, total) {
-      document.querySelectorAll('#episodesGrid button').forEach((b, i) => { b.className = i === activeIdx ? EP_ACTIVE : EP_IDLE; });
+      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
+      const prog = currentItem ? getProgress(currentItem.id) : { watched: {} };
+      document.querySelectorAll('#episodesGrid button').forEach((b, i) => {
+        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, i)]);
+        const titleText = b.querySelector('span.truncate')?.textContent || `Capítulo ${i + 1}`;
+        if (i === activeIdx) {
+          b.className = `${EP_ACTIVE} justify-between`;
+          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon('text-white')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
+        } else {
+          b.className = `${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between`;
+          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
+        }
+      });
       document.getElementById('prevBtn').disabled = activeIdx <= 0;
       document.getElementById('nextBtn').disabled = activeIdx >= total - 1;
       document.getElementById('episodeBar').classList.remove('hidden');
@@ -751,7 +791,19 @@
         showPlayerNotice(PLAYER_ERROR_MSG);
         return;
       }
-      grid.innerHTML = manualEpisodes.map((ep, idx) => `<button onclick="selectManualEpisode(${idx}, true)" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span></button>`).join('');
+      const prog = getProgress(currentItem.id);
+      grid.innerHTML = manualEpisodes.map((ep, idx) => {
+        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, idx)]);
+        return `
+          <button onclick="selectManualEpisode(${idx}, true)" class="${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between">
+            <span class="inline-flex items-center gap-2 min-w-0">
+              ${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}
+              <span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span>
+            </span>
+            ${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}
+          </button>
+        `;
+      }).join('');
       document.getElementById('episodeNav').classList.remove('hidden');
       selectManualEpisode(0, autoplay);
     }
@@ -759,6 +811,10 @@
     function selectManualEpisode(idx, autoplay = true) {
       if (idx < 0 || idx >= manualEpisodes.length) return;
       activeManualIndex = idx;
+      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
+      if (autoplay && currentItem) {
+        markWatched(currentItem.id, epKey(seasonIdx, idx));
+      }
       const ep = manualEpisodes[idx];
       const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
       const label = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
@@ -815,7 +871,7 @@
     function renderEpisodes() {
       document.getElementById('episodesLoading').classList.add('hidden');
       document.getElementById('episodesCount').textContent = `${episodeIds.length} capítulos`;
-      document.getElementById('episodesGrid').innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${SVG_PLAY_SMALL}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
+      document.getElementById('episodesGrid').innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${playIcon('text-[#e50914]')}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
       document.getElementById('episodeNav').classList.remove('hidden');
       updateNowPlaying();
     }
@@ -884,6 +940,9 @@
       if (currentItem.seasons?.length) {
         const ep = manualEpisodes[activeManualIndex] || getFirstEpisodesFromItem(currentItem)[0];
         if (!ep?.url) return showPlayerFailureOverlay('');
+        const seasonIdx = Math.max(0, currentItem.seasons.indexOf(currentSeason));
+        markWatched(currentItem.id, epKey(seasonIdx, activeManualIndex));
+        syncEpisodeButtons(activeManualIndex, manualEpisodes.length);
         const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
         const label = `${prefix}${ep.title || 'Capítulo 1'}`;
         document.getElementById('currentEpisodeLabel').textContent = label;
