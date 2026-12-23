@@ -27,6 +27,44 @@
       --nf-red-hover: #f6121d;
     }
 
+    /* Crea un contexto de apilamiento propio en el contenedor */
+    #mediaStage {
+      isolation: isolate;
+    }
+
+    #videoContainer {
+      z-index: 1;
+    }
+
+    /* Marca de agua por encima del video/iframe, sin bloquear clics */
+    #playerWatermark {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.3;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transform: translateZ(0);
+    }
+    #playerWatermark img {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+    }
+    #playerWatermark span {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
     html, body {
       background-color: var(--nf-bg);
       color: #ffffff;
@@ -112,6 +150,7 @@
       width: 100%;
       height: 100%;
       border: 0;
+      z-index: 1;
     }
   </style>
 </head>
@@ -218,6 +257,12 @@
         <div id="mediaStage" class="relative w-full aspect-video rounded-lg overflow-hidden bg-black ring-1 ring-white/10">
           <img id="infoCover" src="" alt="" decoding="async" class="w-full h-full object-cover" />
           <div id="videoContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
+
+          <!-- Marca de agua transparente solo visible en reproducción -->
+          <div id="playerWatermark" class="hidden">
+            <img src="./icon-192.png" alt="" onerror="this.style.display='none'" />
+            <span>STREAMSV</span>
+          </div>
         </div>
 
         <div class="space-y-2.5">
@@ -638,6 +683,7 @@
     function setVideoStageVisible(show) {
       document.getElementById('videoContainer').classList.toggle('hidden', !show);
       document.getElementById('stopInlineBtn').classList.toggle('hidden', !show);
+      document.getElementById('playerWatermark')?.classList.toggle('hidden', !show);
     }
 
     function syncEpisodeButtons(activeIdx, total) {
@@ -661,6 +707,7 @@
       setFallbackLink('');
       document.getElementById('videoContainer').innerHTML = '';
       setVideoStageVisible(false);
+      document.getElementById('playerWatermark')?.classList.add('hidden');
       document.getElementById('episodeBar').classList.add('hidden');
       document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
     }
