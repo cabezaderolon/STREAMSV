@@ -1,1110 +1,1333 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#141414" />
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="STREAMSV" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
-  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
-  <title>STREAMSV</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script defer src="https://www.youtube.com/iframe_api"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --nf-bg: #141414;
-      --nf-surface: #181818;
-      --nf-red: #e50914;
-      --nf-red-hover: #f6121d;
-    }
-
-    /* Crea un contexto de apilamiento propio en el contenedor */
-    #mediaStage {
-      isolation: isolate;
-    }
-
-    #videoContainer {
-      z-index: 1;
-    }
-
-    /* Marca de agua por encima del video/iframe, sin bloquear clics */
-    #playerWatermark {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 0.3;
-      user-select: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transform: translateZ(0);
-    }
-    #playerWatermark img {
-      height: 22px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
-    }
-    #playerWatermark span {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      color: #fff;
-      text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    /* Capítulos vistos en verde sin bordes extra */
-    .ep-watched {
-      background-color: rgba(21, 128, 61, 0.78);
-      color: #ecfdf5;
-    }
-    .ep-watched:hover {
-      background-color: rgba(22, 163, 74, 0.9);
-    }
-
-    html, body {
-      background-color: var(--nf-bg);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    .scrollbar-hide::-webkit-scrollbar { display: none; }
-    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .nf-nav {
-      padding-top: env(safe-area-inset-top, 0px);
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.9) 75%, rgba(20, 20, 20, 0.5) 100%);
-    }
-
-    .nf-hero-bottom {
-      background: linear-gradient(
-        to top,
-        #141414 0%,
-        rgba(20, 20, 20, 0.92) 24%,
-        rgba(20, 20, 20, 0.55) 50%,
-        rgba(20, 20, 20, 0) 80%
-      );
-    }
-
-    .nf-hero-side {
-      background: linear-gradient(
-        to right,
-        rgba(20, 20, 20, 0.88) 0%,
-        rgba(20, 20, 20, 0.5) 38%,
-        transparent 72%
-      );
-    }
-
-    .nf-hero-top {
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.7), transparent);
-    }
-
-    .nf-hero-text { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
-
-    .nf-btn-red {
-      background-color: var(--nf-red);
-      color: #fff;
-      transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-    .nf-btn-red:hover { background-color: var(--nf-red-hover); }
-
-    .nf-btn-dark {
-      background-color: rgba(109, 109, 110, 0.72);
-      color: #fff;
-      transition: background-color 0.2s ease;
-    }
-    .nf-btn-dark:hover { background-color: rgba(109, 109, 110, 0.48); }
-
-    #mediaStage:fullscreen,
-    #mediaStage:-webkit-full-screen {
-      width: 100vw;
-      height: 100vh;
-      max-width: none;
-      border-radius: 0;
-      background: #000;
-    }
-
-    #mediaStage.force-landscape-rotate:fullscreen,
-    #mediaStage.force-landscape-rotate:-webkit-full-screen {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    @media (orientation: portrait) {
-      #mediaStage.force-landscape-rotate:fullscreen,
-      #mediaStage.force-landscape-rotate:-webkit-full-screen {
-        width: 100vh;
-        height: 100vw;
-        transform: rotate(90deg);
-        transform-origin: center center;
-      }
-    }
-
-    #videoContainer iframe,
-    #videoContainer video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      z-index: 1;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col bg-[#141414] text-white">
-
-  <header id="mainHeader" class="sticky top-0 z-40 nf-nav backdrop-blur-md border-b border-white/10">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-6 min-w-0">
-        <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 select-none shrink-0">
-          <span class="text-xl sm:text-2xl font-black tracking-[0.14em] text-[#e50914] uppercase">STREAMSV</span>
-        </a>
-        <nav class="hidden lg:flex items-center gap-2" id="categoryBar"></nav>
-      </div>
-
-      <div class="flex items-center gap-2.5 flex-1 lg:flex-initial max-w-md justify-end">
-        <div class="relative flex-1 sm:w-64">
-          <input id="searchInput" type="text" placeholder="Títulos, géneros, series..."
-            class="w-full bg-black/75 border border-white/25 focus:border-white rounded px-3.5 py-1.5 pr-9 text-sm text-white placeholder-neutral-400 outline-none transition" />
-          <svg class="w-4 h-4 text-neutral-300 absolute right-3 top-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </div>
-
-        <button id="installPwaBtn" onclick="installPWA()"
-          class="hidden nf-btn-red text-xs font-bold px-3.5 py-2 rounded cursor-pointer shrink-0">
-          Instalar App
-        </button>
-      </div>
-    </div>
-
-    <div class="lg:hidden max-w-[1440px] mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBarMobile"></div>
-  </header>
-
-  <div class="bg-[#1f1f1f] border-b border-white/10">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-2 text-xs text-neutral-300 flex flex-wrap items-center justify-between gap-2">
-      <span>
-        Para evitar anuncios en fuentes externas te recomendamos
-        <a href="https://brave.com/download/" target="_blank" rel="noopener noreferrer" class="font-bold underline text-white hover:text-[#e50914]">Brave</a>.
-      </span>
-      <span id="catalogSyncStatus" class="text-neutral-400">Cargando catálogo…</span>
-    </div>
-  </div>
-
-  <section id="heroSection" class="relative w-full h-[520px] sm:h-[580px] overflow-hidden select-none bg-[#141414]">
-    <img id="heroBackdrop" src="" alt="" decoding="async" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
-    <div class="nf-hero-top absolute inset-x-0 top-0 h-24"></div>
-    <div class="nf-hero-side hidden sm:block absolute inset-0"></div>
-    <div class="nf-hero-bottom absolute inset-0"></div>
-
-    <div class="absolute inset-0 z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pb-7 flex flex-col justify-end">
-      <div class="max-w-xl space-y-2.5 nf-hero-text">
-        <div class="flex items-center gap-2">
-          <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Destacado</span>
-          <span id="heroBadge" class="text-xs font-bold text-neutral-200"></span>
-          <span id="heroCategory" class="text-xs text-neutral-300"></span>
-        </div>
-        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-white leading-tight"></h1>
-        <p id="heroSynopsis" class="text-xs sm:text-sm text-neutral-100 line-clamp-3 leading-relaxed"></p>
-
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <button onclick="playHeroItem()"
-            class="px-5 py-2.5 rounded bg-white text-black hover:bg-neutral-200 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
-            <span>Reproducir</span>
-          </button>
-          <button onclick="openDetailsFromHero()"
-            class="px-5 py-2.5 rounded nf-btn-dark font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <span>Más info</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-4 flex items-center justify-between gap-4">
-        <div id="heroDots" class="flex items-center gap-2"></div>
-        <div class="flex items-center gap-2">
-          <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">‹</button>
-          <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">›</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-7 space-y-9">
-    <div class="flex items-center justify-between">
-      <h2 id="sectionTitle" class="text-lg sm:text-2xl font-extrabold text-white">Todo el Catálogo</h2>
-      <span id="resultsCount" class="text-xs text-neutral-400"></span>
-    </div>
-    <div id="catalogContent" class="space-y-8"></div>
-  </main>
-
-  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-[#141414] overflow-y-auto">
-    <div class="max-w-3xl mx-auto min-h-full flex flex-col bg-[#141414]">
-      <div class="sticky top-0 z-20 px-4 sm:px-6 py-3.5 bg-[#181818]/95 backdrop-blur border-b border-white/10 flex items-center justify-between gap-3">
-        <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Ficha del título</h2>
-        <button onclick="closePlayerModal()" aria-label="Cerrar"
-          class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#e50914] text-white flex items-center justify-center cursor-pointer transition shrink-0">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-6 space-y-5 flex-1">
-        <div id="mediaStage" class="relative w-full aspect-video rounded-lg overflow-hidden bg-black ring-1 ring-white/10">
-          <img id="infoCover" src="" alt="" decoding="async" class="w-full h-full object-cover" />
-          <div id="videoContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
-
-          <!-- Marca de agua transparente solo visible en reproducción -->
-          <div id="playerWatermark" class="hidden">
-            <img src="./icon-192.png" alt="" onerror="this.style.display='none'" />
-            <span>STREAMSV</span>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="modalCategory" class="text-xs font-extrabold text-[#e50914]"></span>
-            <span id="modalBadge" class="text-xs text-neutral-400"></span>
-          </div>
-          <h1 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight"></h1>
-
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <button id="playInlineBtn" onclick="startInlinePlayback()"
-              class="px-5 py-2.5 rounded nf-btn-red font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
-              <span>Reproducir</span>
-            </button>
-            <button id="fullscreenRotateBtn" onclick="toggleFullscreenLandscape()"
-              class="px-5 py-2.5 rounded text-sm font-extrabold nf-btn-dark cursor-pointer">
-              Pantalla completa
-            </button>
-            <button id="stopInlineBtn" onclick="stopInlinePlayback()"
-              class="hidden px-3.5 py-2.5 rounded nf-btn-dark font-bold text-xs cursor-pointer">
-              Ver portada
-            </button>
-            <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
-              class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark text-white">
-              Abrir fuente ↗
-            </a>
-          </div>
-        </div>
-
-        <div id="episodeBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-[#181818] border border-white/10 rounded-lg px-3.5 py-2.5">
-          <p id="currentEpisodeLabel" class="text-xs sm:text-sm font-bold text-white truncate flex-1 min-w-0"></p>
-          <div id="episodeNav" class="hidden flex items-center gap-2 shrink-0">
-            <button id="prevBtn" onclick="prevEpisode()"
-              class="px-3 py-1.5 rounded text-xs font-bold nf-btn-dark cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
-              ‹ Anterior
-            </button>
-            <button id="nextBtn" onclick="nextEpisode()"
-              class="px-3 py-1.5 rounded text-xs font-extrabold bg-white text-black hover:bg-neutral-200 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
-              Siguiente ›
-            </button>
-          </div>
-        </div>
-
-        <p id="playerNotice" class="hidden px-3.5 py-2.5 rounded text-xs font-semibold text-neutral-100 bg-[#1f1f1f] border border-white/15"></p>
-
-        <section class="space-y-1.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Sinopsis</h3>
-          <p id="modalSynopsis" class="text-sm text-neutral-200 leading-relaxed"></p>
-        </section>
-
-        <section id="episodesSection" class="hidden space-y-3 pt-2 border-t border-white/10">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Temporadas y Capítulos</h3>
-            <span id="episodesCount" class="text-xs text-neutral-400"></span>
-          </div>
-          <div id="seasonsBar" class="hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1"></div>
-          <p id="episodesLoading" class="hidden text-xs text-neutral-400">Cargando capítulos…</p>
-          <div id="episodesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
-        </section>
-
-        <section id="similarSection" class="space-y-3 pt-2 border-t border-white/10">
-          <h3 id="similarTitle" class="text-sm font-extrabold uppercase tracking-wider text-white">Títulos similares</h3>
-          <div id="similarGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <footer class="border-t border-white/10 py-6 text-center text-xs text-neutral-400">
-    STREAMSV
-  </footer>
-
-  <script>
-    const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
-    const playIcon = (cls = 'text-[#e50914]') =>
-      `<svg class="w-3.5 h-3.5 shrink-0 ${cls}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
-    const REMOTE_CATALOG_URL = './catalog.json';
-    const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
-    const LS_PROGRESS = 'streamsv_progress_v1';
-
-    const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
-    const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
-    const S_IDLE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-white/10 text-neutral-200 hover:bg-white/20';
-    const S_ACTIVE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-[#e50914] text-white';
-
-    function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
-    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-
-    function getProgress(itemId) {
-      const all = lsGet(LS_PROGRESS, {});
-      return all[itemId] || { watched: {} };
-    }
-
-    function markWatched(itemId, key) {
-      if (!itemId || !key) return;
-      const all = lsGet(LS_PROGRESS, {});
-      const prev = all[itemId] || { watched: {} };
-      all[itemId] = { watched: { ...(prev.watched || {}), [key]: true } };
-      lsSet(LS_PROGRESS, all);
-    }
-
-    function epKey(seasonIdx, epIdx) {
-      return `s${seasonIdx}_e${epIdx}`;
-    }
-
-    let catalogItems = [];
-    let categories = ['Todos', 'Series', 'Anime', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
-    let titlesSynopses = {};
-    let activeCategory = 'Todos';
-    let heroSlides = [];
-    let heroIndex = 0;
-    let heroTimer = null;
-    let hlsInstance = null;
-    let ytPlayer = null;
-    let ytWaitTimer = null;
-    let ytFailTimer = null;
-    let ytConfirmed = false;
-    let currentItem = null;
-    let currentSeason = null;
-    let episodeIds = [];
-    let manualEpisodes = [];
-    let activeManualIndex = 0;
-    let deferredPrompt = null;
-
-    const findItem = (id) => catalogItems.find((i) => i.id === id);
-    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const synopsisFor = (item) => (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`;
-
-    const ART_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0b0e"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><polygon points="580,270 580,450 730,360" fill="#e50914" fill-opacity=".85"/></svg>'
-    );
-
-    function artFor(item) {
-      const key = String(item.id || item.title || '');
-      const h = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0) % 360;
-      const h2 = (h + 55) % 360;
-      const letter = escapeHtml((String(item.title || '?').trim()[0] || '?').toUpperCase());
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
-<defs>
-<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,26%)"/><stop offset="1" stop-color="hsl(${h2},60%,8%)"/></linearGradient>
-<radialGradient id="r" cx="62%" cy="38%" r="55%"><stop offset="0" stop-color="hsl(${h2},85%,58%)" stop-opacity=".45"/><stop offset="1" stop-color="hsl(${h2},85%,58%)" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1280" height="720" fill="url(#b)"/>
-<rect width="1280" height="720" fill="url(#r)"/>
-<circle cx="760" cy="300" r="250" fill="none" stroke="hsl(${h2},85%,78%)" stroke-opacity=".18" stroke-width="2"/>
-<text x="700" y="480" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="460" fill="hsl(${h2},85%,85%)" fill-opacity=".16">${letter}</text>
-<polygon points="680,235 680,365 790,300" fill="#ffffff" fill-opacity=".85"/>
-</svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
-    const LS_FILES = 'streamsv_repo_files_v1';
-    const CONFUSABLES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ο': 'o', 'ν': 'v', 'ı': 'i' };
-    function normName(s) {
-      return String(s).normalize('NFKD')
-        .replace(/[\u0370-\u03FF\u0400-\u04FF\u0131]/g, (ch) => CONFUSABLES[ch] || ch)
-        .replace(/[^\x21-\x7E]/g, '')
-        .toLowerCase();
-    }
-
-    let repoFilesPromise = null;
-    function getRepoFiles() {
-      if (repoFilesPromise) return repoFilesPromise;
-      repoFilesPromise = (async () => {
-        const cached = lsGet(LS_FILES, null);
-        if (cached && Date.now() - cached.t < 30 * 60 * 1000) return cached.map;
-        const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
-        const repo = location.pathname.split('/')[1];
-        if (!owner || !repo) return {};
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
-        if (!res.ok) throw new Error('api');
-        const files = await res.json();
-        const map = {};
-        for (const f of files) if (f.type === 'file') map[normName(f.name)] = f.name;
-        lsSet(LS_FILES, { t: Date.now(), map });
-        return map;
-      })().catch(() => ({}));
-      return repoFilesPromise;
-    }
-
-    async function healLocalImage(img, item) {
-      img.dataset.healed = '1';
-      const src = img.getAttribute('src') || '';
-      let base = src.split('?')[0].replace(/^\.\//, '');
-      try { base = decodeURIComponent(base); } catch (e) {}
-      const map = await getRepoFiles();
-      const real = map[normName(base)];
-      if (real && real !== base) { img.src = './' + encodeURIComponent(real); return; }
-      img.onerror = null;
-      img.src = item ? artFor(item) : ART_FALLBACK;
-    }
-
-    const SYNOPSIS_OVERRIDES = {
-      'onegai-my-melody-temp-1': 'My Melody y sus amigos de Mariland viven aventuras llenas de ternura, magia y amistad, mientras la traviesa Kuromi no deja de complicarles los planes.',
-      'no-game-no-life': 'Sora y Shiro, dos hermanos invencibles en los videojuegos, son transportados a Disboard, un mundo donde todo se decide mediante juegos.',
-      'friends': 'Seis amigos en Nueva York comparten amores, trabajos, enredos y mucho café en el sofá de Central Perk.',
-      'barbie-princesa-de-la-isla': 'Ro, una joven que creció en una isla rodeada de animales tras un naufragio, conoce a un príncipe y viaja a su reino, donde todo es nuevo para ella.',
-      'barbie-escuela-de-princesas': 'Blair obtiene una beca para la exclusiva Escuela de Princesas, donde aprende etiqueta y valentía mientras descubre un secreto sobre su origen.',
-      'barbie-12-princesas-bailarinas': 'Doce hermanas descubren un pasadizo secreto hacia un mundo mágico donde bailan cada noche, hasta que una amenaza pone en riesgo a su reino.',
-      'aventuras-de-princesas': 'Una aventura de fantasía con princesas, amistad y misterios por resolver.',
-      'princesa-y-pony-prohibido': 'Una princesa y su pony viven una aventura de fantasía sobre la amistad y el valor.',
-      'la-era-de-hielo-1': 'Un mamut solitario, un perezoso torpe y un tigre dientes de sable se unen para devolver un bebé humano a su tribu.',
-      'la-era-de-hielo-2': 'El deshielo amenaza el valle y la manada emprende un viaje contrarreloj mientras descubre que no es la última de su especie.',
-      'la-era-de-hielo-3': 'Sid adopta unos huevos que resultan ser de dinosaurio, y la manada baja a un mundo subterráneo para rescatarlo.',
-      'la-era-de-hielo-4': 'La deriva continental separa a Manny de su familia y lo obliga a enfrentarse a una tripulación pirata en alta mar.',
-      'valiente-2012': 'Mérida, una princesa escocesa que rechaza el destino que le imponen, recurre a un hechizo que transforma a su madre y debe deshacerlo antes de que sea tarde.',
-      'arthur-y-los-minimoys': 'Arthur, un niño de diez años, se encoge al tamaño de un minimoy para encontrar el tesoro de su abuelo y salvar la casa familiar.',
-      'el-libro-de-la-vida': 'En el Día de los Muertos, un joven músico viaja entre tres mundos mágicos para reencontrarse con su gran amor.',
-      'bilal-animada': 'Inspirada en la vida de Bilal ibn Rabah, sigue el camino de un joven esclavo en La Meca hacia la libertad.',
-      'ozzy-animada': 'Ozzy, un perro mimado, queda internado mientras su familia está de viaje y descubre que el lugar guarda un secreto; con nuevos amigos intentará escapar.',
-      'barbie-magia-de-pegaso': 'Con la ayuda de un pegaso mágico, Annika se enfrenta a un hechizo oscuro para salvar a su reino.',
-      'barbie-big-city-big-dreams': 'Brooklyn llega a Nueva York con el sueño de brillar en los escenarios y, junto a nuevas amigas, descubre cómo hacer realidad su talento.',
-      'cubo-cero-rocket': 'Ryjkin despierta atrapado en el Cubo, una estructura de habitaciones con trampas mortales, en la misma situación que Alderson en la primera película.',
-      'persecucion-implacable-rocket': 'Película de acción y suspenso con una persecución sin salida.',
-      'impacto-mortal-rocket': 'Película de acción y suspenso con una emergencia a bordo de un avión.',
-      'ecos-de-balas': 'En el bar de un hotel de la Ciudad de México, Danny Wright, un empresario estadounidense desesperado por cerrar un negocio que salve su economía, conoce a Julian Noble, un hombre excéntrico y aparentemente encantador.',
-      'dos-veintidos-222': 'Tras quedarse paralizado por una luz extraña a las 2:22 p. m., Dylan casi provoca el choque de dos aviones comerciales y termina suspendido.',
-      'despertar-de-aventuras': 'Una película de aventuras sobre una travesía que pone a prueba a sus protagonistas.',
-      'unexpected-getaway': 'Una escapada que prometía calma se convierte en una aventura llena de giros.',
-      'a-dos-metros-de-ti': 'Dos jóvenes pacientes con fibrosis quística se enamoran mientras respetan la distancia que su salud les exige.',
-      'un-paraiso-real': 'Olivia, una novelista romántica con bloqueo creativo tras una ruptura, viaja a una isla tropical en busca de inspiración y conoce al príncipe Alejandro, que intenta alejarse de sus obligaciones reales y de un compromiso matrimonial. Inician un romance mientras él oculta su verdadera identidad.',
-      'un-paraiso-real-2': 'La historia de amor continúa con nuevos obstáculos y reencuentros.',
-      'me-vuelves-loca': 'Alisa alquila el departamento que creía ideal y descubre que el espejo del baño funciona como un portal hacia otra realidad, donde vive Iván, un fiestero carismático.',
-      'trampa-de-guerra': 'Eugène, un soldado francés, queda sepultado y atrapado bajo tierra tras una emboscada de las tropas alemanas en un fuerte durante la Segunda Guerra Mundial.',
-      'guerra-del-pacifico-2': 'Una nueva generación de pilotos debe detener una segunda invasión de monstruos alienígenas.',
-      'vietnam-prisionero-de-guerra': 'Relata los ocho años de prisión del comandante de la Marina estadounidense James Stockdale tras ser capturado en Vietnam del Norte.',
-      'superheroes-la-pelicula': 'Parodia de superhéroes: un joven adquiere poderes de forma accidental y debe aprender a usarlos.',
-      'spider-man-un-nuevo-universo': 'Después de que el hechizo del Dr. Stephen Strange hiciera que el mundo olvidara la existencia de Peter Parker, este decide proteger a su novia Michelle "MJ" Jones-Watson y a su mejor amigo Ned Leeds, negándose a volver a presentarse ante ellos. Durante los siguientes cuatro años, Parker protege anónimamente la ciudad de Nueva York como su célebre héroe, Spider-Man. Derrota a importantes criminales, incluyendo a Mac Gargan y a los ninjas de La Mano, ganándose la confianza de la detective Jean DeWolff. Parker visita regularmente la tumba de su tía May.'
-    };
-
-    function handleThumbError(img) {
-      const src = img.getAttribute('src') || '';
-      if (src.startsWith('data:image/svg+xml')) return;
-      if (src.includes('maxresdefault.jpg')) { img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg'); return; }
-      if (src.includes('sddefault.jpg')) { img.src = src.replace('sddefault.jpg', 'hqdefault.jpg'); return; }
-      const item = catalogItems.find((i) => i.title === img.alt);
-      if (!/^(https?:|data:)/.test(src) && !img.dataset.healed) { healLocalImage(img, item); return; }
-      img.onerror = null;
-      img.src = item ? artFor(item) : ART_FALLBACK;
-    }
-
-    const ytFrameUrl = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-    const extractYouTubeId = (url) => String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || null;
-    const extractPlaylistId = (url) => String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/)?.[1] || null;
-    const toWatchYouTubeUrl = (url) => { const id = extractYouTubeId(url); return id ? `https://www.youtube.com/watch?v=${id}` : url; };
-    const getCachedPlaylist = (item) => { const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null; return listId ? lsGet(LS_PLAYLIST + listId, null) : null; };
-
-    function getFirstEpisodesFromItem(item) {
-      if (Array.isArray(item.seasons) && item.seasons.length) {
-        return item.seasons.find((x) => Array.isArray(x.episodes) && x.episodes.length)?.episodes || [];
-      }
-      return Array.isArray(item.episodes) ? item.episodes : [];
-    }
-
-    function coverFor(item) {
-      if (item.cover) {
-        const raw = String(item.cover);
-        if (raw.startsWith('./') || raw.startsWith('data:image/svg+xml')) return raw;
-        return raw.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
-      }
-      const cached = getCachedPlaylist(item);
-      if (cached?.length) return ytFrameUrl(cached[0]);
-      const eps = getFirstEpisodesFromItem(item);
-      const ytEp = eps.length ? extractYouTubeId(eps[0].url || '') : null;
-      if (ytEp) return ytFrameUrl(ytEp);
-      const ytUrl = extractYouTubeId(item.url || '');
-      return ytUrl ? ytFrameUrl(ytUrl) : artFor(item);
-    }
-
-    function heroBackdropFor(item) {
-      return item.backdrop || coverFor(item);
-    }
-
-    function badgeFor(item) {
-      const cached = getCachedPlaylist(item);
-      if (cached?.length) return `${cached.length} eps.`;
-      if (Array.isArray(item.seasons) && item.seasons.length) {
-        if (item.seasons.length === 1) {
-          const count = item.seasons[0].episodes?.length || 0;
-          return count ? `${count} eps.` : 'Temp 1';
+{
+  "categories": [
+    "Todos",
+    "Series",
+    "Anime",
+    "Princesas",
+    "Animadas",
+    "Acción & Aventura",
+    "Románticas",
+    "Guerra",
+    "Superhéroes",
+    "Comedia"
+  ],
+  "synopses": {
+    "onegai-my-melody-temp-1": "My Melody llega al mundo humano con la misión de detener a Kuromi y su melodía oscura, mientras intenta ayudar a sus amigos sin provocar más caos.",
+    "no-game-no-life": "Dos hermanos invencibles en los videojuegos son transportados a Disboard, un mundo donde todo se decide mediante apuestas y juegos.",
+    "friends": "Seis inseparables amigos navegan el amor, el trabajo y la vida adulta en Manhattan entre risas, enredos y el icónico Central Perk.",
+    "death-note": "Un estudiante brillante encuentra un cuaderno sobrenatural capaz de matar a cualquier persona cuyo nombre sea escrito en él, iniciando un duelo de ingenio contra el detective L.",
+    "barbie-princesa-de-la-isla": "Tras naufragar de niña y crecer junto a animales parlantes, Ro llega a la realeza para descubrir su verdadero origen y proteger su reino.",
+    "barbie-escuela-de-princesas": "Una joven becada ingresa a una prestigiosa academia real donde deberá aprender etiqueta, baile y valentía para reclamar su corona.",
+    "barbie-12-princesas-bailarinas": "Doce hermanas reales descubren un pasadizo secreto hacia un mundo mágico donde bailan toda la noche, hasta que su reino corre peligro.",
+    "aventuras-de-princesas": "Relatos de fantasía y compañerismo en los que jóvenes herederas enfrentan misterios y pruebas lejos del castillo.",
+    "princesa-y-pony-prohibido": "Un vínculo inesperado entre una princesa y un corcel legendario desata una travesía por tierras encantadas.",
+    "la-era-de-hielo-1": "Un mamut solitario, un perezoso torpe y un tigre dientes de sable unen fuerzas para devolver un bebé humano a su tribu.",
+    "la-era-de-hielo-2": "El deshielo amenaza el valle y la manada emprende un viaje contrarreloj mientras descubre que no es la última de su especie.",
+    "spider-man-un-nuevo-universo": "Ambientada cuatro años después del hechizo de Spider-Man: No Way Home, Peter Parker opera a tiempo completo como Spider-Man en una Nueva York donde nadie lo recuerda. En lugar de depender de mentores, su dinámica con otros héroes callejeros es más cercana a la de compañeros, mientras enfrenta una mutación peligrosa y una nueva amenaza.",
+    "la-era-de-hielo-3": "La búsqueda de Sid lleva al grupo a un mundo subterráneo repleto de dinosaurios y viejos rivales.",
+    "la-era-de-hielo-4": "Una deriva continental separa a Manny de su familia y lo obliga a enfrentarse a una tripulación pirata en alta mar.",
+    "valiente-2012": "Decidida a labrar su propio destino en las Tierras Altas de Escocia, Mérida recurre a un hechizo imprudente que pone en peligro a su familia.",
+    "arthur-y-los-minimoys": "Para salvar la casa de su abuelo, un niño se adentra en el jardín y se encoge para aliarse con los diminutos habitantes del reino.",
+    "el-libro-de-la-vida": "En el Día de los Muertos, un joven músico viaja entre tres mundos mágicos para reencontrarse con su gran amor.",
+    "bilal-animada": "Inspirada en una historia real, sigue a un niño con el sueño de ser guerrero que encuentra su voz y liderazgo en medio de la adversidad.",
+    "ozzy-animada": "Un perro mimado es enviado a un hotel canino que resulta ser una trampa, y deberá organizar una fuga con sus nuevos amigos.",
+    "barbie-magia-de-pegaso": "Annika surca las nubes junto a un pegaso alado para romper una maldición que convirtió a su familia en piedra.",
+    "barbie-big-city-big-dreams": "Con el mismo nombre y una gran ambición musical, dos artistas compiten y se apoyan para brillar en Nueva York.",
+    "cubo-cero-rocket": "Un thriller de encierro y supervivencia donde cada decisión dentro de una estructura letal puede ser la última.",
+    "persecucion-implacable-rocket": "Un trayecto cotidiano se convierte en una carrera contrarreloj cuando una amenaza implacable cierra todas las salidas.",
+    "impacto-mortal-rocket": "A miles de pies de altura, una emergencia a bordo obliga a improvisar para evitar una catástrofe.",
+    "ecos-de-balas": "Tensión, lealtades fracturadas y ajuste de cuentas en una historia de acción sin respiro.",
+    "dos-veintidos-222": "Patrones inquietantes y coincidencias exactas arrastran a sus protagonistas hacia un desenlace inevitable.",
+    "despertar-de-aventuras": "Una expedición fuera de mapa pone a prueba el ingenio y la resistencia de quienes se atreven a cruzar.",
+    "unexpected-getaway": "Una escapada que prometía calma se transforma en una misión improvisada llena de giros.",
+    "a-dos-metros-de-ti": "Dos jóvenes pacientes con fibrosis quística construyen una conexión intensa mientras respetan una distancia vital.",
+    "un-paraiso-real": "Un romance marcado por los contrastes, los secretos familiares y la decisión de seguir al corazón.",
+    "un-paraiso-real-2": "La historia continúa con nuevos dilemas, reencuentros y el peso de lo que quedó pendiente.",
+    "me-vuelves-loca": "Comedia y enredos sentimentales donde las primeras impresiones quedan completamente superadas.",
+    "trampa-de-guerra": "En territorio hostil, un pelotón debe sobrevivir a una emboscada calculada milímetro a milímetro.",
+    "guerra-del-pacifico-2": "Crónica bélica de resistencia y estrategia en escenarios marítimos y costeros de alto riesgo.",
+    "vietnam-prisionero-de-guerra": "Drama de supervivencia y camaradería centrado en el intento de resistir y regresar a casa.",
+    "superheroes-la-pelicula": "Parodia de acción y humor sobre orígenes accidentales, trajes imposibles y villanos fuera de control.",
+    "como-si-fuera-la-primera-vez": "Un hombre se enamora de una mujer que pierde la memoria de corto plazo cada noche, y debe conquistarla de nuevo cada día.",
+    "avengers-2012": "Un grupo de héroes con habilidades extraordinarias se une para enfrentar una amenaza que ninguno de ellos podría detener por separado.",
+    "avengers-endgame": "Los héroes sobrevivientes intentan revertir una devastadora pérdida y restaurar el equilibrio del universo.",
+    "iron-man": "Un genio industrial construye una armadura de alta tecnología para escapar del cautiverio y se convierte en un héroe blindado.",
+    "iron-man-2": "Con su identidad de héroe ya conocida por el mundo, un inventor blindado enfrenta nuevas amenazas y presiones del gobierno.",
+    "iron-man-3": "Tras un ataque a su hogar, un héroe blindado debe arreglárselas sin su armadura para enfrentar a un enemigo que ataca desde las sombras.",
+    "mentiroso-mentiroso": "Un abogado incapaz de decir una sola mentira durante 24 horas debe enfrentar las consecuencias en su vida profesional y familiar.",
+    "dragon-ball-beerus": "El dios de la destrucción despierta de un largo sueño y pone a prueba a los guerreros Z en busca de un rival a su altura.",
+    "rapidos-y-furiosos-1": "Un policía encubierto se infiltra en las carreras callejeras ilegales de Los Ángeles para investigar robos de camiones, mientras forja una lealtad inesperada con el líder del grupo."
+  },
+  "items": [
+    {
+      "id": "onegai-my-melody-temp-1",
+      "title": "Onegai My Melody Temp 1",
+      "category": "Series",
+      "badge": "224 eps.",
+      "cover": "./my-melody.jpg",
+      "playlistUrl": "https://youtube.com/playlist?list=PLDJiHfL7CHG3Wdz_k83XuF753YDw9EUC8&si=ODwPXy_qTW0R66g6",
+      "backdrop": "./Mymelodyposterior.png"
+    },
+    {
+      "id": "no-game-no-life",
+      "title": "No Game No Life",
+      "category": "Anime",
+      "badge": "Anime",
+      "cover": "./nogamenolife.jpg",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/MZkl2R6K#MD126PMdDmhJoxZ4uThsx74jZI5BrNKGd-kqcO602x0" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/EdFEyCpa#Dqh6P1eudSztC1hjAgN8fh50ac_kiQni6ey22huSlkg" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/NJkTCTjB#SK9eFNTuznrm_XNN6nozwOJZHGWF2ui9EbHnGWVy3nQ" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/wA9GXaSA#iyjQeI-dPa2NbwHJi9QbT2HOPw7ZLMWtaB1wSLTyEe4" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/RNkSgRiL#enbfJIJOtkwhevE7T6r7W7aYXcN45R95YayzE9cgUGU" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/kI8wwa4J#TOnOQL5z2YQmCahRIN5RGBC68Kh1TkouPUKaljAKiWs" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/kZtgCJpZ#F-5JJx_PKbQjot-KdoH5MTEOoIz8-H4pMSQ1LNmUDBE" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/RA1EibAJ#VEjB8SLCdQC9uAGxLuiwtMeZQF6cZtV7u9cr-Q1unWk" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/0NdjwKiJ#QCKWzdO1_betu6T2Sjibr9WlI3XtAXrqYzPcF6hNgVA" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/IFtVWaRR#MjC7MFZ9aC0rh0f4I542-SRGTNqF3eXMI688MzgepFU" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/lB1g3ATB#tyAyxe2wvhr1200pcvoDIZ_fdWIJydSHUyPCgdNp1sc" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/xc0mgYAa#kiRXWRuJlB383QA0S6Vv1YP3lX-EgyzjM4dEE3BF6dw" }
+          ]
         }
-        return `Temp 1–${item.seasons.length}`;
-      }
-      const eps = getFirstEpisodesFromItem(item);
-      return eps.length ? `${eps.length} eps.` : (item.badge || (item.playlistUrl ? 'Playlist' : 'Video'));
-    }
-
-    function renderCategories() {
-      const html = categories.map((cat) => {
-        const active = activeCategory === cat;
-        return `<button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded text-xs font-bold whitespace-nowrap cursor-pointer ${active ? 'bg-[#e50914] text-white' : 'bg-white/10 text-neutral-200 hover:bg-white/20'}">${cat}</button>`;
-      }).join('');
-      document.getElementById('categoryBar').innerHTML = html;
-      document.getElementById('categoryBarMobile').innerHTML = html;
-    }
-
-    function selectCategory(cat) {
-      activeCategory = cat;
-      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Todo el Catálogo' : cat;
-      renderCategories();
-      renderCatalog();
-    }
-
-    function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
-
-    function setupHeroSlides() {
-      const featuredIds = [
-        'friends',
-        'onegai-my-melody-temp-1',
-        'spider-man-un-nuevo-universo',
-        'como-si-fuera-la-primera-vez',
-        'death-note',
-        'iron-man'
-      ];
-      const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
-      const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
-      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 6));
-      heroIndex = 0;
-      renderHero();
-      clearInterval(heroTimer);
-      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 7000);
-    }
-
-    function renderHero() {
-      const sec = document.getElementById('heroSection');
-      const q = document.getElementById('searchInput').value.trim();
-      if (!heroSlides.length || activeCategory !== 'Todos' || q) { sec.classList.add('hidden'); return; }
-      sec.classList.remove('hidden');
-      const item = heroSlides[heroIndex % heroSlides.length];
-      const bg = document.getElementById('heroBackdrop');
-      delete bg.dataset.healed;
-      bg.alt = item.title;
-      bg.onerror = () => handleThumbError(bg);
-      bg.src = heroBackdropFor(item);
-      document.getElementById('heroBadge').textContent = badgeFor(item);
-      document.getElementById('heroCategory').textContent = item.category;
-      document.getElementById('heroTitle').textContent = item.title;
-      document.getElementById('heroSynopsis').textContent = synopsisFor(item);
-      document.getElementById('heroDots').innerHTML = heroSlides.map((_, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
-    }
-
-    function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
-    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 7000); } }
-    function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
-    function playHeroItem() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id, { autoplay: true }); }
-    function openDetailsFromHero() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id); }
-
-    function cardTemplate(item) {
-      return `
-        <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative shrink-0 w-44 sm:w-56 md:w-auto snap-start rounded-md overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
-          <div class="relative aspect-video">
-            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
-            <span class="absolute top-2 left-2 bg-black/80 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
-            <div class="absolute inset-x-0 bottom-0 p-2.5">
-              <h3 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow">${escapeHtml(item.title)}</h3>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderCatalog() {
-      renderHero();
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = catalogItems.filter((item) => {
-        const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
-        const matchQ = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || synopsisFor(item).toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-      document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
-      const container = document.getElementById('catalogContent');
-      if (activeCategory === 'Todos' && !q) {
-        container.innerHTML = categories.filter((c) => c !== 'Todos').map((cat) => {
-          const items = filtered.filter((i) => i.category === cat);
-          if (!items.length) return '';
-          return `
-            <section class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(cat)}</h3>
-                <button onclick="selectCategory('${escapeHtml(cat)}')" class="text-xs font-bold text-neutral-300 hover:text-white cursor-pointer">Ver todo ›</button>
-              </div>
-              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-x-auto md:overflow-visible scrollbar-hide pb-2 snap-x snap-mandatory">
-                ${items.map(cardTemplate).join('')}
-              </div>
-            </section>
-          `;
-        }).join('');
-      } else {
-        container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${filtered.map(cardTemplate).join('')}</div>`;
-      }
-    }
-
-    async function lockLandscapeSafe() {
-      try {
-        if (screen.orientation && typeof screen.orientation.lock === 'function') {
-          await screen.orientation.lock('landscape');
-          return true;
+      ]
+    },
+    {
+      "id": "friends",
+      "title": "Friends",
+      "category": "Series",
+      "badge": "Comedia",
+      "cover": "./friends.jpg",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/0i0gjAYZ#2t2G_WfpLt63NjfoIRA8ZutvPy384fIFOe5iWDc2VW8" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/AzFW2LTD#OAzsQSwG_NKVPoek4qZpuIRcqb0XK_PABSreLPSuri8" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/5u9FRZoL#RSMAmymFKk78TA6YtUKUn3gkhQyfAYv3L_iHBI6_Hlw" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/sitjUQga#FW9YmMEJc3X-Qk0BMZxCNArtTCv3RvlDky7vYqY8BnY" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/57M3EDpJ#EGtlkr1Qw7OO39irDop8vKaF0dvStzHJ1wVt6ZveBOA" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/4jcGVZBJ#tqhHxxIRaDoBSMdenFHSoLOMP4wiiqbQdRYQswOL5Fw" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/ozFiTTRR#9j7Dic_dj7nfUIZtO1o4k_dSwIjXibrTcIMCQ2W-uQ0" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/l3FViKZK#nJBXOv3qBzscqaITSj48r9wa3sqociN3e5Vzuf4fiXM" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/AydBhYRY#hWL5ZeCiUI4locA8_08JBc7blhbW6wy2z-eX4Pi63Lc" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/cnUTXYxT#Bd2uboCj4m6ce0p5CXVyZgi454-wkjcHOUfNny7ci3U" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/BylFiZbJ#q-WKvrqXbUgqo9nxsrD-onZJ7Tg1mM1xs39FQY3YI2U" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/FuUAkKxT#FE7t4ZItgyGyAKn_xEI1IBp6pJlEygp9uVlzh7Rz5uM" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/JjUk1KgB#ChId1R6x5_ux9Zl3wk7YBm-oTgB7xwpj7AvWj4B3sSc" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/kvUnQQya#Xz-VqjdSrZiPvea-cMt71niLmWHsOECgMTeFZpfh8bE" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/IisXmACR#MOOqjyb5qMZgFfOhichf7JwX3m-ftwInbMqtxH6NgQY" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/InUCzC5S#rBdohWDYZq7zJZybvKunb5Yef8O_0is9sLsPTXU3yns" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/AiUkBazY#ciSv2_3sdgoRyAnAlkFiQASv3QlJCqu91yX9Ezjnxzg" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/RzshzRjA#JuZy9LSO9-JI8jsXLZ03laOGBreadYEjHC__nKvse7g" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/pjVmwDrR#utNhBYK9qnQTIBU7795ihmGpfiKvbhc4VIyizUAiy_0" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/4m1CXTYK#-OHm3TAFf1D711DmBwOLj8nJQteFfLt78m92rov1NAE" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/My8WCIDC#nU5iYDMl2DiRlHWr39YfZV5inWjaCZU4wOC-YoQHyzY" }
+          ]
+        },
+        {
+          "season": 2,
+          "label": "Temporada 2",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/A29UkSJI#sGAsqbDYqFiorNUuQaJUpJ2sEWzfGYTd9hqHzKNm3JY" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/lj8lGSyb#YMLXJPBHLHokePhCx2a52T79X7i747gCLsRVRgdXImo" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/F6VwXTpI#-5JqsDyPTaQVtld_adBmpXiuAsv7wwvqimw7NhFTpBM" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/g2VhwKCB#FVexF4oEPC_QHjmsq-ei950VqkCCH9RSMvb8jkFmQ-M" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/xz9iwBhA#lHD6u1Qa8MA2NC4a5wA-gCKsFXyxNiF3IrwuRbpXmj4" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/pqthSToD#TK5WC86kycDARWoJyu0kCPs-oFA0dBjQFp7GGRBDk5U" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/QmczhCoY#I_43IZ_BnaW9RWXH0cUp7sMPbu_s8YwKT3ROAb_0Pjg" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/grsn3b6T#M56zkwJzylw28R4cyTZPhgcRAK0rXEMnGNYtdVyOLJc" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/Q3dzhQTK#XBbLkrrwig6qP8TXE_SlLYRCzGtVloMNt9vYN2oqmE8" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/U3dm2I5C#fY_mFZJyB21ylpJtqzwwn12CNQKCwGwFaD9JLX-Xoh8" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/YytmiIbI#1zGjt2YbTruUOfSHTN7P8EpGdeHQpObG4brD4ElmCcA" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/Q7FB2LYI#-PHIITXsHUD_XCHhlh-BD7M0SBbNuY-AyUY9gg5XCvU" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/djlDSBBQ#xFBayYfjaPQXGH5wheUWT3n1eZTpHAcuqQMLx1yJMnk" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/pzEFGJCT#IEYZkwI_JSt5DC-4aJnJNoe1sXkAKQCBs7yglc6Z5HU" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/Z7szFBpY#cEVV5fezsTde7WBckq3_7t7M6luxdEk01LNkzjYmchA" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/931hnK6Y#ga5JdpINJIkJR3nWibZr56rSlJNuPsKtWYwpJMtav0s" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/Bi1BnRRQ#06G1I5nqnSG0xlQ9SBXpeCZAIHvBaybYNwfugyAhGuY" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/42dAgIAJ#pCT4EJeRJiQfZMnTdeZZWVyxSox3V_oS7IKBNXzC8q4" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/1yFFFZYY#T1SDhtdw-Z_HzQ1ndJOmCsUF4GzlsmvjhFeHmGyfABk" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/cjM3RQSb#Hxbe1C2jjniXQNdeBrVJUZ-t64PED3flnIZYG7oG_ls" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/py02UAxB#cEuIvQYOQ1CGNpJXgFccZhgDEBFVBZLuF6DOtPCnuV0" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/t3dhSZZK#sU1Du2u-e7xi-1F8_ziTGEydqBczE_-oIZ1VaURFMAY" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/96tEBRrI#-gtOppYDCblYNJkjeavB83rXO1PmKqEoFRWWHZUH7X8" },
+            { "title": "Capítulo 24", "url": "" }
+          ]
+        },
+        {
+          "season": 3,
+          "label": "Temporada 3",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/A2t1ySiL#VdInszc0LgrYh9KgAv_6m8-I8Z9Icpuz_qJ9L__6d4w" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/AmlgVLjT#BNWawBIZfdRZIybaK7WMZ525i6aVpvna-2VfHNOmyAU" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/FnEASCrY#zaTH3IhKXNLJi_ANf1TEwTalkNPkI_rkdsVDvyT8mUY" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/xi0hya4C#FFC1CxpGJmmxFWCcbw1DAOnWAFAADwn2fmAVHMcHERU" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/FvlU0bCR#7pEkqXkSxV5iDka9Er26JQuD3cEfBZ_cO5GwpCYNt2k" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/0rdB1bbR#yoYomfeh74fNpyGgbF5YWnGLoo4_iOUyWEOpeyxK2Fc" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/ln9nVbiC#H_selBZ_qt-DoD5o0fZjkojVjG69YDz6AAxDGpxlVBU" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/I78CmJgL#runGmt8yIOoNBsISiG9KO6OLg-wprdwJn-Gtbukl1Tw" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/BiFHRKKS#ORIrifrNdPH1MbFsgvtewG4DInGHcHNgNRPaGfayTnk" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/U3sQmCxL#o7wRDMxLtYHxW25QwAj-xLhxQ25qZpvQwgV1NVqq2DI" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/9yskECja#nlSz9bJV_twNUCLuNkZoPld91N24239-0eZEittKlRY" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/JnkSTSAD#AccS7IbZ9f8PEss3-QpDyyiWLyzNh4T1hNTTm-hqt94" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/d2tliQwA#iVK2vPTOxPCZxhCvDZ4f3nPAEiBpVqs071lXOjL245w" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/Rv0BhIgY#r96L8MLFMN5GyVKRQcZI6nBkBaPg6fve8MtGWn_xmQk" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/ZrV2Da5J#jvwr6N_2UyKPupQgrA46zcl83A4a-s4L7KFSHv9dEok" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/l6V1lTaJ#nnoQuf3rsCJgVK1zQ_oZ3WdJ06H7IxRpCv9QLory5nY" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/oqERWD7A#BdWcHo6vZWTgGDoua18sssFBPXThGCrTn5J0rrjCKGg" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/F2tHACpA#TxvilK9XqsLs1N1Jdl-v2Q0KwooZr7ucCTeOnTHaLDQ" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/g2NySL4Q#RWD20q3iL_aykQvrm_S2e-nImeNgpq157OxJzV0zFIw" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/p3NHxCRR#SqxWovvdNySXE4D-9gGiVFeQQQpPpJLP8wVWPe7mzlw" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/pqEG1b4T#--AniwlvLlQV5OH6y571zp5ABNlM9AshqvxHSHwU9aE" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/UzETHJSS#EOMI1MScwRJVqm1GShscn22O2ZgcAQ3wN3eQsYijqZQ" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/Yv00AZQb#a0kssaVqO8HoKoK5TVh0cYrylngTs6nFP8n4Lck_reA" },
+            { "title": "Capítulo 24", "url": "" },
+            { "title": "Capítulo 25", "url": "" }
+          ]
+        },
+        {
+          "season": 4,
+          "label": "Temporada 4",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/9u02FLjQ#3q6V54R4kDbNVBh3YyQOeQxxmvl20Cv_Hj46DSFc9-Y" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/9nEXDCAC#_v92UlYIKVuwBdwv-jqgcw6XsI2B6Nt-_4NgNn9R2YA" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/M3EGATpJ#0sJ7nH_Nxcedl6g7Hgb3GwIBaLiwJzIbsBEM461Kce0" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/4m1FxBqZ#eLzBVQNS530pEL8bwa68buPWxlkIngOQdfe_8oFyt5w" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/lrUHSZDY#gPiSe851zfVhXYKHFh_KAR3AgJV5BYfG12-qhKivedY" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/Jy103TRb#MWL8XtC5kn9TOG6D-b3MgLKL-EOD6ohRmZW7ZwAQKRY" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/h3EU3AQT#jFb5nJUPfdlHRC-muzDQJD7M9fN2CJ0bnPAtDO2TDso" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/puEWlJ4L#SPxAH3BLw6OWc-4xP06w7cWSQtzvbFHt8c95e97mPBg" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/06V1jIzC#fGVRqcFejJGuop_ci96CzEUjcirhdk4HeJqTuy1EN3M" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/xisl2DwC#n6qV50Zcb1bQfay3yFeH5y0G6kWswXpLo9fr7M5CiT8" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/969lBJ6J#i4FUrjgw9QVBU-0wy3-1pI9Oi090cTt-EgqTLQCc9pk" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/kj0DnYLK#Mw7y4K7LBEw8o_-eUWSGaEfO9iUbqWTD5fLs0ZetqTE" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/ZudEBajI#mjOhBH_X_FsySNYwiw7RoQikcencSpKS2c6DOGQDlas" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/xyEFWarL#kPAZV8SAXYc9_rrwd03q7u4tutVY19uDyV--LoOg1Fc" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/wjUiXDaQ#pGzgu1KPElBGcv7mfGNZZbIBHKEcOx93SWTgkjzM3cw" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/xmV1GIJT#1u6gDuppBjldt-UX96juLasEoVx4lb4FHdxL41BkkA4" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/Y69HUZAL#VxsjSMhpAJweveR0YK2gzTLAMac9NHqmgUPvoC2kri8" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/d7kjwaRZ#Z0X1nEwJ0DdHOkpGoqhIymqf8QmyqqxDuAVef8ok5u4" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/k7l3mY4A#8Uo3HAcaHWN6UiOhNalkASFTtVJbWON8zFP69u7MYvg" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/lvsDEQyT#3ddDazc-6_4f5xxkT6Vu9qmPmFCFAtkw4cFXQpkpd88" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/cmV2XaJD#69csS-0alzGhIHMY0xCFEtdxsZn9m85hHjbSCTgkLE8" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/oj9EERLK#w8IBxZFoUtHutYqAMGatHt_Cxx1brEVQpsIOSaz10u8" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/8nkwhLYQ#eBqQeqohHLscEjtOY65p0B8vWdbTdr6JItc2fNk2W7Y" },
+            { "title": "Capítulo 24", "url": "https://mega.nz/file/g6kR3a4Z#_Jey99SHFlE23ZEbPHf1UKX6_gtqIg81tKHkpHvwjxY" }
+          ]
+        },
+        {
+          "season": 5,
+          "label": "Temporada 5",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/wuUiSAyL#rLp1vKYqLVKCGoXEukBKUdcz88Xs5BG5H7oNd1_F2SQ" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/JzlGRQCS#8jNgryk_GwONNR8L3tBd3mWk_GC7h0rooilIuNSVVps" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/A6sSgIrT#goCsx0O-W9at0XIwuQbt8AybyN0Jb8zSzdjDtmljFP0" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/s2E1VbqI#PFON9CEdqZ2d3LRoRJCZunF5zceskiN_0ykrwm79A_g" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/prlW1TaL#uwN6xOjQnf5J-Qytpc0LuLgo56V0RkgibHhzqINEeqA" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/QmUjHBxa#5XLLHdPevI-jGVJ4UdcH7oeAIOnV5o1n7c2zJSY0TIo" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/Q71gETiB#zOmytBekzNNapaJMg5TkqF_MJcxaBkzOLiX_72a5J1c" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/AqsxgZSA#XqjvvR_TwRCw8QN9ljzKcovYbdjiKMf9XOIZNBSCils" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/dut3DJjK#5Izgooxqq9YrApdNEQdMJT74Y573pBagwHXJ3dQ9QJM" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/Vvk0DQQa#I4e6OxYdaRqiL02b7Lf7xtVKiOJF_ebZqk6QZhyHFsE" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/9IBS1aSC#py3u7ubuyRrt-OBUP7z6vGiHZhNWlqTiD5LcZ9IfxyQ" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/5y8hQZBK#-2Cvi08Tb-psoi17E39XxYM50drDU64QTq8nMkAbfds" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/sjsWCIaa#4TTQHB7lQ7HGY6y9PMKcYMhj34jSHK9m_1Tiylyg7Yk" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/Bysm2LoS#ncGigb8wQ7wn0iW5Qn2L2E3rhWcKh2LdGn0IvWbvDzU" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/BmdmCTJJ#Q4gobevdAsrOPo7qyWLWANzcgAYMWQTasC_XeUI7sAM" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/F7cTiKoA#Oqc2lkkAAPU0y6i5gU2wMqwAOm-Jbo70n4Z965_oZ_Q" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/d7tXWTSS#ONBj4fjBVIALxYdTV5xY5fxSg4AglxublgOoxP9ZtUY" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/o7dAWCjT#cl4EVbi324LhEO6YQU7LoIiH_M10zEeE6WVWVhXj5C4" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/Mn8D1YrL#b4ichQj3c-tR26EFFiw3FV48oVQuTs0q_V3blu07BBg" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/ZrV2SarL#FOhWVD_TWVTYpFx6FmusG3Jxjn0INrWk2Qh495JDQ3Y" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/4mc1XACC#a1GlpcGQyQgQwy_6pqZ5s20ph3XiR5QZIrTCX4kFJPU" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/AzEDDBhK#L-CwQ0rV9Ilf74djSgcU9HhhH0x7ca7sIweMurF-TFY" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/E2kQAbzJ#cCIfIBEiKNSCgLeoNPSlIqAAGOlOzcW3HsBTmedv6YQ" },
+            { "title": "Capítulo 24", "url": "https://mega.nz/file/E2kQAbzJ#cCIfIBEiKNSCgLeoNPSlIqAAGOlOzcW3HsBTmedv6YQ" },
+            { "title": "Capítulo 25", "url": "https://mega.nz/file/F2UwhABY#HXt98RaXywE_wJsL4heBQifjmcB7cVD1-N1nR5cdxMY" }
+          ]
+        },
+        {
+          "season": 6,
+          "label": "Temporada 6",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/PM0VVbZS#qxqSNgC8PTUvJUKhTOEwv8p-R4UYmjG8NL0tUxpt4ew" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/PZdyQApS#TSMCTtGE6XEbb-hzKKAuZ-g1KqtGMuWEDkS-cXVuGwE" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/LRF03DIJ#UwL6kc3KBjhX5XmzkVpnsyg_0ZuTmGgulB4PJxyWHSQ" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/DF0z0TBK#l708Kq2m5MFN-LgLkzHM15IFv9dQLJeW5xceTOB86pc" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/LVszWDYS#2c2njRi64GhPqgHiagI-XLWZLAyxXWHbAKmL8YX5dno" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/nJ9RTT6K#_zXSKohAH4BR-6jqC7NtbuZo_fjJAQOiCOmtJhQ2oc8" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/CAMCnAaA#BVb3K4bsyiH6yeLwBFh7ltg3ptUZrmt-x5E0s0tnJ4E" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/bQshSQDZ#usQR0wW1r8gXY_I597m44tleuWPt2e6kqXZ81xDz8A8" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/OANEwI7A#oYWzqksfKTPqmk14CMEnFF3_DkSkPYlJ_CmEC5WThKw" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/mZ93WKjB#58J_cRt0Q1kp7mOD_JFw9nVoNhbLeSZDwOkbCDK9KvE" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/PREBVLYR#8z8HF6c7D6kp_bEfOZXDQk0ZT-AJFsHZRNK0bVeNuW4" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/HNsjhLRD#97heORAp_OBaU6UZf5TuvOMrG9WRxYtPRJ5Ei9glSoE" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/rYkzTBKZ#rCXyftzHdx2o2PwzJr8CmuJOYDA1ZHrB6Y1iWlp4-BQ" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/DRs1SahY#4RRFjkADi3gwiYr_XeCSu0vdIKZMkj9OU3pN613plnA" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/eVtglTLB#BPfidm3aausCCnRiOeFZfg-kez3bojKRjZlfzeI5Wmg" },
+            { "title": "Capítulo 16", "url": "https://mega.nz/file/bElg3I4Q#yXrVbJIWNh-EeZPM17ZUGV3PHIDmhsz2pkQT68Y1KK8" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/nQEByD4L#1a4C5ICGc1JBOgZNaMSSbPIBC1Gp6ZuRDCdi4XHJQcc" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/zBM2hZhJ#I4q5VKkJpj3TVOV_PjnHYQ2RwtO3k7Qo-k0sVRa8_sk" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/PItwDZCR#KvLA63Tv5E93U5em5X56hBh7BsIFQFRboqYpBgODQms" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/HIVDULDD#itCPFqdxBsORZ7ygi-ffriilwn9ImAc1We2utI09ymY" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/7c0RSIxZ#jGf4frx3CYDfd3F8w4unZOCHbQGailQ1WFLh7UuW1Ck" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/KNMwTIjA#h5npGawa4mq8BfA51WvpHjg4QqJELRed-3GkSa8DfFQ" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/6AtywbYY#1CLO2omZlKQ1jtBKkH2emqEQYSMM6ydixUGdpYPyp6Y" },
+            { "title": "Capítulo 24", "url": "https://mega.nz/file/2IEBgAjZ#vteDVI9-fBiSyRRDklrOaP7IYbUQc3-9HnVx4sD-Jso" },
+            { "title": "Capítulo 25", "url": "https://mega.nz/file/SQVy1SYB#1KgUpXZfBrq2y9BMKrV3B9XIYHQid0ciMi7Fc24F-Vg" }
+          ]
+        },
+        {
+          "season": 7,
+          "label": "Temporada 7",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/HAUkQLIT#KnUXqcJLvRL5gSghjwXUn8u-AhRSpnEunR5JVpONgUE" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/LFs1kKoI#fQ5-Df-l0fTw4UbKMcj0z5EO24ycn8iwVR0-JjK9HaM" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/iFkCWBaQ#mxQ_pq07fMbGcQ4jlfuj0y0hJCY-Clb3q3bDaluRoBM" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/TYVkHDxb#4XthJw6JmmN9WYauuCWgsa-8Xr2IYhffBlvLLqUiuf8" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/DYVUGb4Z#WnZkTcK3W32UfDsiRGSvynvZm7tnGWfgqxJG8_DYSYo" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/2RcCBbRQ#8TlNFNVrDxaJFazBeLI6mLgLhIj6zLwhC5ftUHtlYRQ" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/7dNkCb4K#kvR1kOYZboyJmKqCNxB7LFbNTJDBEjp18SKf9gCYPEU" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/vR92FYSB#ExTYofEdIgbgp2qfQaFYspx3xFCzVi_EJSC-TcleoBs" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/uZVXAYxI#LwzUHgQ8z7CnqaEUv7QTkLLd6QRzPrpNNzXLnQtuZKs" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/TAk2VZKY#luGUnCcEqvKVVGB9h2Toy9lDHECjkyYXNpr6qmDPoTA" },
+            { "title": "Capítulo 11", "url": "https://mega.nz/file/yBFUTAoB#TCRLbY6xbsVanhNYDTZNdK0hNSMwNahaQxkUrLERKvo" },
+            { "title": "Capítulo 12", "url": "https://mega.nz/file/uZdljS6Z#ca0qgeG9sDobKPF7ilUdIAmXIcK6emeOMUur4_1gs94" },
+            { "title": "Capítulo 13", "url": "https://mega.nz/file/XJ9myTTA#fMFjSkpjGFYJA0A9bP_zjoGQ1ZovJ0ubt0oBHP0vBMw" },
+            { "title": "Capítulo 14", "url": "https://mega.nz/file/Gd1iGBZZ#Hc2bfXSAhMmX05wWUDNNHrdDE7Jc6KToJW7DsdE9b2g" },
+            { "title": "Capítulo 15", "url": "https://mega.nz/file/XZsESRIQ#NuO4LF6Pgw5T3Pz6lReCf6ZycQhqagn4LiQ0-uX_tN0" },
+            { "title": "Capítulo 17", "url": "https://mega.nz/file/6NUHmbAD#azfapa6k4qyK7qHoP7G0y-mJzPAjwcblJa5bxqQp9bU" },
+            { "title": "Capítulo 18", "url": "https://mega.nz/file/bZV10SrZ#1_xQvSYCXjmZabE4vdQp2A3GRCI30YeTgjlT2taPmaA" },
+            { "title": "Capítulo 19", "url": "https://mega.nz/file/TdcFCTAC#oU-t-RqFFRNWEmeMsSqLp4W2yX1TjM4m-g-a30CkifA" },
+            { "title": "Capítulo 20", "url": "https://mega.nz/file/WQklCK6D#zpAbtaslW7pQvRR3b3f0rZPVePkeyd55rFSvp3kDcdY" },
+            { "title": "Capítulo 21", "url": "https://mega.nz/file/3F1wEDRJ#drS8sOSPJBtmX9KEhSP_S6_iFK0kHELBOuEUuRDZhRU" },
+            { "title": "Capítulo 22", "url": "https://mega.nz/file/aAtgBbhC#NXVOOolXfsPlsVwdxQ6za153gjsL7xJ47LJ__AY27m0" },
+            { "title": "Capítulo 23", "url": "https://mega.nz/file/vQVz2JCZ#lHhISEG1kS_epUoJzr2LAfkxNzx1KDmGDwZMROgcqa4" },
+            { "title": "Capítulo 24", "url": "https://mega.nz/file/LIV3kRrB#L_Gsm-dUytxf9yuWFDBIaObCJ-SglXNtzoXUid1X2WY" }
+          ]
+        },
+        { "season": 8, "label": "Temporada 8", "episodes": [] },
+        { "season": 9, "label": "Temporada 9", "episodes": [] },
+        { "season": 10, "label": "Temporada 10", "episodes": [] }
+      ],
+      "backdrop": "./friendsposterior.jpg"
+    },
+    {
+      "id": "death-note",
+      "title": "Death Note",
+      "category": "Anime",
+      "badge": "Anime",
+      "cover": "./death-note.jpg",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/BFgClBpT#6u4BvF_yurLTX3Q8Ak0s_UimC8HumYX__1HVBVeiGCQ" },
+{ "title": "Capítulo 2", "url": "https://mega.nz/file/8vsQQIAY#UoOTUh9aSDNM9ZNOnEJJ4c_TiA8jJGRlh68PPC06y6o" },
+{ "title": "Capítulo 3", "url": "https://mega.nz/file/R3tUiYpT#zIrvNZSZfgVBGWzEVeD2dXJdAWuOQizfsiO8Hg8m26A" },
+{ "title": "Capítulo 4", "url": "https://mega.nz/file/l7FXUCAR#UZsRY95X_NaBZi43Ff5klLC2dRbwNCDfz2-C7dPGY_c" },
+{ "title": "Capítulo 5", "url": "https://mega.nz/file/8idl0aSZ#ZMeCSOmuSM8pNQCThcGU7IESo5kwvNfs2saA8F191fQ" },
+{ "title": "Capítulo 6", "url": "https://mega.nz/file/1iMhXAjD#2blIb6jmYsFJ0nR6MzwPhLjMKsAEMwDeAxGxCQIMvcA" },
+{ "title": "Capítulo 7", "url": "https://mega.nz/file/oy0WiJRZ#3sAvSkj0SdfEPyhy7hSSEvuLGCbicNKfIMEAOEJXqIU" },
+{ "title": "Capítulo 8", "url": "https://mega.nz/file/l2sjUBID#X9sSRPszmWZS05LFga-Xl8tRJFmhpXKTPN8P5MTf9vE" },
+{ "title": "Capítulo 9", "url": "https://mega.nz/file/1v8nzZoD#6L-xEGvLu_bO9-ZX1TycKOTS7AAULoQEVUhXo90WlWs" },
+{ "title": "Capítulo 10", "url": "https://mega.nz/file/ZqdRkSSZ#Y1SDSKMMDc0W8TqhbW3zvVSFrQt1nPmS5N1P7pbjk_4" },
+{ "title": "Capítulo 11", "url": "https://mega.nz/file/IrsRTaaT#aZHcCMRvj2hw3TYrTwlwmN04uIbIKyI31jc-DD1UOn8" },
+{ "title": "Capítulo 12", "url": "https://mega.nz/file/Uz1hia6C#lz8_vlpxTfJOC7DcctB24RnHQNUP5btOurcOBg3kTVs" },
+{ "title": "Capítulo 13", "url": "https://mega.nz/file/x2cyAQzS#ENKUsoPx8VCaDvgHm2uM2GLmoX3l8IAi4Qdn0IvzEKg" },
+{ "title": "Capítulo 14", "url": "https://mega.nz/file/dnk0HTBS#Dj9obuar-6MEgCo3GymZ6raWeDMvOMzevM8fMtuYVxg" },
+{ "title": "Capítulo 15", "url": "https://mega.nz/file/Ju1VUARC#_19noXfLzXtglI_IyJIjTBON52p95AV1ULbAv4hcQMQ" },
+{ "title": "Capítulo 16", "url": "https://mega.nz/file/hrUEwDKY#PE3tHOQlWoOJ9GRDgLChIFaTZ8AIGPt4crUxtDYDz5c" },
+{ "title": "Capítulo 17", "url": "https://mega.nz/file/pvFxkSYL#k4-1Z5tQ0jNWgzdqgCDNb2zJ-Ed4GlR6i8qWYNxILKM" },
+{ "title": "Capítulo 18", "url": "https://mega.nz/file/AyME0DKS#5pyjTeFK8UUOrsBnM7qXrEp6Q7xYSCmsrR0MPs2osJ4" },
+{ "title": "Capítulo 19", "url": "https://mega.nz/file/YrNWnaqS#O_icroyEeECwhjuXlNkHsz735FCjjKs9dA9VobilNx4" },
+{ "title": "Capítulo 20", "url": "https://mega.nz/file/d6UmEL6S#cCLlOXN44tq8yjojsC4UJFPDzmUq9zlrGul6mKxXZ4g" },
+{ "title": "Capítulo 21", "url": "https://mega.nz/file/oq0kCRpA#P2gbiJICvRi1_-uDHHfXWjwLdUOuLdEFrG7igagahjI" },
+{ "title": "Capítulo 22", "url": "https://mega.nz/file/o39VFRJJ#osqKVlTpIRgCVOksKymU7kQoXSnETnRQsYimh1anDcM" },
+{ "title": "Capítulo 23", "url": "https://mega.nz/file/8m8lVbZT#hcTtQsPn-PMMu9LyPji_Q6Rzj9ssRTnWfRuyXnrJB8w" },
+{ "title": "Capítulo 24", "url": "https://mega.nz/file/8jkC1arK#teouFMG7C-size8JmwrdB7PHsDZuO56UglWnkKhvrhg" },
+{ "title": "Capítulo 25", "url": "https://mega.nz/file/Ni0V0agK#1wgrpFg-DwO5XJrjAiSxxK6goBMYYV3Ilk7WeFL2G9Q" },
+{ "title": "Capítulo 26", "url": "https://mega.nz/file/F7FRGZZK#eQBiRScNMYEJ4nD0LTXxoNF8AB2WZpDDxufOG8gvnFc" },
+{ "title": "Capítulo 27", "url": "https://mega.nz/file/JzlExDwC#nYw3kwZKlGrpmlXN9gEBQswjs9Olq2KWIDVV48QAClw" },
+{ "title": "Capítulo 28", "url": "https://mega.nz/file/U7NTQBIb#7u38YyBTas5NDvpxrtZbOq4D2tIk1S2HIy5D9UC1c4c" },
+{ "title": "Capítulo 29", "url": "https://mega.nz/file/lmsGzAQA#V4ubKvW-IFWPpZlq0cuRYQIp0cAbOogkAAU0pKV80r0" },
+{ "title": "Capítulo 30", "url": "https://mega.nz/file/hi0T3DqJ#eLe1YsLOUbNNGNUin7HBAQdTqYanMuCw9_jK0DlWrw4" },
+{ "title": "Capítulo 31", "url": "https://mega.nz/file/Ez8RjLqb#Dx8UZglVoHdOuzbrOOvFVEg9IgPmU_ALR-FFqaHZVZQ" },
+{ "title": "Capítulo 32", "url": "https://mega.nz/file/cn0mlSaA#K3yRSeohyOnacxryfrRBbT5bAboUVq-uwF9WU2niU-A" },
+{ "title": "Capítulo 33", "url": "https://mega.nz/file/RvkU3TJD#HfuacREkTGGk0gej8-E6rsRxKca-Cbp-p1tGT8NsWpQ" },
+{ "title": "Capítulo 34", "url": "https://mega.nz/file/diFCWKBR#pV_l3mLVzcpFmxRcm2h74dyJbTcotQOv-9vyobh7M2E" },
+{ "title": "Capítulo 35", "url": "https://mega.nz/file/hm8xVDhD#fDQ0AR-qeFPPpGk8vUvA1S4FWtbLM3jm4-7vE_9dNiQ" },
+{ "title": "Capítulo 36", "url": "https://mega.nz/file/lqESgZrC#5jKqPCkCVqsw6hUf1jzcVjQysCZuqcZNSCi-AUNxryA" },
+{ "title": "Capítulo 37", "url": "https://mega.nz/file/tzMjhYYA#9XEokvmEBT5mKzYVlC6GHmTKfkWJIpBvHckpXHDHnSM" }
+          ]
         }
-      } catch (e) {}
-      return false;
-    }
-    function unlockOrientationSafe() { try { screen.orientation?.unlock?.(); } catch (e) {} }
-
-    async function toggleFullscreenLandscape() {
-      const stage = document.getElementById('mediaStage');
-      if (!stage) return;
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      if (!isFs) {
-        const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
-        if (req) { try { await req.call(stage); } catch (e) {} }
-        const locked = await lockLandscapeSafe();
-        if (!locked) stage.classList.add('force-landscape-rotate');
-      } else {
-        stage.classList.remove('force-landscape-rotate');
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { await exit.call(document); } catch (e) {} }
-        unlockOrientationSafe();
-      }
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        unlockOrientationSafe();
-        document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
-      }
-    });
-
-    function setFallbackLink(url) {
-      const link = document.getElementById('directFallbackLink');
-      link.href = url || '#';
-      link.classList.toggle('hidden', !url);
-    }
-
-    function setVideoStageVisible(show) {
-      document.getElementById('videoContainer').classList.toggle('hidden', !show);
-      document.getElementById('stopInlineBtn').classList.toggle('hidden', !show);
-      document.getElementById('playerWatermark')?.classList.toggle('hidden', !show);
-    }
-
-    function syncEpisodeButtons(activeIdx, total) {
-      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
-      const prog = currentItem ? getProgress(currentItem.id) : { watched: {} };
-      document.querySelectorAll('#episodesGrid button').forEach((b, i) => {
-        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, i)]);
-        const titleText = b.querySelector('span.truncate')?.textContent || `Capítulo ${i + 1}`;
-        if (i === activeIdx) {
-          b.className = `${EP_ACTIVE} justify-between`;
-          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon('text-white')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
-        } else {
-          b.className = `${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between`;
-          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
+      ],
+      "backdrop": "./Deathnoteposterior.jpg"
+    },
+    {
+      "id": "barbie-princesa-de-la-isla",
+      "title": "Barbie: La Princesa de la Isla",
+      "category": "Princesas",
+      "badge": "Princesas",
+      "cover": "./barbielaprincesadelaisla.jpg",
+      "url": "https://mega.nz/file/VMsRWKCb#A8YCTMRRRoMwR3njfDEfV7X4TgNHwv63596NtL2bcwo"
+    },
+    {
+      "id": "barbie-escuela-de-princesas",
+      "title": "Barbie: Escuela de Princesas",
+      "category": "Princesas",
+      "badge": "Princesas",
+      "cover": "https://i.ytimg.com/vi/4_8cYTt7D-4/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=4_8cYTt7D-4"
+    },
+    {
+      "id": "rapidos-y-furiosos-1",
+      "title": "Rápidos y Furiosos 1",
+      "category": "Acción & Aventura",
+      "badge": "Acción",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnETAdS8LwmKHXy1Ft-ETZQv_tf_gLGIHJ9tyvzyfFwg&s=10",
+      "url": "https://mega.nz/file/9d83yKBY#RfWAb8vdrODfIRJ-j6zzrYaezdgCnlSZwZcsWh8aPt8"
+    },
+    {
+      "id": "barbie-12-princesas-bailarinas",
+      "title": "Barbie en las 12 Princesas Bailarinas",
+      "category": "Princesas",
+      "badge": "Princesas",
+      "cover": "https://i.ytimg.com/vi/VwgkYcExqw8/hqdefault.jpg",
+      "url": "https://youtu.be/VwgkYcExqw8?feature=shared"
+    },
+    {
+      "id": "aventuras-de-princesas",
+      "title": "Aventuras de Princesas",
+      "category": "Princesas",
+      "badge": "Princesas",
+      "cover": "https://i.ytimg.com/vi/TFInKP2HHsk/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=TFInKP2HHsk"
+    },
+    {
+      "id": "princesa-y-pony-prohibido",
+      "title": "La Princesa y el Pony Prohibido",
+      "category": "Princesas",
+      "badge": "Princesas",
+      "cover": "https://i.ytimg.com/vi/Dhn0MS_qu9o/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=Dhn0MS_qu9o"
+    },
+    {
+      "id": "la-era-de-hielo-1",
+      "title": "La Era de Hielo 1",
+      "category": "Animadas",
+      "badge": "Dreamwork",
+      "cover": "./laeradehielo1.jpg",
+      "url": "https://mega.nz/file/KywTgCZB#AMPZ9bFd2HkgNoQzGyiPvscBm0GMsr4krGIi2OZt5Ng"
+    },
+    {
+      "id": "la-era-de-hielo-2",
+      "title": "La Era de Hielo 2",
+      "category": "Animadas",
+      "badge": "Dreamwork",
+      "cover": "./laeradehielo2.jpg",
+      "url": "https://mega.nz/file/q7AUQara#0Jl3i79PBa45qZg59-BycSSvD75rbrp59GVMtbKsA54"
+    },
+    {
+      "id": "spider-man-un-nuevo-universo",
+      "title": "Spider-Man: Brand New Day",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "./spider-man-brand-new-day.jpg",
+      "url": "https://mega.nz/file/27p2HLLR#GI2L1PfLTXLnyz1uE5osXwRbslAue7oOdrOa3ibPNRw",
+      "backdrop": "./spiderbrandposterior.jpg"
+    },
+    {
+      "id": "la-era-de-hielo-3",
+      "title": "La Era de Hielo 3: El Origen de los Dinosaurios",
+      "category": "Animadas",
+      "badge": "Dreamwork",
+      "cover": "https://i.ytimg.com/vi/z1Erxwh1J0o/hqdefault.jpg",
+      "url": "https://youtu.be/z1Erxwh1J0o?si=eTi77kzo9tpwyLA9"
+    },
+    {
+      "id": "la-era-de-hielo-4",
+      "title": "La Era de Hielo 4",
+      "category": "Animadas",
+      "badge": "Dreamwork",
+      "cover": "https://play-lh.googleusercontent.com/yx_bFBkWnGO2WzWbdZV5tSs3RDVZPyysdo6T5x06stS1ZM66_3yA_G5ofpuvC5EYwr0",
+      "url": "https://www.youtube.com/watch?v=iY5VbPSMun8"
+    },
+    {
+      "id": "valiente-2012",
+      "title": "Valiente (2012)",
+      "category": "Animadas",
+      "badge": "Disney",
+      "cover": "./valiente.jpg",
+      "url": "https://www.youtube.com/watch?v=z56YXLmgAb8"
+    },
+    {
+      "id": "arthur-y-los-minimoys",
+      "title": "Arthur y los Minimoys",
+      "category": "Animadas",
+      "badge": "Rocket Películas",
+      "cover": "https://i.ytimg.com/vi/-jQqy5g2Qm0/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=-jQqy5g2Qm0"
+    },
+    {
+      "id": "el-libro-de-la-vida",
+      "title": "El Libro de la Vida (2014)",
+      "category": "Animadas",
+      "badge": "Animación",
+      "cover": "https://i.ytimg.com/vi/R4jHgZGISHE/hqdefault.jpg",
+      "url": "https://mega.nz/file/5QkRRCiC#we2B4951oTi4yRKAy_rw1mhvyXwYZ_mSiPIzCmyWYeQ"
+    },
+    {
+      "id": "bilal-animada",
+      "title": "Bilal",
+      "category": "Animadas",
+      "badge": "Animación",
+      "cover": "https://i.ytimg.com/vi/OBn5MHLfa94/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=OBn5MHLfa94"
+    },
+    {
+      "id": "ozzy-animada",
+      "title": "Ozzy",
+      "category": "Animadas",
+      "badge": "Animación",
+      "cover": "https://i.ytimg.com/vi/H_KR9TgdtMk/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=H_KR9TgdtMk"
+    },
+    {
+      "id": "barbie-magia-de-pegaso",
+      "title": "Barbie y La Magia de Pegaso",
+      "category": "Animadas",
+      "badge": "Animación",
+      "cover": "https://i.ytimg.com/vi/in7HFmjQZF8/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=in7HFmjQZF8"
+    },
+    {
+      "id": "barbie-big-city-big-dreams",
+      "title": "Barbie: Big City, Big Dreams",
+      "category": "Animadas",
+      "badge": "Animación",
+      "cover": "https://i.ytimg.com/vi/3xf8zI5smJM/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=3xf8zI5smJM"
+    },
+    {
+      "id": "cubo-cero-rocket",
+      "title": "Cubo Cero",
+      "category": "Acción & Aventura",
+      "badge": "Rocket Películas",
+      "cover": "https://i.ytimg.com/vi/s6jFSNsRT9Y/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=s6jFSNsRT9Y"
+    },
+    {
+      "id": "persecucion-implacable-rocket",
+      "title": "Un Viaje sin Salida | Persecución Implacable",
+      "category": "Acción & Aventura",
+      "badge": "Rocket Películas",
+      "cover": "https://i.ytimg.com/vi/_GGCB14r_wM/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=_GGCB14r_wM"
+    },
+    {
+      "id": "impacto-mortal-rocket",
+      "title": "Un Vuelo Fuera de Control | Impacto Mortal",
+      "category": "Acción & Aventura",
+      "badge": "Rocket Películas",
+      "cover": "https://i.ytimg.com/vi/13yBwol3JUY/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=13yBwol3JUY"
+    },
+    {
+      "id": "ecos-de-balas",
+      "title": "Ecos de Balas",
+      "category": "Acción & Aventura",
+      "badge": "Acción",
+      "cover": "https://i.ytimg.com/vi/FZsIQl8kWbI/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=FZsIQl8kWbI"
+    },
+    {
+      "id": "dos-veintidos-222",
+      "title": "2:22",
+      "category": "Acción & Aventura",
+      "badge": "Acción",
+      "cover": "https://i.ytimg.com/vi/OX0kRtUNmIs/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=OX0kRtUNmIs"
+    },
+    {
+      "id": "despertar-de-aventuras",
+      "title": "Despertar de Aventuras",
+      "category": "Acción & Aventura",
+      "badge": "Aventura",
+      "cover": "https://i.ytimg.com/vi/eTEjbLn9jBw/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=eTEjbLn9jBw"
+    },
+    {
+      "id": "unexpected-getaway",
+      "title": "Unexpected Getaway",
+      "category": "Acción & Aventura",
+      "badge": "Aventura",
+      "cover": "https://i.ytimg.com/vi/vmdY39-633g/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=vmdY39-633g"
+    },
+    {
+      "id": "a-dos-metros-de-ti",
+      "title": "A Dos Metros de Ti",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "https://www.commonsensemedia.org/sites/default/files/styles/ratio_16_9_large/public/screenshots/csm-movie/five-feet-apart-ss2.jpg",
+      "url": "https://mega.nz/file/ZJ0QHQoR#Pdj9EXM1Fb3wSToYXw6OdF36xto2uzzmaeR_k_4vJqs"
+    },
+    {
+      "id": "your-name",
+      "title": "Your Name",
+      "category": "Anime",
+      "badge": "Anime",
+      "cover": "https://4kwallpapers.com/images/walls/thumbs_3t/14949.jpg",
+      "url": "https://mega.nz/file/kdEljRRS#rK_p17_ZYGwP0uf2GjEZfectmkh6VHGmyp8zJ3aOyNA"
+    },
+    {
+      "id": "un-paraiso-real",
+      "title": "Un Paraíso Real",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=RJJ1OElsBUc"
+    },
+    {
+      "id": "un-paraiso-real-2",
+      "title": "Un Paraíso Real 2",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "https://i.ytimg.com/vi/RJJ1OElsBUc/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=RJJ1OElsBUc"
+    },
+    {
+      "id": "me-vuelves-loca",
+      "title": "Me Vuelves Loca",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "https://i.ytimg.com/vi/wZnwigveQv8/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=wZnwigveQv8"
+    },
+    {
+      "id": "trampa-de-guerra",
+      "title": "Trampa de Guerra",
+      "category": "Guerra",
+      "badge": "Guerra",
+      "cover": "https://i.ytimg.com/vi/Jqh0iWCOfis/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=Jqh0iWCOfis"
+    },
+    {
+      "id": "guerra-del-pacifico-2",
+      "title": "La Guerra del Pacífico 2",
+      "category": "Guerra",
+      "badge": "Guerra",
+      "cover": "https://i.ytimg.com/vi/TkStLhyXSAc/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=TkStLhyXSAc"
+    },
+    {
+      "id": "vietnam-prisionero-de-guerra",
+      "title": "Vietnam, Prisionero de Guerra",
+      "category": "Guerra",
+      "badge": "Guerra",
+      "cover": "https://i.ytimg.com/vi/mYqS5JY6u5I/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=mYqS5JY6u5I"
+    },
+    {
+      "id": "superheroes-la-pelicula",
+      "title": "Superhéroes: La Película",
+      "category": "Superhéroes",
+      "badge": "Superhéroes",
+      "cover": "https://i.ytimg.com/vi/ooEQE4prcTo/hqdefault.jpg",
+      "url": "https://www.youtube.com/watch?v=ooEQE4prcTo"
+    },
+    {
+      "id": "amor-de-medianoche",
+      "title": "Amor de Medianoche",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAXtAxNapL6oDLS6HZsh3a7_MCGoKGmII8Pkm5PZEcoA&s=10",
+      "url": "https://mega.nz/file/kVUzySzT#1wwbUJMr176-MdVbbLrD7pDVUwLeC-iOTFnzXoodi-c"
+    },
+    {
+      "id": "como-si-fuera-la-primera-vez",
+      "title": "Como si Fuera la Primera Vez",
+      "category": "Románticas",
+      "badge": "Romance",
+      "cover": "./comosifueralaprimeravez.jpg",
+      "backdrop": "./comosifueralaprimeravezposterior.jpg",
+      "url": "https://mega.nz/file/pMsHjQTa#q3Ejq4F_J29IL_z4zLjcOxUJIiltU7msmidLMRw31V4"
+    },
+    {
+      "id": "avengers-2012",
+      "title": "Avengers: Los Vengadores",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "https://images.mubicdn.net/images/film/91480/cache-90908-1745491860/image-w1280.jpg",
+      "url": "https://mega.nz/file/IElCjJga#xd_yGlMGnZLOWSFwgA1XcxyVWQEVuRjwu1Qpny35mc8"
+    },
+    {
+      "id": "avengers-endgame",
+      "title": "Avengers: Endgame",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/79265cce-e763-4e59-99d9-1006cfe5875e/compose?format=webp&width=2560",
+      "url": "https://mega.nz/file/ZdMg2YwT#JeyhUh9JM3ExAoRNkHsovgfcn5FLGDhvzkljK9jPjMU"
+    },
+    {
+      "id": "iron-man",
+      "title": "Iron Man",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "./Ironman.jpg",
+      "backdrop": "./Ironmanposterior.jpg",
+      "url": "https://mega.nz/file/BJ0wnRoL#Cn7bZgF7u6uwSgWQImIOa3DEkOabuR8c-uFMbRgI-dU"
+    },
+    {
+      "id": "kung-fu-panda",
+      "title": "Kung Fu Panda",
+      "category": "Animadas",
+      "badge": "Dreamwork",
+      "url": "https://mega.nz/file/BdtlmDgB#0bE0-c0j6B1dwqXk5ZYONE-i9IU6yjw5u_WtUQOEfZY",
+      "cover": "https://www.pluggedin.com/wp-content/uploads/2014/11/kung-fu-panda-2008-main-image-movie-review-1024x576.jpg"
+    },
+    {
+      "id": "iron-man-2",
+      "title": "Iron Man 2",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/084394dd-1a96-485b-8f84-2bb3230fc5bd/compose?aspectRatio=1.78&format=webp&width=1200",
+      "url": "https://hgcloud.to/e/qunfdxitnl5b"
+    },
+    {
+      "id": "iron-man-3",
+      "title": "Iron Man 3",
+      "category": "Superhéroes",
+      "badge": "MARVEL",
+      "cover": "https://cdn.marvel.com/content/2x/ironman3_lob_mas_hlf_01_2.webp",
+      "url": "https://hgcloud.to/e/zjo7wxiy9f9y"
+    },
+    {
+      "id": "mentiroso-mentiroso",
+      "title": "Mentiroso Mentiroso",
+      "category": "Comedia",
+      "badge": "Comedia",
+      "cover": "https://m.media-amazon.com/images/S/pv-target-images/ca6b89e5eec2ea7aa837972cafa8c430fc925e55ef769b5afd65162a31ec5c53._UR1920,1080_.jpg",
+      "url": "https://mega.nz/file/ENlDyZ7J#ju1Zwpeih2ioIVm9wE-LFFkHP2xStcw0Zt-ViB_LiB4"
+    },
+    {
+      "id": "una-pareja-explosiva2",
+      "title": "Una Pareja Explosiva 2",
+      "category": "Comedia",
+      "badge": "Accion/comedia",
+      "cover": "https://beam-images.warnermediacdn.com/BEAM_LWM_DELIVERABLES/0b879dd5-0b53-486e-bc10-7ce71c7c8034/68c8e2b4-26d0-438e-ae4f-f689041731ca?host=wbd-images.prod-vod.h264.io&partner=beamcom",
+      "url": "https://mega.nz/file/gF8m1bgR#uF6lgje2eNJBsuk4c8ccDr0sdXKCbB011CMxPl8sqGY"
+    },
+    {
+      "id": "una-pareja-explosiva",
+      "title": "Una Pareja Explosiva",
+      "category": "Comedia",
+      "badge": "Accion/comedia",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2_ZzSbslcSSGUFTV2jpOQrA2g1PB1xqUUzsYr5M7ljBqfcVszmtk-hWo&s=10",
+      "url": "https://mega.nz/file/sIdUjJLS#84xUkverWgwRxpX3d2XyjygD6t2jwVpgtetG6Ib2knk"
+    },
+    {
+      "id": "los-pinguinos-de-papá",
+      "title": "Los Pinguinos De Papá",
+      "category": "Comedia",
+      "badge": "Comedia",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT09TL_8ZcdN04HfoRPmPI5t6vHOgkAXIXf2VykO0K0IA&s=10",
+      "url": "https://mega.nz/file/hB9mTbzI#17tnQurYF4tUzs83QaI59HSYWdjs2cHZTdkFFaSOCoU"
+    },
+    {
+      "id": "Jorge-El-Curioso",
+      "title": "Jorge el curioso",
+      "category": "Animadas",
+      "Badge": "Infantiles",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSnXOVAhZWbUnVG5N-cTZNCVrgl-2bWssX_ZcpEpQ4chfl0mxWElgIUJSr&s=10",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Jorge El Curioso",
+          "episodes": [
+  { "title": "capitulo 1", "url": "https://mega.nz/file/iORm0KJA#bydl3lSgIT8Wx-3Bqiu8SRAdZebSejsmLXMzyUyq_SA" },
+  { "title": "capitulo 2", "url": "https://mega.nz/file/qPRQlRiR#Dk-XkuI-KIxpnGfijb57QAdEfUlzYdQpsmNWXr1wpNY" },
+  { "title": "capitulo 3", "url": "https://mega.nz/file/qKoCATzI#tT2jHUPGK612q9QGA2TVV6p11u5oOcnvt4vQ37i6GGs" },
+  { "title": "capitulo 4", "url": "https://mega.nz/file/WPYWgSRY#UOuE_2gg0f3mt15KjO0vV3zOnq-ILs5NANEhj1RC3Os" },
+  { "title": "capitulo 5", "url": "https://mega.nz/file/TSxHkaTQ#68Jbg_aer4mvpyn2M70AhgtmSJoLQQtUpqdP7Hzp8Hc" },
+  { "title": "capitulo 6", "url": "https://mega.nz/file/qChBhCKK#SUt_LJfrlBSC0AHsyVu7Vn4Ee-poBNjwbWD-U6YJK-o" },
+  { "title": "capitulo 7", "url": "https://mega.nz/file/eOQTyBoA#6CCnzZc5Rc4Ua0nKYgkWwBvQLA3IdUN515VPJ6tgsAo" },
+  { "title": "capitulo 8", "url": "https://mega.nz/file/DLJEgCYB#bs0bt6WT26OKW6b0e0vBgOOFwqrLeVmUofhXaWrQm5A" },
+  { "title": "capitulo 9", "url": "https://mega.nz/file/bb4xUCbB#S9AQ4Ud3ac6eCQDR_Y6AvV3Is1Kf5tXYCdWRk2dcSsQ" },
+  { "title": "capitulo 10", "url": "https://mega.nz/file/TXZXDIBS#d75kIHBZydnSE_aocIGiY8Kt77iC3-5wRaSxgM-BF2c" },
+  { "title": "capitulo 11", "url": "https://mega.nz/file/6KZxQLJb#CI2JlClAeqFuB1PJ0ERLZtFiG9dmgFTGjnee58iJIuE" },
+  { "title": "capitulo 12", "url": "https://mega.nz/file/aPoVCLgb#6QNYTApbDvambC-YyM0AvdvNnBHZ9--7Qg-4xcnoTzI" },
+  { "title": "capitulo 13", "url": "https://mega.nz/file/SOhGBSQY#CUV3IH0COmHCd_7ySlBJUOJB29QMUlJIeSZ2k4FdJ0Q" },
+  { "title": "capitulo 14", "url": "" },
+  { "title": "capitulo 15", "url": "" },
+  { "title": "capitulo 16", "url": "" },
+  { "title": "capitulo 17", "url": "" },
+  { "title": "capitulo 18", "url": "" },
+  { "title": "capitulo 19", "url": "" },
+  { "title": "capitulo 20", "url": "" },
+  { "title": "capitulo 21", "url": "" },
+  { "title": "capitulo 22", "url": "" },
+  { "title": "capitulo 23", "url": "" },
+  { "title": "capitulo 24", "url": "" },
+  { "title": "capitulo 25", "url": "" },
+  { "title": "capitulo 26", "url": "" },
+  { "title": "capitulo 27", "url": "" },
+  { "title": "capitulo 28", "url": "" },
+  { "title": "capitulo 29", "url": "" },
+  { "title": "capitulo 30", "url": "" },
+  { "title": "capitulo 31", "url": "" },
+  { "title": "capitulo 32", "url": "" },
+  { "title": "capitulo 33", "url": "" },
+  { "title": "capitulo 34", "url": "" },
+  { "title": "capitulo 35", "url": "" },
+  { "title": "capitulo 36", "url": "" },
+  { "title": "capitulo 37", "url": "" },
+  { "title": "capitulo 38", "url": "" },
+  { "title": "capitulo 39", "url": "" },
+  { "title": "capitulo 40", "url": "" },
+  { "title": "capitulo 41", "url": "" },
+  { "title": "capitulo 42", "url": "" },
+  { "title": "capitulo 43", "url": "" },
+  { "title": "capitulo 44", "url": "" },
+  { "title": "capitulo 45", "url": "" },
+  { "title": "capitulo 46", "url": "" },
+  { "title": "capitulo 47", "url": "" },
+  { "title": "capitulo 48", "url": "" },
+  { "title": "capitulo 49", "url": "" },
+  { "title": "capitulo 50", "url": "" },
+  { "title": "capitulo 51", "url": "" },
+  { "title": "capitulo 52", "url": "" },
+  { "title": "capitulo 53", "url": "" },
+  { "title": "capitulo 54", "url": "" },
+  { "title": "capitulo 55", "url": "" },
+  { "title": "capitulo 56", "url": "" },
+  { "title": "capitulo 57", "url": "" },
+  { "title": "capitulo 58", "url": "" },
+  { "title": "capitulo 59", "url": "" },
+  { "title": "capitulo 60", "url": "" },
+  { "title": "capitulo 61", "url": "" },
+  { "title": "capitulo 62", "url": "" },
+  { "title": "capitulo 63", "url": "" },
+  { "title": "capitulo 64", "url": "" },
+  { "title": "capitulo 65", "url": "" },
+  { "title": "capitulo 66", "url": "" },
+  { "title": "capitulo 67", "url": "" },
+  { "title": "capitulo 68", "url": "" },
+  { "title": "capitulo 69", "url": "" },
+  { "title": "capitulo 70", "url": "" },
+  { "title": "capitulo 71", "url": "" },
+  { "title": "capitulo 72", "url": "" },
+  { "title": "capitulo 73", "url": "" },
+  { "title": "capitulo 74", "url": "" },
+  { "title": "capitulo 75", "url": "" },
+  { "title": "capitulo 76", "url": "" },
+  { "title": "capitulo 77", "url": "" },
+  { "title": "capitulo 78", "url": "" },
+  { "title": "capitulo 79", "url": "" },
+  { "title": "capitulo 80", "url": "" },
+  { "title": "capitulo 81", "url": "" },
+  { "title": "capitulo 82", "url": "" },
+  { "title": "capitulo 83", "url": "" },
+  { "title": "capitulo 84", "url": "" },
+  { "title": "capitulo 85", "url": "" },
+  { "title": "capitulo 86", "url": "" },
+  { "title": "capitulo 87", "url": "" },
+  { "title": "capitulo 88", "url": "" },
+  { "title": "capitulo 89", "url": "" },
+  { "title": "capitulo 90", "url": "" },
+  { "title": "capitulo 91", "url": "" },
+  { "title": "capitulo 92", "url": "" },
+  { "title": "capitulo 93", "url": "" },
+  { "title": "capitulo 94", "url": "" },
+  { "title": "capitulo 95", "url": "" },
+  { "title": "capitulo 96", "url": "" },
+  { "title": "capitulo 97", "url": "" },
+  { "title": "capitulo 98", "url": "" },
+  { "title": "capitulo 99", "url": "" },
+  { "title": "capitulo 100", "url": "" },
+  { "title": "capitulo 101", "url": "" },
+  { "title": "capitulo 102", "url": "" },
+  { "title": "capitulo 103", "url": "" },
+  { "title": "capitulo 104", "url": "" },
+  { "title": "capitulo 105", "url": "" },
+  { "title": "capitulo 106", "url": "" },
+  { "title": "capitulo 107", "url": "" },
+  { "title": "capitulo 108", "url": "" },
+  { "title": "capitulo 109", "url": "" },
+  { "title": "capitulo 110", "url": "" },
+  { "title": "capitulo 111", "url": "" },
+  { "title": "capitulo 112", "url": "" },
+  { "title": "capitulo 113", "url": "" },
+  { "title": "capitulo 114", "url": "" },
+  { "title": "capitulo 115", "url": "" },
+  { "title": "capitulo 116", "url": "" },
+  { "title": "capitulo 117", "url": "" },
+  { "title": "capitulo 118", "url": "" },
+  { "title": "capitulo 119", "url": "" },
+  { "title": "capitulo 120", "url": "" },
+  { "title": "capitulo 121", "url": "" },
+  { "title": "capitulo 122", "url": "" },
+  { "title": "capitulo 123", "url": "" },
+  { "title": "capitulo 124", "url": "" },
+  { "title": "capitulo 125", "url": "" },
+  { "title": "capitulo 126", "url": "" },
+  { "title": "capitulo 127", "url": "" },
+  { "title": "capitulo 128", "url": "" },
+  { "title": "capitulo 129", "url": "" },
+  { "title": "capitulo 130", "url": "" },
+  { "title": "capitulo 131", "url": "" },
+  { "title": "capitulo 132", "url": "" },
+  { "title": "capitulo 133", "url": "" },
+  { "title": "capitulo 134", "url": "" },
+  { "title": "capitulo 135", "url": "" },
+  { "title": "capitulo 136", "url": "" },
+  { "title": "capitulo 137", "url": "" },
+  { "title": "capitulo 138", "url": "" },
+  { "title": "capitulo 139", "url": "" },
+  { "title": "capitulo 140", "url": "" },
+  { "title": "capitulo 141", "url": "" },
+  { "title": "capitulo 142", "url": "" },
+  { "title": "capitulo 143", "url": "" },
+  { "title": "capitulo 144", "url": "" },
+  { "title": "capitulo 145", "url": "" },
+  { "title": "capitulo 146", "url": "" },
+  { "title": "capitulo 147", "url": "" },
+  { "title": "capitulo 148", "url": "" },
+  { "title": "capitulo 149", "url": "" },
+  { "title": "capitulo 150", "url": "" },
+  { "title": "capitulo 151", "url": "" },
+  { "title": "capitulo 152", "url": "" },
+  { "title": "capitulo 153", "url": "" },
+  { "title": "capitulo 154", "url": "" },
+  { "title": "capitulo 155", "url": "" },
+  { "title": "capitulo 156", "url": "" },
+  { "title": "capitulo 157", "url": "" },
+  { "title": "capitulo 158", "url": "" },
+  { "title": "capitulo 159", "url": "" },
+  { "title": "capitulo 160", "url": "" },
+  { "title": "capitulo 161", "url": "" },
+  { "title": "capitulo 162", "url": "" },
+  { "title": "capitulo 163", "url": "" },
+  { "title": "capitulo 164", "url": "" },
+  { "title": "capitulo 165", "url": "" },
+  { "title": "capitulo 166", "url": "" },
+  { "title": "capitulo 167", "url": "" },
+  { "title": "capitulo 168", "url": "" },
+  { "title": "capitulo 169", "url": "" },
+  { "title": "capitulo 170", "url": "" },
+  { "title": "capitulo 171", "url": "" },
+  { "title": "capitulo 172", "url": "" },
+  { "title": "capitulo 173", "url": "" },
+  { "title": "capitulo 174", "url": "" },
+  { "title": "capitulo 175", "url": "" },
+  { "title": "capitulo 176", "url": "" },
+  { "title": "capitulo 177", "url": "" },
+  { "title": "capitulo 178", "url": "" },
+  { "title": "capitulo 179", "url": "" },
+  { "title": "capitulo 180", "url": "" },
+  { "title": "capitulo 181", "url": "" },
+  { "title": "capitulo 182", "url": "" },
+  { "title": "capitulo 183", "url": "" },
+  { "title": "capitulo 184", "url": "" },
+  { "title": "capitulo 185", "url": "" },
+  { "title": "capitulo 186", "url": "" },
+  { "title": "capitulo 187", "url": "" },
+  { "title": "capitulo 188", "url": "" },
+  { "title": "capitulo 189", "url": "" },
+  { "title": "capitulo 190", "url": "" },
+  { "title": "capitulo 191", "url": "" },
+  { "title": "capitulo 192", "url": "" },
+  { "title": "capitulo 193", "url": "" },
+  { "title": "capitulo 194", "url": "" },
+  { "title": "capitulo 195", "url": "" },
+  { "title": "capitulo 196", "url": "" },
+  { "title": "capitulo 197", "url": "" },
+  { "title": "capitulo 198", "url": "" },
+  { "title": "capitulo 199", "url": "" },
+  { "title": "capitulo 200", "url": "" },
+  { "title": "capitulo 201", "url": "" },
+  { "title": "capitulo 202", "url": "" },
+  { "title": "capitulo 203", "url": "" },
+  { "title": "capitulo 204", "url": "" },
+  { "title": "capitulo 205", "url": "" },
+  { "title": "capitulo 206", "url": "" },
+  { "title": "capitulo 207", "url": "" },
+  { "title": "capitulo 208", "url": "" },
+  { "title": "capitulo 209", "url": "" },
+  { "title": "capitulo 210", "url": "" },
+  { "title": "capitulo 211", "url": "" },
+  { "title": "capitulo 212", "url": "" },
+  { "title": "capitulo 213", "url": "" },
+  { "title": "capitulo 214", "url": "" },
+  { "title": "capitulo 215", "url": "" },
+  { "title": "capitulo 216", "url": "" },
+  { "title": "capitulo 217", "url": "" },
+  { "title": "capitulo 218", "url": "" },
+  { "title": "capitulo 219", "url": "" },
+  { "title": "capitulo 220", "url": "" },
+  { "title": "capitulo 221", "url": "" },
+  { "title": "capitulo 222", "url": "" },
+  { "title": "capitulo 223", "url": "" },
+  { "title": "capitulo 224", "url": "" },
+  { "title": "capitulo 225", "url": "" },
+  { "title": "capitulo 226", "url": "" },
+  { "title": "capitulo 227", "url": "" },
+  { "title": "capitulo 228", "url": "" },
+  { "title": "capitulo 229", "url": "" },
+  { "title": "capitulo 230", "url": "" },
+  { "title": "capitulo 231", "url": "" },
+  { "title": "capitulo 232", "url": "" },
+  { "title": "capitulo 233", "url": "" },
+  { "title": "capitulo 234", "url": "" },
+  { "title": "capitulo 235", "url": "" },
+  { "title": "capitulo 236", "url": "" },
+  { "title": "capitulo 237", "url": "" },
+  { "title": "capitulo 238", "url": "" },
+  { "title": "capitulo 239", "url": "" },
+  { "title": "capitulo 240", "url": "" },
+  { "title": "capitulo 241", "url": "" },
+  { "title": "capitulo 242", "url": "" },
+  { "title": "capitulo 243", "url": "" },
+  { "title": "capitulo 244", "url": "" },
+  { "title": "capitulo 245", "url": "" },
+  { "title": "capitulo 246", "url": "" },
+  { "title": "capitulo 247", "url": "" },
+  { "title": "capitulo 248", "url": "" },
+  { "title": "capitulo 249", "url": "" },
+  { "title": "capitulo 250", "url": "" },
+  { "title": "capitulo 251", "url": "" },
+  { "title": "capitulo 252", "url": "" },
+  { "title": "capitulo 253", "url": "" },
+  { "title": "capitulo 254", "url": "" },
+  { "title": "capitulo 255", "url": "" },
+  { "title": "capitulo 256", "url": "" },
+  { "title": "capitulo 257", "url": "" },
+  { "title": "capitulo 258", "url": "" },
+  { "title": "capitulo 259", "url": "" },
+  { "title": "capitulo 260", "url": "" },
+  { "title": "capitulo 261", "url": "" },
+  { "title": "capitulo 262", "url": "" },
+  { "title": "capitulo 263", "url": "" },
+  { "title": "capitulo 264", "url": "" },
+  { "title": "capitulo 265", "url": "" },
+  { "title": "capitulo 266", "url": "" },
+  { "title": "capitulo 267", "url": "" },
+  { "title": "capitulo 268", "url": "" },
+  { "title": "capitulo 269", "url": "" },
+  { "title": "capitulo 270", "url": "" },
+  { "title": "capitulo 271", "url": "" },
+  { "title": "capitulo 272", "url": "" },
+  { "title": "capitulo 273", "url": "" },
+  { "title": "capitulo 274", "url": "" },
+  { "title": "capitulo 275", "url": "" },
+  { "title": "capitulo 276", "url": "" },
+  { "title": "capitulo 277", "url": "" },
+  { "title": "capitulo 278", "url": "" },
+  { "title": "capitulo 279", "url": "" },
+  { "title": "capitulo 280", "url": "" },
+  { "title": "capitulo 281", "url": "" },
+  { "title": "capitulo 282", "url": "" },
+  { "title": "capitulo 283", "url": "" },
+  { "title": "capitulo 284", "url": "" },
+  { "title": "capitulo 285", "url": "" },
+  { "title": "capitulo 286", "url": "" },
+  { "title": "capitulo 287", "url": "" },
+  { "title": "capitulo 288", "url": "" },
+  { "title": "capitulo 289", "url": "" },
+  { "title": "capitulo 290", "url": "" },
+  { "title": "capitulo 291", "url": "" },
+  { "title": "capitulo 292", "url": "" },
+  { "title": "capitulo 293", "url": "" },
+  { "title": "capitulo 294", "url": "" },
+  { "title": "capitulo 295", "url": "" },
+  { "title": "capitulo 296", "url": "" },
+  { "title": "capitulo 297", "url": "" },
+  { "title": "capitulo 298", "url": "" },
+  { "title": "capitulo 299", "url": "" },
+  { "title": "capitulo 300", "url": "" },
+  { "title": "capitulo 301", "url": "" },
+  { "title": "capitulo 302", "url": "" },
+  { "title": "capitulo 303", "url": "" },
+  { "title": "capitulo 304", "url": "" },
+  { "title": "capitulo 305", "url": "" },
+  { "title": "capitulo 306", "url": "" },
+  { "title": "capitulo 307", "url": "" },
+  { "title": "capitulo 308", "url": "" },
+  { "title": "capitulo 309", "url": "" },
+  { "title": "capitulo 310", "url": "" },
+  { "title": "capitulo 311", "url": "" },
+  { "title": "capitulo 312", "url": "" },
+  { "title": "capitulo 313", "url": "" },
+  { "title": "capitulo 314", "url": "" },
+  { "title": "capitulo 315", "url": "" },
+  { "title": "capitulo 316", "url": "" },
+  { "title": "capitulo 317", "url": "" },
+  { "title": "capitulo 318", "url": "" },
+  { "title": "capitulo 319", "url": "" },
+  { "title": "capitulo 320", "url": "" },
+  { "title": "capitulo 321", "url": "" },
+  { "title": "capitulo 322", "url": "" },
+  { "title": "capitulo 323", "url": "" },
+  { "title": "capitulo 324", "url": "" },
+  { "title": "capitulo 325", "url": "" },
+  { "title": "capitulo 326", "url": "" },
+  { "title": "capitulo 327", "url": "" },
+  { "title": "capitulo 328", "url": "" },
+  { "title": "capitulo 329", "url": "" },
+  { "title": "capitulo 330", "url": "" },
+  { "title": "capitulo 331", "url": "" },
+  { "title": "capitulo 332", "url": "" },
+  { "title": "capitulo 333", "url": "" },
+  { "title": "capitulo 334", "url": "" },
+  { "title": "capitulo 335", "url": "" },
+  { "title": "capitulo 336", "url": "" },
+  { "title": "capitulo 337", "url": "" },
+  { "title": "capitulo 338", "url": "" },
+  { "title": "capitulo 339", "url": "" },
+  { "title": "capitulo 340", "url": "" },
+  { "title": "capitulo 341", "url": "" },
+  { "title": "capitulo 342", "url": "" },
+  { "title": "capitulo 343", "url": "" },
+  { "title": "capitulo 344", "url": "" },
+  { "title": "capitulo 345", "url": "" },
+  { "title": "capitulo 346", "url": "" },
+  { "title": "capitulo 347", "url": "" },
+  { "title": "capitulo 348", "url": "" },
+  { "title": "capitulo 349", "url": "" },
+  { "title": "capitulo 350", "url": "" },
+  { "title": "capitulo 351", "url": "" },
+  { "title": "capitulo 352", "url": "" },
+  { "title": "capitulo 353", "url": "" },
+  { "title": "capitulo 354", "url": "" },
+  { "title": "capitulo 355", "url": "" },
+  { "title": "capitulo 356", "url": "" },
+  { "title": "capitulo 357", "url": "" },
+  { "title": "capitulo 358", "url": "" },
+  { "title": "capitulo 359", "url": "" },
+  { "title": "capitulo 360", "url": "" },
+  { "title": "capitulo 361", "url": "" },
+  { "title": "capitulo 362", "url": "" },
+  { "title": "capitulo 363", "url": "" },
+  { "title": "capitulo 364", "url": "" },
+  { "title": "capitulo 365", "url": "" },
+  { "title": "capitulo 366", "url": "" },
+  { "title": "capitulo 367", "url": "" },
+  { "title": "capitulo 368", "url": "" },
+  { "title": "capitulo 369", "url": "" },
+  { "title": "capitulo 370", "url": "" },
+  { "title": "capitulo 371", "url": "" },
+  { "title": "capitulo 372", "url": "" }
+          ]
         }
-      });
-      document.getElementById('prevBtn').disabled = activeIdx <= 0;
-      document.getElementById('nextBtn').disabled = activeIdx >= total - 1;
-      document.getElementById('episodeBar').classList.remove('hidden');
-    }
-
-    function destroyPlayers() {
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-      if (ytPlayer?.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
-      ytPlayer = null;
-      clearInterval(ytWaitTimer);
-      clearTimeout(ytFailTimer);
-      ytConfirmed = false;
-      episodeIds = [];
-      manualEpisodes = [];
-      activeManualIndex = 0;
-      document.getElementById('playerNotice').classList.add('hidden');
-      setFallbackLink('');
-      document.getElementById('videoContainer').innerHTML = '';
-      setVideoStageVisible(false);
-      document.getElementById('playerWatermark')?.classList.add('hidden');
-      document.getElementById('episodeBar').classList.add('hidden');
-      document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
-    }
-
-    function showPlayerNotice(msg = PLAYER_ERROR_MSG) {
-      const el = document.getElementById('playerNotice');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-
-    function showPlayerFailureOverlay(fallbackUrl = '') {
-      setVideoStageVisible(true);
-      showPlayerNotice(PLAYER_ERROR_MSG);
-      if (fallbackUrl) setFallbackLink(fallbackUrl);
-      document.getElementById('videoContainer').innerHTML = `
-        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#111]">
-          <p class="text-sm sm:text-base font-bold text-white max-w-md">${escapeHtml(PLAYER_ERROR_MSG)}</p>
-        </div>
-      `;
-    }
-
-    function renderSeasonsBar(seasons, activeIdx) {
-      const bar = document.getElementById('seasonsBar');
-      if (!Array.isArray(seasons) || !seasons.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
-      bar.classList.remove('hidden');
-      bar.innerHTML = seasons.map((s, idx) => `<button onclick="selectSeason(${idx})" class="${idx === activeIdx ? S_ACTIVE : S_IDLE}">${escapeHtml(s.label || `Temporada ${s.season || idx + 1}`)}</button>`).join('');
-    }
-
-    function selectSeason(seasonIdx, autoplay = false) {
-      const s = currentItem?.seasons?.[seasonIdx];
-      if (!s) return;
-      currentSeason = s;
-      renderSeasonsBar(currentItem.seasons, seasonIdx);
-      manualEpisodes = Array.isArray(s.episodes) ? s.episodes : [];
-      document.getElementById('episodesLoading').classList.add('hidden');
-      document.getElementById('episodesCount').textContent = `${s.label || 'Temporada ' + s.season} • ${manualEpisodes.length}`;
-      const grid = document.getElementById('episodesGrid');
-      if (!manualEpisodes.length) {
-        grid.innerHTML = '';
-        document.getElementById('episodeNav').classList.add('hidden');
-        showPlayerNotice(PLAYER_ERROR_MSG);
-        return;
-      }
-      const prog = getProgress(currentItem.id);
-      grid.innerHTML = manualEpisodes.map((ep, idx) => {
-        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, idx)]);
-        return `
-          <button onclick="selectManualEpisode(${idx}, true)" class="${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between">
-            <span class="inline-flex items-center gap-2 min-w-0">
-              ${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}
-              <span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span>
-            </span>
-            ${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}
-          </button>
-        `;
-      }).join('');
-      document.getElementById('episodeNav').classList.remove('hidden');
-      selectManualEpisode(0, autoplay);
-    }
-
-    function selectManualEpisode(idx, autoplay = true) {
-      if (idx < 0 || idx >= manualEpisodes.length) return;
-      activeManualIndex = idx;
-      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
-      if (autoplay && currentItem) {
-        markWatched(currentItem.id, epKey(seasonIdx, idx));
-      }
-      const ep = manualEpisodes[idx];
-      const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-      const label = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
-      document.getElementById('currentEpisodeLabel').textContent = label;
-      syncEpisodeButtons(idx, manualEpisodes.length);
-      if (autoplay) (ep.url ? renderSingleSource(ep.url, label) : showPlayerFailureOverlay(''));
-    }
-
-    function startPlaylist(item) {
-      const listId = extractPlaylistId(item.playlistUrl);
-      if (!listId) { showPlayerFailureOverlay(item.playlistUrl || ''); return; }
-      setVideoStageVisible(true);
-      document.getElementById('episodeBar').classList.remove('hidden');
-      document.getElementById('videoContainer').innerHTML = '<div id="ytPlayer"></div>';
-      const cached = lsGet(LS_PLAYLIST + listId, null);
-      if (cached?.length) { episodeIds = cached; renderEpisodes(); }
-      const create = () => {
-        try {
-          const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
-          if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
-          ytPlayer = new YT.Player('ytPlayer', {
-            width: '100%', height: '100%', playerVars: vars,
-            events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: () => showPlayerFailureOverlay(item.playlistUrl) }
-          });
-          ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
-        } catch (e) { showPlayerFailureOverlay(item.playlistUrl); }
-      };
-      let waited = 0;
-      ytWaitTimer = setInterval(() => {
-        if (window.YT?.Player) { clearInterval(ytWaitTimer); create(); }
-        else if ((waited += 150) > 8000) { clearInterval(ytWaitTimer); fallbackPlaylist(listId); }
-      }, 150);
-    }
-
-    function fallbackPlaylist(listId) {
-      const src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1`;
-      document.getElementById('videoContainer').innerHTML = `<iframe src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      showPlayerNotice(PLAYER_ERROR_MSG);
-    }
-
-    function syncPlaylist() {
-      if (!ytPlayer?.getPlaylist || !currentItem) return;
-      const ids = ytPlayer.getPlaylist();
-      if (ids?.length) {
-        ytConfirmed = true;
-        clearTimeout(ytFailTimer);
-        episodeIds = ids;
-        lsSet(LS_PLAYLIST + extractPlaylistId(currentItem.playlistUrl), ids);
-        renderEpisodes();
-      }
-      updateNowPlaying();
-    }
-
-    function renderEpisodes() {
-      document.getElementById('episodesLoading').classList.add('hidden');
-      document.getElementById('episodesCount').textContent = `${episodeIds.length} capítulos`;
-      document.getElementById('episodesGrid').innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${playIcon('text-[#e50914]')}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
-      document.getElementById('episodeNav').classList.remove('hidden');
-      updateNowPlaying();
-    }
-
-    function updateNowPlaying() {
-      const idx = ytPlayer?.getPlaylistIndex?.();
-      if (idx == null || idx < 0 || !currentItem) return;
-      document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — Capítulo ${idx + 1}/${episodeIds.length || ''}`;
-      syncEpisodeButtons(idx, episodeIds.length);
-    }
-
-    function jumpToEpisode(idx) { setVideoStageVisible(true); ytPlayer?.playVideoAt?.(idx); }
-    function nextEpisode() {
-      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex + 1, true);
-      const i = ytPlayer?.getPlaylistIndex?.();
-      if (i != null && i < episodeIds.length - 1) ytPlayer.playVideoAt(i + 1);
-    }
-    function prevEpisode() {
-      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex - 1, true);
-      const i = ytPlayer?.getPlaylistIndex?.();
-      if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
-    }
-
-    function renderSingleSource(url, title) {
-      const container = document.getElementById('videoContainer');
-      document.getElementById('playerNotice').classList.add('hidden');
-      setFallbackLink('');
-      setVideoStageVisible(true);
-      if (!url) { showPlayerFailureOverlay(''); return; }
-
-      const ytId = extractYouTubeId(url);
-      if (ytId) {
-        setFallbackLink(toWatchYouTubeUrl(url));
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      } else if (url.includes('.m3u8')) {
-        container.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
-        const video = document.getElementById('hlsVideo');
-        video.onerror = () => showPlayerFailureOverlay(url);
-        if (window.Hls?.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.on(Hls.Events.ERROR, (_, data) => { if (data?.fatal) showPlayerFailureOverlay(url); });
-          hlsInstance.loadSource(url);
-          hlsInstance.attachMedia(video);
-        } else { video.src = url; }
-      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-        container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></video>`;
-      } else {
-        try {
-          const u = new URL(url);
-          let embedUrl = url;
-          if (/mega\.nz$/i.test(u.hostname)) {
-            const m = u.pathname.match(/^\/file\/([^/#]+)\/?$/i);
-            if (m) embedUrl = `${u.origin}/embed/${m[1]}${u.hash}`;
-          } else if (/hgcloud\.to$/i.test(u.hostname)) {
-            const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
-            if (m) embedUrl = `${u.origin}/e/${m[1]}`;
-          }
-          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
-          setFallbackLink(url);
-        } catch (e) { showPlayerFailureOverlay(url); }
-      }
-    }
-
-    function startInlinePlayback() {
-      if (!currentItem) return;
-      if (currentItem.seasons?.length) {
-        const ep = manualEpisodes[activeManualIndex] || getFirstEpisodesFromItem(currentItem)[0];
-        if (!ep?.url) return showPlayerFailureOverlay('');
-        const seasonIdx = Math.max(0, currentItem.seasons.indexOf(currentSeason));
-        markWatched(currentItem.id, epKey(seasonIdx, activeManualIndex));
-        syncEpisodeButtons(activeManualIndex, manualEpisodes.length);
-        const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-        const label = `${prefix}${ep.title || 'Capítulo 1'}`;
-        document.getElementById('currentEpisodeLabel').textContent = label;
-        document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(ep.url, label);
-      } else if (currentItem.playlistUrl) {
-        startPlaylist(currentItem);
-      } else if (currentItem.url) {
-        document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
-        document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(currentItem.url, currentItem.title);
-      } else {
-        showPlayerFailureOverlay('');
-      }
-    }
-
-    function stopInlinePlayback() { destroyPlayers(); }
-
-    function renderSimilar(item) {
-      const section = document.getElementById('similarSection');
-      let related = catalogItems.filter((i) => i.id !== item.id && i.category === item.category);
-      if (item.category === 'Anime') {
-        related = [...related, ...catalogItems.filter((i) => i.id !== item.id && (i.id === 'no-game-no-life' || i.id === 'onegai-my-melody-temp-1'))];
-      }
-      related = related.slice(0, 6);
-      if (!related.length) { section.classList.add('hidden'); return; }
-      section.classList.remove('hidden');
-      document.getElementById('similarTitle').textContent = item.category === 'Anime' ? 'Más anime' : `Más de ${item.category}`;
-      document.getElementById('similarGrid').innerHTML = related.map((r) => `
-        <div onclick="openPlayerModal('${escapeHtml(r.id)}')" class="group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
-          <div class="relative aspect-video">
-            <img src="${escapeHtml(coverFor(r))}" alt="${escapeHtml(r.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 p-2.5">
-              <h4 class="text-xs font-bold text-white line-clamp-2">${escapeHtml(r.title)}</h4>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openPlayerModal(itemId, opts = {}) {
-      const item = findItem(itemId);
-      if (!item) return;
-      destroyPlayers();
-      currentItem = item;
-      currentSeason = null;
-      if (!history.state?.streamsvModal) history.pushState({ streamsvModal: itemId }, '', '#watch');
-
-      document.getElementById('modalCategory').textContent = item.category;
-      document.getElementById('modalBadge').textContent = badgeFor(item);
-      document.getElementById('modalTitle').textContent = item.title;
-      const coverEl = document.getElementById('infoCover');
-      delete coverEl.dataset.healed;
-      coverEl.alt = item.title;
-      coverEl.onerror = () => handleThumbError(coverEl);
-      coverEl.src = coverFor(item);
-      document.getElementById('modalSynopsis').textContent = synopsisFor(item);
-
-      const epSection = document.getElementById('episodesSection');
-      const grid = document.getElementById('episodesGrid');
-      if (item.seasons?.length) {
-        epSection.classList.remove('hidden');
-        grid.innerHTML = '';
-        selectSeason(0, false);
-      } else if (item.playlistUrl) {
-        epSection.classList.remove('hidden');
-        renderSeasonsBar(null, 0);
-        grid.innerHTML = '';
-        document.getElementById('episodesLoading').classList.remove('hidden');
-        const cached = getCachedPlaylist(item);
-        if (cached?.length) { episodeIds = cached; renderEpisodes(); }
-      } else {
-        epSection.classList.add('hidden');
-        renderSeasonsBar(null, 0);
-        grid.innerHTML = '';
-      }
-
-      renderSimilar(item);
-      const modal = document.getElementById('playerModal');
-      modal.classList.remove('hidden');
-      modal.scrollTop = 0;
-      document.body.classList.add('overflow-hidden');
-      if (opts.autoplay) startInlinePlayback();
-    }
-
-    function closePlayerModal(fromPopstate = false) {
-      unlockOrientationSafe();
-      destroyPlayers();
-      currentItem = null;
-      currentSeason = null;
-      document.getElementById('playerModal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-      if (!fromPopstate && history.state?.streamsvModal) history.back();
-    }
-
-    window.addEventListener('popstate', () => {
-      if (!document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal(true);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal();
-    });
-
-    async function syncRemoteCatalog() {
-      const statusEl = document.getElementById('catalogSyncStatus');
-      try {
-        const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : data.items;
-        if (!Array.isArray(items) || !items.length) throw new Error();
-        if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length) categories = data.categories;
-        if (!Array.isArray(data) && data.synopses && typeof data.synopses === 'object') titlesSynopses = { ...titlesSynopses, ...data.synopses, ...SYNOPSIS_OVERRIDES };
-        catalogItems = items;
-        lsSet(LS_CATALOG_CACHE, { items, categories, synopses: titlesSynopses });
-        statusEl.textContent = 'Catálogo sincronizado';
-      } catch (e) {
-        const cached = lsGet(LS_CATALOG_CACHE, null);
-        if (cached?.items?.length) {
-          catalogItems = cached.items;
-          if (Array.isArray(cached.categories)) categories = cached.categories;
-          if (cached.synopses) titlesSynopses = { ...cached.synopses, ...SYNOPSIS_OVERRIDES };
-          statusEl.textContent = 'Catálogo en caché';
-        } else {
-          statusEl.textContent = 'Sin catálogo local';
+      ]
+    },
+    {
+      "id": "dragon-ball-z-kai",
+      "title": "Dragon Ball Z Kai",
+      "category": "Anime",
+      "badge": "Anime",
+      "cover": "https://imgsrv.crunchyroll.com/cdn-cgi/image/fit=contain%2Cformat=auto%2Cquality=85%2Cwidth=1200%2Cheight=675/display/keyart/T00002548-base_asset_16x9-en-US",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Dragon Ball Z Kai",
+          "episodes": [
+            { "title": "capitulo 1", "url": "https://mega.nz/file/FYFEhCwY#rOir7VfpjwD6Xv3BbhUEwR9-eU8m7BwHweqEI5sQzSg" },
+            { "title": "capitulo 2", "url": "https://mega.nz/file/FZcXjJrS#zeiibAFykWCr49SnSTPMkqfX07VulBRQyfI5UNK2UCA" },
+            { "title": "capitulo 3", "url": "https://mega.nz/file/QQ9XSIiC#XKnw9d5vn0FK0_CJhZ7y2mTRj_5DxTK2x2Cwnlqi6h4" },
+            { "title": "capitulo 4", "url": "https://mega.nz/file/BRMGSIbQ#T0lRCLYnWG2mn14HqUzYS2RbsBU3OH--XA9mTlMIpGw" },
+            { "title": "capitulo 5", "url": "https://mega.nz/file/gFVhCIRR#7vBwtNOx_6trHlYndYcuzQF4WmJ71iXcvElL3ckitlI" },
+            { "title": "capitulo 6", "url": "https://mega.nz/file/cJF0wC4K#Je7uFJpsm3mvtkn7AFK8-KJVyl0XPRV-njqzoNHFg00" },
+            { "title": "capitulo 7", "url": "https://mega.nz/file/EUFjSKjB#AcOETz96Ju7EXogrryN3cSX8xiiSMnlLlzbIzk_6s9o" },
+            { "title": "capitulo 8", "url": "https://mega.nz/file/1MEgUDpR#dMuMMR2kCAhnXt588vd4PvPPHtTweN_bzmnID7qfjDM" },
+            { "title": "capitulo 9", "url": "https://mega.nz/file/9RcXTZYB#0iI-n5MS7QsiCzMEwLUjWsvP80lE8qtm9doCOnYoVZQ" },
+            { "title": "capitulo 10", "url": "https://mega.nz/file/QElDlbLS#WrXMLuQKlsU-ZR1k6jmR2dcdOTZiMqjgdyTTezAObzs" },
+            { "title": "capitulo 11", "url": "https://mega.nz/file/lNsAQLIC#N57vaGLvxBY8I55zkAv-o4kAvRng381L4UtFZdJBtlM" },
+            { "title": "capitulo 12", "url": "https://mega.nz/file/pckAgILQ#ANLg93PPQHsSyIkHaoCrjC3uG3MUUxITTMbgeZmfUVo" },
+            { "title": "capitulo 13", "url": "https://mega.nz/file/VZc1jIgD#LSBHM4slgUQtT5iGoma_IUhHiFsjTCYMmVkV086enxA" },
+            { "title": "capitulo 14", "url": "https://mega.nz/file/JBFkmapA#TnAM2nwUnzKzVuuiHX-NQOFyg3JVTOP-L58PFHtKFFc" },
+            { "title": "capitulo 15", "url": "https://mega.nz/file/9RNBXQIb#55jWSdG9BbiBIp0y4SzHRutLmXaY7QHwYChFiNcAjq4" },
+            { "title": "capitulo 16", "url": "https://mega.nz/file/wQlSRQAL#G_Wq_UFcylboB_IfTN9nzzzN16347u4YcuBP4S5ol94" },
+            { "title": "capitulo 17", "url": "https://mega.nz/file/UEUDySCJ#G_gtkpG-UbuE7CcKDFxbFw1YVMhEbVQuWw-ooex8rpY" },
+            { "title": "capitulo 18", "url": "https://mega.nz/file/5NtAVQYI#2Mge-e3_A01T9k6GVAyUlVfAOF6fNZB6Kmxfk0WCLhQ" },
+            { "title": "capitulo 19", "url": "https://mega.nz/file/QNtxUSzb#-jDGsQWe7XwSsXmetVhZ2IMOSsVCyl5LuTSUrET1zZw" },
+            { "title": "capitulo 20", "url": "https://mega.nz/file/ZIcHhAJT#E6qfsESoWuqXZkor-0fNkJNvk4YskjgL93ZInuu7q20" },
+            { "title": "capitulo 21", "url": "https://mega.nz/file/UV0nyQ4K#l4C-IyGrIIZoNrbulozfBFdwez2SHg19QN1TnzfMQ6I" },
+            { "title": "capitulo 22", "url": "https://mega.nz/file/xQlV1aRC#3TXRYFKNe1fHqbCtd_6FDxmhUtKd_64Cmjwn25D8cbE" },
+            { "title": "capitulo 23", "url": "https://mega.nz/file/BIcjHBoZ#BT8Zfjv0i_iDZryT2CYr9xxb7tXjg75rOJaiv7N_U9A" },
+            { "title": "capitulo 24", "url": "https://mega.nz/file/hNlnEYjS#lULOwlY3BnGvWHypwXG6KdGdC8ocshUH7LJ78YbjtGU" },
+            { "title": "capitulo 25", "url": "https://mega.nz/file/NZkTxbTb#QRwFWMhzCTvmMXmed5tjOkiLS1V9B9vOsXFWzyZA93s" },
+            { "title": "capitulo 26", "url": "https://mega.nz/file/GD42mBaD#Icnu4tv3tQShKk1frq3J8bqiS7LfLDxcjJceRcg-RCY" },
+            { "title": "capitulo 27", "url": "https://mega.nz/file/HGwUwbaS#QQNASyXcovqSnBq2Q-1j620Tz2Nk5z9P9exHaej1zlE" },
+            { "title": "capitulo 28", "url": "https://mega.nz/file/LHYFxA6Z#ZVWOwhXHIkavNEV8_77ZCL8_CYidX2bHGvxLYegU0AI" },
+            { "title": "capitulo 29", "url": "https://mega.nz/file/fTYAiArR#A415F0fuNz-AuN-yN8cX0PcmGjLKm3yfO2GTtaXXkxA" },
+            { "title": "capitulo 30", "url": "https://mega.nz/file/ibo2HQxK#S47PW9rbMDJgdmVQo7cxXfu9idjUEX2toRZe79ENZAY" },
+            { "title": "capitulo 31", "url": "https://mega.nz/file/aWh3CAaA#_3aHHm72FiSItfs3w2E-rOEENJ8ZrSH5IWhqDRnlpb4" },
+            { "title": "capitulo 32", "url": "https://mega.nz/file/KC4hyK5J#U3SDpYldta0sxmviJ29tJXlAnzIUEYRkJUevGZFwtVk" },
+            { "title": "capitulo 33", "url": "https://mega.nz/file/eLAEzRJa#EdVHrACd5fGviYRsS06Jrz8Y86GPIlQa_Sznbip6jtc" },
+            { "title": "capitulo 34", "url": "https://mega.nz/file/6e5VDLhJ#pfQhvlLvIjhpTh5jF-Pmgt_G9YJx4_SHXS5CaRtsVRE" },
+            { "title": "capitulo 35", "url": "https://mega.nz/file/qHYSwIhY#58BYNHplFWabjHS2nOM9_by-0nxvTbjlzbgVa6oRT1Y" },
+            { "title": "capitulo 36", "url": "https://mega.nz/file/mChhDI6S#Zd2TA3Lz_cI1gINIACeeUvd1PlUrkXjBwXXXjUOR78Q" },
+            { "title": "capitulo 37", "url": "https://mega.nz/file/2HBDXSaZ#preh8lAkY3Mnd05XIMiwjtoIN2YGWv9n79clNPqBk00" },
+            { "title": "capitulo 38", "url": "https://mega.nz/file/7bIiETgR#UZ9c1DPQoGtUaDF-P6c1Q-_VWNuf7jLuiZVG6DQLxJ8" },
+            { "title": "capitulo 39", "url": "https://mega.nz/file/3DBBWQab#HNFsnrZPbyHYjXHqw5sALNbU1AXWUpwICe2SkUu-P9g" },
+            { "title": "capitulo 40", "url": "https://mega.nz/file/WTYiELCQ#bFkTb7KpPxwsHPCtybfRym18d4FZYsAmcQjb4pbMHic" },
+            { "title": "capitulo 41", "url": "https://mega.nz/file/CfRH1IYD#3ixHJ_VgPf5hiw4wKZD1hhrGAziap-16pnsZiR1fWW4" },
+            { "title": "capitulo 42", "url": "https://mega.nz/file/uThiWawC#w-ce7jxzeqEsmL7_ho77wZEkOtuUBuTunAJOA-OaUB8" },
+            { "title": "capitulo 43", "url": "https://mega.nz/file/DOZAHLKT#hEIg6eNFJtbMOGqe5iCJvfYIAQiuWWbRlDTTHmHKsIs" },
+            { "title": "capitulo 44", "url": "https://mega.nz/file/rPhXGZ7Y#q76R2_iJXpM3eZmePIcmgJY2iZ772wWUaAUdGT4AZwo" },
+            { "title": "capitulo 45", "url": "https://mega.nz/file/GLQzxbyL#UeqclaeVnCtH_SIqoQQbXOMvRgswsD4TpCcKgz6jXxs" },
+            { "title": "capitulo 46", "url": "https://mega.nz/file/OWYUXQiT#D2TzBzhhYMy__Ac5wZMteVAhaIU9e-mamr20zjvoDeE" },
+            { "title": "capitulo 47", "url": "https://mega.nz/file/jboSCZyQ#_BlbLAsXL44ONfzwn6V1hjDHrXoQk0TiLZKNADj1VdA" },
+            { "title": "capitulo 48", "url": "https://mega.nz/file/DHADyRKB#3bZLCFdpygOrBUhXshVGiCOWhCli2udPtKuICMJqBBA" },
+            { "title": "capitulo 49", "url": "https://mega.nz/file/Sb4SWRpZ#mC1HItAnCE7OLj-W-Cbbjo9Tx1lByWQfU_HNpzM-Dik" },
+            { "title": "capitulo 50", "url": "https://mega.nz/file/WOQEiK6C#P9IlL-45CNNFuoq6Mpv3tPkRw6JZrcinGjZFm9cIh3o" },
+            { "title": "capitulo 51", "url": "https://mega.nz/file/TWAC2CBS#0R7sbd0Kc67AVsaO6gxbkPTqmgpehtanHmXN8XXvZaU" },
+            { "title": "capitulo 52", "url": "https://mega.nz/file/6OJGSAxZ#pSPXDkbvfoU61qiXJhuD7AeI_ZIkLShNcorkFQqgLB0" },
+            { "title": "capitulo 53", "url": "https://mega.nz/file/faxxlS6K#lEhqMKoD8lRjGWd5Fgd2d7oq_soCRSZs-J4yPOBO-xU" },
+            { "title": "capitulo 54", "url": "https://mega.nz/file/nTwFGRLK#JQGi5pi2JWx6xjd3U1l8LwJfen_-dSr0R0wUn0JfISI" },
+            { "title": "capitulo 55", "url": "https://mega.nz/file/jHZ2QJIC#OwBpG1eokLo6hcPgDeh4RVpwoikDv4TdKD0XV0MDQHA" },
+            { "title": "capitulo 56", "url": "https://mega.nz/file/7GJ0iLZL#epF8ZHBaLlh_DyDDfFsB2sHLOe6w9ML64DEBREzAZ24" },
+            { "title": "capitulo 57", "url": "https://mega.nz/file/WHI1kbSD#UFTXMsDgXfB4b9FUzysw8oEOzy_JYV8sk8axvJarosE" },
+            { "title": "capitulo 58", "url": "https://mega.nz/file/efgCXDjD#xZhrO7akDDSRNSySOt6RpKgQQ-j7VksUfZZF5JcCBf8" },
+            { "title": "capitulo 59", "url": "https://mega.nz/file/CT5kxR7C#_VVXAkpaKhclspwfCyG1fpjPuo5sQZ4cwdyywSMFjEM" },
+            { "title": "capitulo 60", "url": "https://mega.nz/file/OeABFT5Q#ZWeZ33slofvt8yTqGgXr49oUx1FhaHpjH68-jR9dJ2g" },
+            { "title": "capitulo 61", "url": "https://mega.nz/file/CDYV1DiS#YSge1lXDnn3ir5mtOuhLqQt5yP24qEmLzPgTdR7NiAc" },
+            { "title": "capitulo 62", "url": "https://mega.nz/file/XX40hA5Y#9sh9s1MAHF2-we-iGI2257Frm7aa7RbeIKwvQEUeVEI" },
+            { "title": "capitulo 63", "url": "https://mega.nz/file/yLZ0CYrD#gYWgVm5T4Tg6e56uBbjUdlYIoNqb6aH45wUpcf_cc5A" },
+            { "title": "capitulo 64", "url": "https://mega.nz/file/vSwS2AYY#IyQGf6E5aGe_bf60W-wvdtP1ThWGpnWTNnb8lBSZM9s" },
+            { "title": "capitulo 65", "url": "" },
+            { "title": "capitulo 66", "url": "" },
+            { "title": "capitulo 67", "url": "" },
+            { "title": "capitulo 68", "url": "" },
+            { "title": "capitulo 69", "url": "" },
+            { "title": "capitulo 70", "url": "" },
+            { "title": "capitulo 71", "url": "" },
+            { "title": "capitulo 72", "url": "" },
+            { "title": "capitulo 73", "url": "" },
+            { "title": "capitulo 74", "url": "" },
+            { "title": "capitulo 75", "url": "" },
+            { "title": "capitulo 76", "url": "" },
+            { "title": "capitulo 77", "url": "" },
+            { "title": "capitulo 78", "url": "" },
+            { "title": "capitulo 79", "url": "" },
+            { "title": "capitulo 80", "url": "" },
+            { "title": "capitulo 81", "url": "" },
+            { "title": "capitulo 82", "url": "" },
+            { "title": "capitulo 83", "url": "" },
+            { "title": "capitulo 84", "url": "" },
+            { "title": "capitulo 85", "url": "" },
+            { "title": "capitulo 86", "url": "" },
+            { "title": "capitulo 87", "url": "" },
+            { "title": "capitulo 88", "url": "" },
+            { "title": "capitulo 89", "url": "" },
+            { "title": "capitulo 90", "url": "" },
+            { "title": "capitulo 91", "url": "" },
+            { "title": "capitulo 92", "url": "" },
+            { "title": "capitulo 93", "url": "" },
+            { "title": "capitulo 94", "url": "" },
+            { "title": "capitulo 95", "url": "" },
+            { "title": "capitulo 96", "url": "" },
+            { "title": "capitulo 97", "url": "" },
+            { "title": "capitulo 98", "url": "" },
+            { "title": "capitulo 99", "url": "" },
+            { "title": "capitulo 100", "url": "" },
+            { "title": "capitulo 101", "url": "" },
+            { "title": "capitulo 102", "url": "" },
+            { "title": "capitulo 103", "url": "" },
+            { "title": "capitulo 104", "url": "" },
+            { "title": "capitulo 105", "url": "" },
+            { "title": "capitulo 106", "url": "" },
+            { "title": "capitulo 107", "url": "" },
+            { "title": "capitulo 108", "url": "" },
+            { "title": "capitulo 109", "url": "" },
+            { "title": "capitulo 110", "url": "" },
+            { "title": "capitulo 111", "url": "" },
+            { "title": "capitulo 112", "url": "" },
+            { "title": "capitulo 113", "url": "" },
+            { "title": "capitulo 114", "url": "" },
+            { "title": "capitulo 115", "url": "" },
+            { "title": "capitulo 116", "url": "" },
+            { "title": "capitulo 117", "url": "" },
+            { "title": "capitulo 118", "url": "" },
+            { "title": "capitulo 119", "url": "" },
+            { "title": "capitulo 120", "url": "" },
+            { "title": "capitulo 121", "url": "" },
+            { "title": "capitulo 122", "url": "" },
+            { "title": "capitulo 123", "url": "" },
+            { "title": "capitulo 124", "url": "" },
+            { "title": "capitulo 125", "url": "" },
+            { "title": "capitulo 126", "url": "" },
+            { "title": "capitulo 127", "url": "" },
+            { "title": "capitulo 128", "url": "" },
+            { "title": "capitulo 129", "url": "" },
+            { "title": "capitulo 130", "url": "" },
+            { "title": "capitulo 131", "url": "" },
+            { "title": "capitulo 132", "url": "" },
+            { "title": "capitulo 133", "url": "" },
+            { "title": "capitulo 134", "url": "" },
+            { "title": "capitulo 135", "url": "" },
+            { "title": "capitulo 136", "url": "" },
+            { "title": "capitulo 137", "url": "" },
+            { "title": "capitulo 138", "url": "" },
+            { "title": "capitulo 139", "url": "" },
+            { "title": "capitulo 140", "url": "" },
+            { "title": "capitulo 141", "url": "" },
+            { "title": "capitulo 142", "url": "" },
+            { "title": "capitulo 143", "url": "" },
+            { "title": "capitulo 144", "url": "" },
+            { "title": "capitulo 145", "url": "" },
+            { "title": "capitulo 146", "url": "" },
+            { "title": "capitulo 147", "url": "" },
+            { "title": "capitulo 148", "url": "" },
+            { "title": "capitulo 149", "url": "" },
+            { "title": "capitulo 150", "url": "" },
+            { "title": "capitulo 151", "url": "" },
+            { "title": "capitulo 152", "url": "" },
+            { "title": "capitulo 153", "url": "" },
+            { "title": "capitulo 154", "url": "" },
+            { "title": "capitulo 155", "url": "" },
+            { "title": "capitulo 156", "url": "" },
+            { "title": "capitulo 157", "url": "" },
+            { "title": "capitulo 158", "url": "" },
+            { "title": "capitulo 159", "url": "" },
+            { "title": "capitulo 160", "url": "" }
+          ]
         }
-      }
-      renderCategories();
-      setupHeroSlides();
-      renderCatalog();
+      ]
+    },
+    {
+      "id": "dragon-ball-beerus",
+      "title": "Dragon Ball Z: La Saga de Beerus",
+      "category": "Anime",
+      "badge": "Anime",
+      "cover": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuK7D74ulnuCCg7f2umD_WLsw4OAJcvVo-Wsk9EI1kaHkUuACEO0vAFOM&s=10",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Saga de Beerus",
+          "episodes": [
+            { "title": "Capítulo 1", "url": "https://mega.nz/file/MV8UVDpJ#Aaupo8GPPXiuPam50fX1HEsHdz70NNWft0CB5cRuOXo" },
+            { "title": "Capítulo 2", "url": "https://mega.nz/file/xB9FmB5b#23Hg8m8vmUT_uG6IO5rBVr6DNMKK9zgfDZK6lMWHO3o" },
+            { "title": "Capítulo 3", "url": "https://mega.nz/file/0dFmiJzR#nYpoNGM-KUHos0OR0lZPe747jMw4xrCRiQjeE_u9_R0" },
+            { "title": "Capítulo 4", "url": "https://mega.nz/file/sM0mkJrB#_yzm4ID0udL5IB1pB7rw0S-0NoCpi0D502ZaheRKc2c" },
+            { "title": "Capítulo 5", "url": "https://mega.nz/file/8V1RzSQR#0AlaAXUf0TmQIbC2UXq06qlHmu41BmwgKuNlUTIPn_s" },
+            { "title": "Capítulo 6", "url": "https://mega.nz/file/xNdQFZCD#BbdXTfwTLAfZ2X-vh20Bveh8oc2IeDtLjCltIaKWx8E" },
+            { "title": "Capítulo 7", "url": "https://mega.nz/file/RRURGRbb#mAXa_sIS72Lin4rWihUzOJXJdtHnKjqLBUGVzvNM63k" },
+            { "title": "Capítulo 8", "url": "https://mega.nz/file/VZ9kVYhS#3O56F_A75TbDKRZYtmjT8ieeIVAJa9938E95j4i01Dw" },
+            { "title": "Capítulo 9", "url": "https://mega.nz/file/FIFFnLBL#dOxEKQ5N6QxgZSayyRDqNXRA6VSd7_F3UMJ03PRD6Qk" },
+            { "title": "Capítulo 10", "url": "https://mega.nz/file/9QFRBBZJ#JehSYhLy6Rce3ET6xHf1THcxDVLZeuJ3WdTnKoIE8DU" },
+            { "title": "Capitulo 11", "url": "https://mega.nz/file/tZkl0ArC#PDySKHrNn31PQ1Q_qSnf1CVcSOeduXiy_zV1hChSIs4" }
+          ]
+        }
+      ]
     }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installPwaBtn').classList.remove('hidden');
-    });
-
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice?.outcome === 'accepted') {
-        document.getElementById('installPwaBtn').classList.add('hidden');
-      }
-      deferredPrompt = null;
-    }
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      document.getElementById('installPwaBtn').classList.add('hidden');
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-      });
-    }
-
-    document.getElementById('searchInput').addEventListener('input', renderCatalog);
-    renderCategories();
-    syncRemoteCatalog();
-  </script>
-</body>
-</html>
+  ]
+}
