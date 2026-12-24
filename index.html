@@ -27,7 +27,6 @@
       --nf-red-hover: #f6121d;
     }
 
-    /* Crea un contexto de apilamiento propio en el contenedor */
     #mediaStage {
       isolation: isolate;
     }
@@ -63,6 +62,225 @@
       color: #fff;
       text-transform: uppercase;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Reproductor personalizado estilo barra roja + cabecera tipo serie */
+    .sv-skin {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sv-skin video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .sv-grad-top,
+    .sv-grad-bottom,
+    .sv-top-bar,
+    .sv-center-bar,
+    .sv-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      transition: opacity 0.28s ease;
+    }
+    .sv-grad-top {
+      top: 0;
+      height: 38%;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+    }
+    .sv-grad-bottom {
+      bottom: 0;
+      height: 48%;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0));
+    }
+    .sv-top-bar {
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .sv-show-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sv-show-poster {
+      width: 34px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: #1f1f1f;
+      ring: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .sv-show-texts {
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .sv-show-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+    .sv-show-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+    .sv-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sv-ep-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.95);
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+    .sv-center-bar {
+      top: 50%;
+      left: 50%;
+      right: auto;
+      z-index: 20;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .sv-circle-btn {
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sv-circle-play {
+      width: 58px;
+      height: 58px;
+      font-size: 18px;
+    }
+    .sv-circle-seek {
+      width: 44px;
+      height: 44px;
+      font-size: 11px;
+    }
+    .sv-bottom-bar {
+      bottom: 0;
+      z-index: 20;
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sv-progress-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sv-time-txt {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: #e5e5e5;
+      min-width: 38px;
+    }
+    .sv-track {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .sv-track::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .sv-track-buffer {
+      position: absolute;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    .sv-track-fill {
+      position: relative;
+      height: 4px;
+      width: 0%;
+      border-radius: 999px;
+      background: #e50914;
+      pointer-events: none;
+    }
+    .sv-track-thumb {
+      position: absolute;
+      left: 0%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e50914;
+      transform: translateX(-50%);
+      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.35);
+    }
+    .sv-controls-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sv-ctrl-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sv-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .sv-skin.is-idle .sv-grad-top,
+    .sv-skin.is-idle .sv-grad-bottom,
+    .sv-skin.is-idle .sv-top-bar,
+    .sv-skin.is-idle .sv-center-bar,
+    .sv-skin.is-idle .sv-bottom-bar {
+      opacity: 0;
+      pointer-events: none;
     }
 
     /* Capítulos vistos en verde sin bordes extra */
@@ -349,7 +567,7 @@
     const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
     const playIcon = (cls = 'text-[#e50914]') =>
       `<svg class="w-3.5 h-3.5 shrink-0 ${cls}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
-        const R2_PUBLIC_BASE = 'https://pub-e8643aa4e86d4709b18ec0272cbc92e6.r2.dev';
+    const R2_PUBLIC_BASE = 'https://pub-e8643aa4e86d4709b18ec0272cbc92e6.r2.dev';
     const R2_DEFAULT_PREFIX = 'Streamsv/';
 
     function resolveStreamUrl(obj) {
@@ -409,6 +627,7 @@
     let ytWaitTimer = null;
     let ytFailTimer = null;
     let ytConfirmed = false;
+    let svHideTimer = null;
     let currentItem = null;
     let currentSeason = null;
     let episodeIds = [];
@@ -757,6 +976,8 @@
       ytPlayer = null;
       clearInterval(ytWaitTimer);
       clearTimeout(ytFailTimer);
+      clearTimeout(svHideTimer);
+      svHideTimer = null;
       ytConfirmed = false;
       episodeIds = [];
       manualEpisodes = [];
@@ -834,12 +1055,13 @@
         markWatched(currentItem.id, epKey(seasonIdx, idx));
       }
       const ep = manualEpisodes[idx];
+      const epTitle = ep.title || `Capítulo ${idx + 1}`;
       const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-      const label = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
+      const label = `${prefix}${epTitle}`;
       document.getElementById('currentEpisodeLabel').textContent = label;
       syncEpisodeButtons(idx, manualEpisodes.length);
       const sourceUrl = resolvePlayableSource(ep);
-      if (autoplay) (sourceUrl ? renderSingleSource(sourceUrl, label, ep?.url || '') : showPlayerFailureOverlay(ep?.url || ''));
+      if (autoplay) (sourceUrl ? renderSingleSource(sourceUrl, label, ep?.url || '', epTitle) : showPlayerFailureOverlay(ep?.url || ''));
     }
 
     function startPlaylist(item) {
@@ -914,7 +1136,7 @@
       if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
     }
 
-    function renderSingleSource(url, title, fallbackUrl = '') {
+    function renderSingleSource(url, title, fallbackUrl = '', episodeLabel = '') {
       const container = document.getElementById('videoContainer');
       document.getElementById('playerNotice').classList.add('hidden');
       setFallbackLink('');
@@ -936,24 +1158,58 @@
           hlsInstance.attachMedia(video);
         } else { video.src = url; }
       } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || url.startsWith(R2_PUBLIC_BASE)) {
-        const fbAttr = fallbackUrl ? ` data-fallback="${escapeHtml(fallbackUrl)}"` : '';
+        const showTitle = currentItem?.title || title || 'Título';
+        const showCat = currentItem?.category || 'Video';
+        const epText = episodeLabel || (manualEpisodes[activeManualIndex]?.title) || '';
+        const posterSrc = currentItem ? coverFor(currentItem) : '';
         container.innerHTML = `
-          <div class="relative w-full h-full bg-black flex items-center justify-center group" data-sv-player="1">
-            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata" class="w-full h-full object-contain"></video>
-            <div class="sv-custom-bar absolute inset-x-0 bottom-0 z-20 px-3 py-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex flex-col gap-1.5">
-              <input id="svSeekRange" type="range" min="0" max="100" value="0" step="0.1" class="w-full h-1.5 accent-[#e50914] cursor-pointer" />
-              <div class="flex items-center justify-between gap-2 text-xs text-white">
-                <div class="flex items-center gap-2">
-                  <button id="svPlayToggle" type="button" class="px-2.5 py-1 rounded bg-[#e50914] font-bold cursor-pointer">Pausa</button>
-                  <span id="svTimeLabel" class="font-mono text-[11px] text-neutral-200">00:00 / 00:00</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button id="svSpeedToggle" type="button" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">1x</button>
-                  <button id="svMuteToggle" type="button" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">Audio</button>
-                  <button id="svStageFs" type="button" onclick="toggleFullscreenLandscape()" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">⛶</button>
+          <div id="svSkin" class="sv-skin" data-sv-player="1">
+            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata"></video>
+
+            <div class="sv-grad-top"></div>
+            <div class="sv-grad-bottom"></div>
+
+            <header class="sv-top-bar">
+              <div class="sv-show-meta">
+                ${posterSrc ? `<img src="${escapeHtml(posterSrc)}" alt="" class="sv-show-poster" onerror="this.style.display='none'" />` : ''}
+                <div class="sv-show-texts">
+                  <div class="sv-show-title">${escapeHtml(showTitle)}</div>
+                  <div class="sv-show-cat">${escapeHtml(showCat)}</div>
                 </div>
               </div>
+              <div class="sv-top-right">
+                ${epText ? `<span class="sv-ep-label">${escapeHtml(epText)}</span>` : ''}
+              </div>
+            </header>
+
+            <div class="sv-center-bar">
+              <button id="svBack10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Retroceder 10s">↺10</button>
+              <button id="svPlayToggle" type="button" class="sv-circle-btn sv-circle-play" aria-label="Reproducir o pausar">❚❚</button>
+              <button id="svFwd10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Adelantar 10s">10↻</button>
             </div>
+
+            <footer class="sv-bottom-bar">
+              <div class="sv-progress-line">
+                <span id="svCurTime" class="sv-time-txt">00:00</span>
+                <div id="svTrack" class="sv-track" role="slider" aria-label="Progreso">
+                  <div id="svTrackBuffer" class="sv-track-buffer"></div>
+                  <div id="svTrackFill" class="sv-track-fill"></div>
+                  <div id="svTrackThumb" class="sv-track-thumb"></div>
+                </div>
+                <span id="svDurTime" class="sv-time-txt">00:00</span>
+              </div>
+
+              <div class="sv-controls-line">
+                <div class="flex items-center gap-2">
+                  <button id="svMuteToggle" type="button" class="sv-ctrl-btn">Audio</button>
+                  <input id="svVolumeRange" type="range" min="0" max="1" step="0.05" value="1" class="w-16 h-1.5 accent-[#e50914] cursor-pointer" aria-label="Volumen" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="svSpeedToggle" type="button" class="sv-ctrl-btn">1x</button>
+                  <button id="svStageFs" type="button" onclick="toggleFullscreenLandscape()" class="sv-ctrl-btn">⛶</button>
+                </div>
+              </div>
+            </footer>
           </div>
         `;
         initCustomVideoControls(url, fallbackUrl);
@@ -975,51 +1231,147 @@
     }
 
     function initCustomVideoControls(url, fallbackUrl = '') {
+      const skin = document.getElementById('svSkin');
       const video = document.getElementById('svCustomVideo');
-      if (!video) return;
+      if (!skin || !video) return;
+
       const playBtn = document.getElementById('svPlayToggle');
-      const seek = document.getElementById('svSeekRange');
-      const timeLabel = document.getElementById('svTimeLabel');
+      const backBtn = document.getElementById('svBack10');
+      const fwdBtn = document.getElementById('svFwd10');
+      const track = document.getElementById('svTrack');
+      const trackFill = document.getElementById('svTrackFill');
+      const trackBuffer = document.getElementById('svTrackBuffer');
+      const trackThumb = document.getElementById('svTrackThumb');
+      const curTimeEl = document.getElementById('svCurTime');
+      const durTimeEl = document.getElementById('svDurTime');
       const speedBtn = document.getElementById('svSpeedToggle');
       const muteBtn = document.getElementById('svMuteToggle');
+      const volRange = document.getElementById('svVolumeRange');
+
+      let isSeeking = false;
+      const HIDE_MS = 4000;
 
       const fmt = (sec) => {
-        if (!Number.isFinite(sec)) return '00:00';
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
         const m = Math.floor(sec / 60);
         const s = Math.floor(sec % 60);
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       };
 
-      video.onerror = () => showPlayerFailureOverlay(fallbackUrl || url);
-      playBtn.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
-      video.onplay = () => { playBtn.textContent = 'Pausa'; };
-      video.onpause = () => { playBtn.textContent = 'Play'; };
-
-      video.ontimeupdate = () => {
-        if (!video.duration) return;
-        seek.value = (video.currentTime / video.duration) * 100;
-        timeLabel.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+      const scheduleHide = () => {
+        clearTimeout(svHideTimer);
+        if (!video.paused && !isSeeking) {
+          svHideTimer = setTimeout(() => skin.classList.add('is-idle'), HIDE_MS);
+        }
       };
-      seek.oninput = () => {
+
+      const revealControls = (autoHide = true) => {
+        skin.classList.remove('is-idle');
+        if (autoHide) scheduleHide();
+        else clearTimeout(svHideTimer);
+      };
+
+      skin.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, .sv-track')) return;
+        if (skin.classList.contains('is-idle')) {
+          revealControls(true);
+        } else {
+          clearTimeout(svHideTimer);
+          skin.classList.add('is-idle');
+        }
+      });
+
+      skin.addEventListener('mousemove', () => revealControls(true));
+
+      const paintProgress = () => {
         if (!video.duration) return;
-        video.currentTime = (Number(seek.value) / 100) * video.duration;
+        const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
+        trackFill.style.width = `${pct}%`;
+        trackThumb.style.left = `${pct}%`;
+        curTimeEl.textContent = fmt(video.currentTime);
+        if (video.buffered.length > 0) {
+          const bEnd = video.buffered.end(video.buffered.length - 1);
+          trackBuffer.style.width = `${Math.min(100, (bEnd / video.duration) * 100)}%`;
+        }
+      };
+
+      const seekAtClientX = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const pct = ratio * 100;
+        trackFill.style.width = `${pct}%`;
+        trackThumb.style.left = `${pct}%`;
+        if (video.duration) {
+          video.currentTime = ratio * video.duration;
+          curTimeEl.textContent = fmt(video.currentTime);
+        }
+      };
+
+      track.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        isSeeking = true;
+        track.setPointerCapture(e.pointerId);
+        revealControls(false);
+        seekAtClientX(e.clientX);
+      });
+      track.addEventListener('pointermove', (e) => { if (isSeeking) seekAtClientX(e.clientX); });
+      const stopSeeking = () => {
+        if (!isSeeking) return;
+        isSeeking = false;
+        scheduleHide();
+      };
+      track.addEventListener('pointerup', stopSeeking);
+      track.addEventListener('pointercancel', stopSeeking);
+
+      video.onerror = () => showPlayerFailureOverlay(fallbackUrl || url);
+      video.onloadedmetadata = () => { durTimeEl.textContent = fmt(video.duration); paintProgress(); };
+      video.ontimeupdate = () => { if (!isSeeking) paintProgress(); };
+      video.onplay = () => { playBtn.textContent = '❚❚'; revealControls(true); };
+      video.onpause = () => { playBtn.textContent = '▶'; revealControls(false); };
+
+      playBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
+      };
+      backBtn.onclick = (e) => {
+        e.stopPropagation();
+        video.currentTime = Math.max(0, video.currentTime - 10);
+        revealControls(true);
+      };
+      fwdBtn.onclick = (e) => {
+        e.stopPropagation();
+        video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
+        revealControls(true);
       };
 
       const speeds = [1, 1.25, 1.5, 2];
       let sIdx = 0;
-      speedBtn.onclick = () => {
+      speedBtn.onclick = (e) => {
+        e.stopPropagation();
         sIdx = (sIdx + 1) % speeds.length;
         video.playbackRate = speeds[sIdx];
         speedBtn.textContent = `${speeds[sIdx]}x`;
+        revealControls(true);
       };
 
-      muteBtn.onclick = () => {
+      muteBtn.onclick = (e) => {
+        e.stopPropagation();
         video.muted = !video.muted;
         muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
+        revealControls(true);
+      };
+      volRange.oninput = (e) => {
+        e.stopPropagation();
+        video.volume = Number(volRange.value);
+        video.muted = video.volume === 0;
+        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
+        revealControls(true);
       };
 
-      video.play().catch(() => {
-        playBtn.textContent = 'Play';
+      video.play().then(() => revealControls(true)).catch(() => {
+        playBtn.textContent = '▶';
+        revealControls(false);
       });
     }
 
@@ -1032,22 +1384,23 @@
         const seasonIdx = Math.max(0, currentItem.seasons.indexOf(currentSeason));
         markWatched(currentItem.id, epKey(seasonIdx, activeManualIndex));
         syncEpisodeButtons(activeManualIndex, manualEpisodes.length);
+        const epTitle = ep.title || 'Capítulo 1';
         const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
-        const label = `${prefix}${ep.title || 'Capítulo 1'}`;
+        const label = `${prefix}${epTitle}`;
         document.getElementById('currentEpisodeLabel').textContent = label;
         document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(sourceUrl, label, ep?.url || '');
+        renderSingleSource(sourceUrl, label, ep?.url || '', epTitle);
       } else if (resolveStreamUrl(currentItem)) {
         const sourceUrl = resolveStreamUrl(currentItem);
         document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
         document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(sourceUrl, currentItem.title, currentItem.url || '');
+        renderSingleSource(sourceUrl, currentItem.title, currentItem.url || '', '');
       } else if (currentItem.playlistUrl) {
         startPlaylist(currentItem);
       } else if (currentItem.url) {
         document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
         document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(currentItem.url, currentItem.title);
+        renderSingleSource(currentItem.url, currentItem.title, '', '');
       } else {
         showPlayerFailureOverlay('');
       }
