@@ -349,6 +349,24 @@
     const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
     const playIcon = (cls = 'text-[#e50914]') =>
       `<svg class="w-3.5 h-3.5 shrink-0 ${cls}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
+        const R2_PUBLIC_BASE = 'https://pub-e8643aa4e86d4709b18ec0272cbc92e6.r2.dev';
+    const R2_DEFAULT_PREFIX = 'Streamsv/';
+
+    function resolveStreamUrl(obj) {
+      if (!obj) return '';
+      if (obj.streamUrl && String(obj.streamUrl).trim()) return String(obj.streamUrl).trim();
+      if (obj.r2Key && String(obj.r2Key).trim()) {
+        const cleanKey = String(obj.r2Key).replace(/^\/+/, '');
+        const prefix = cleanKey.includes('/') ? '' : R2_DEFAULT_PREFIX;
+        return `${R2_PUBLIC_BASE}/${prefix}${cleanKey}`;
+      }
+      return '';
+    }
+
+    function resolvePlayableSource(obj) {
+      return resolveStreamUrl(obj) || obj?.url || '';
+    }
+
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
     const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
@@ -820,7 +838,8 @@
       const label = `${prefix}${ep.title || `Capítulo ${idx + 1}`}`;
       document.getElementById('currentEpisodeLabel').textContent = label;
       syncEpisodeButtons(idx, manualEpisodes.length);
-      if (autoplay) (ep.url ? renderSingleSource(ep.url, label) : showPlayerFailureOverlay(''));
+      const sourceUrl = resolvePlayableSource(ep);
+      if (autoplay) (sourceUrl ? renderSingleSource(sourceUrl, label, ep?.url || '') : showPlayerFailureOverlay(ep?.url || ''));
     }
 
     function startPlaylist(item) {
@@ -895,7 +914,7 @@
       if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
     }
 
-    function renderSingleSource(url, title) {
+    function renderSingleSource(url, title, fallbackUrl = '') {
       const container = document.getElementById('videoContainer');
       document.getElementById('playerNotice').classList.add('hidden');
       setFallbackLink('');
@@ -916,8 +935,28 @@
           hlsInstance.loadSource(url);
           hlsInstance.attachMedia(video);
         } else { video.src = url; }
-      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-        container.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline onerror="showPlayerFailureOverlay('${escapeHtml(url)}')"></video>`;
+      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || url.startsWith(R2_PUBLIC_BASE)) {
+        const fbAttr = fallbackUrl ? ` data-fallback="${escapeHtml(fallbackUrl)}"` : '';
+        container.innerHTML = `
+          <div class="relative w-full h-full bg-black flex items-center justify-center group" data-sv-player="1">
+            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata" class="w-full h-full object-contain"></video>
+            <div class="sv-custom-bar absolute inset-x-0 bottom-0 z-20 px-3 py-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex flex-col gap-1.5">
+              <input id="svSeekRange" type="range" min="0" max="100" value="0" step="0.1" class="w-full h-1.5 accent-[#e50914] cursor-pointer" />
+              <div class="flex items-center justify-between gap-2 text-xs text-white">
+                <div class="flex items-center gap-2">
+                  <button id="svPlayToggle" type="button" class="px-2.5 py-1 rounded bg-[#e50914] font-bold cursor-pointer">Pausa</button>
+                  <span id="svTimeLabel" class="font-mono text-[11px] text-neutral-200">00:00 / 00:00</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="svSpeedToggle" type="button" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">1x</button>
+                  <button id="svMuteToggle" type="button" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">Audio</button>
+                  <button id="svStageFs" type="button" onclick="toggleFullscreenLandscape()" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 font-bold cursor-pointer">⛶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        initCustomVideoControls(url, fallbackUrl);
       } else {
         try {
           const u = new URL(url);
@@ -935,11 +974,61 @@
       }
     }
 
+    function initCustomVideoControls(url, fallbackUrl = '') {
+      const video = document.getElementById('svCustomVideo');
+      if (!video) return;
+      const playBtn = document.getElementById('svPlayToggle');
+      const seek = document.getElementById('svSeekRange');
+      const timeLabel = document.getElementById('svTimeLabel');
+      const speedBtn = document.getElementById('svSpeedToggle');
+      const muteBtn = document.getElementById('svMuteToggle');
+
+      const fmt = (sec) => {
+        if (!Number.isFinite(sec)) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+
+      video.onerror = () => showPlayerFailureOverlay(fallbackUrl || url);
+      playBtn.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+      video.onplay = () => { playBtn.textContent = 'Pausa'; };
+      video.onpause = () => { playBtn.textContent = 'Play'; };
+
+      video.ontimeupdate = () => {
+        if (!video.duration) return;
+        seek.value = (video.currentTime / video.duration) * 100;
+        timeLabel.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+      };
+      seek.oninput = () => {
+        if (!video.duration) return;
+        video.currentTime = (Number(seek.value) / 100) * video.duration;
+      };
+
+      const speeds = [1, 1.25, 1.5, 2];
+      let sIdx = 0;
+      speedBtn.onclick = () => {
+        sIdx = (sIdx + 1) % speeds.length;
+        video.playbackRate = speeds[sIdx];
+        speedBtn.textContent = `${speeds[sIdx]}x`;
+      };
+
+      muteBtn.onclick = () => {
+        video.muted = !video.muted;
+        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
+      };
+
+      video.play().catch(() => {
+        playBtn.textContent = 'Play';
+      });
+    }
+
     function startInlinePlayback() {
       if (!currentItem) return;
       if (currentItem.seasons?.length) {
         const ep = manualEpisodes[activeManualIndex] || getFirstEpisodesFromItem(currentItem)[0];
-        if (!ep?.url) return showPlayerFailureOverlay('');
+        const sourceUrl = resolvePlayableSource(ep);
+        if (!sourceUrl) return showPlayerFailureOverlay(ep?.url || '');
         const seasonIdx = Math.max(0, currentItem.seasons.indexOf(currentSeason));
         markWatched(currentItem.id, epKey(seasonIdx, activeManualIndex));
         syncEpisodeButtons(activeManualIndex, manualEpisodes.length);
@@ -947,7 +1036,12 @@
         const label = `${prefix}${ep.title || 'Capítulo 1'}`;
         document.getElementById('currentEpisodeLabel').textContent = label;
         document.getElementById('episodeBar').classList.remove('hidden');
-        renderSingleSource(ep.url, label);
+        renderSingleSource(sourceUrl, label, ep?.url || '');
+      } else if (resolveStreamUrl(currentItem)) {
+        const sourceUrl = resolveStreamUrl(currentItem);
+        document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
+        document.getElementById('episodeBar').classList.remove('hidden');
+        renderSingleSource(sourceUrl, currentItem.title, currentItem.url || '');
       } else if (currentItem.playlistUrl) {
         startPlaylist(currentItem);
       } else if (currentItem.url) {
