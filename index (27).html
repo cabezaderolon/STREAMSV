@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="STREAMSV" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
+  <title>STREAMSV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script defer src="https://www.youtube.com/iframe_api"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nf-bg: #141414;
+      --nf-surface: #181818;
+      --nf-red: #e50914;
+      --nf-red-hover: #f6121d;
+    }
+
+    #mediaStage {
+      isolation: isolate;
+    }
+
+    #videoContainer {
+      z-index: 1;
+    }
+
+    /* Marca de agua por encima del video/iframe, sin bloquear clics */
+    #playerWatermark {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.3;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transform: translateZ(0);
+    }
+    #playerWatermark img {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+    }
+    #playerWatermark span {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Reproductor personalizado estilo barra roja + cabecera tipo serie */
+    .sv-skin {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sv-skin video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .sv-grad-top,
+    .sv-grad-bottom,
+    .sv-top-bar,
+    .sv-center-bar,
+    .sv-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      transition: opacity 0.28s ease;
+    }
+    .sv-grad-top {
+      top: 0;
+      height: 38%;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+    }
+    .sv-grad-bottom {
+      bottom: 0;
+      height: 48%;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0));
+    }
+    .sv-top-bar {
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .sv-show-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sv-show-poster {
+      width: 34px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: #1f1f1f;
+      ring: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .sv-show-texts {
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .sv-show-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+    .sv-show-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+    .sv-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sv-ep-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.95);
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+    .sv-center-bar {
+      top: 50%;
+      left: 50%;
+      right: auto;
+      z-index: 20;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .sv-circle-btn {
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .sv-circle-btn:active { transform: scale(0.92); }
+    .sv-play-naked {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+      transition: transform 0.15s ease;
+    }
+    .sv-play-naked:active { transform: scale(0.9); }
+    .sv-circle-seek {
+      width: 52px;
+      height: 52px;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .sv-bottom-bar {
+      bottom: 0;
+      z-index: 20;
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sv-progress-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sv-time-txt {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: #e5e5e5;
+      min-width: 38px;
+    }
+    .sv-track {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .sv-track::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .sv-track-buffer {
+      position: absolute;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    .sv-track-fill {
+      position: relative;
+      height: 4px;
+      width: 0%;
+      border-radius: 999px;
+      background: #e50914;
+      pointer-events: none;
+    }
+    .sv-track-thumb {
+      position: absolute;
+      left: 0%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e50914;
+      transform: translateX(-50%);
+      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.35);
+    }
+    .sv-controls-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sv-ctrl-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sv-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .sv-skin.is-idle .sv-grad-top,
+    .sv-skin.is-idle .sv-grad-bottom,
+    .sv-skin.is-idle .sv-top-bar,
+    .sv-skin.is-idle .sv-center-bar,
+    .sv-skin.is-idle .sv-bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Capítulos vistos en verde sin bordes extra */
+    .ep-watched {
+      background-color: rgba(21, 128, 61, 0.78);
+      color: #ecfdf5;
+    }
+    .ep-watched:hover {
+      background-color: rgba(22, 163, 74, 0.9);
+    }
+
+    html, body {
+      background-color: var(--nf-bg);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .nf-nav {
+      padding-top: env(safe-area-inset-top, 0px);
+      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.9) 75%, rgba(20, 20, 20, 0.5) 100%);
+    }
+
+    .nf-hero-bottom {
+      background: linear-gradient(
+        to top,
+        #141414 0%,
+        rgba(20, 20, 20, 0.92) 24%,
+        rgba(20, 20, 20, 0.55) 50%,
+        rgba(20, 20, 20, 0) 80%
+      );
+    }
+
+    .nf-hero-side {
+      background: linear-gradient(
+        to right,
+        rgba(20, 20, 20, 0.88) 0%,
+        rgba(20, 20, 20, 0.5) 38%,
+        transparent 72%
+      );
+    }
+
+    .nf-hero-top {
+      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.7), transparent);
+    }
+
+    .nf-hero-text { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
+
+    .nf-btn-red {
+      background-color: var(--nf-red);
+      color: #fff;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .nf-btn-red:hover { background-color: var(--nf-red-hover); }
+
+    .nf-btn-dark {
+      background-color: rgba(109, 109, 110, 0.72);
+      color: #fff;
+      transition: background-color 0.2s ease;
+    }
+    .nf-btn-dark:hover { background-color: rgba(109, 109, 110, 0.48); }
+
+    #mediaStage:fullscreen,
+    #mediaStage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      background: #000;
+    }
+
+    #mediaStage.force-landscape-rotate:fullscreen,
+    #mediaStage.force-landscape-rotate:-webkit-full-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (orientation: portrait) {
+      #mediaStage.force-landscape-rotate:fullscreen,
+      #mediaStage.force-landscape-rotate:-webkit-full-screen {
+        width: 100vh;
+        height: 100vw;
+        transform: rotate(90deg);
+        transform-origin: center center;
+      }
+    }
+
+    #videoContainer iframe,
+    #videoContainer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#141414] text-white">
+
+  <header id="mainHeader" class="sticky top-0 z-40 nf-nav backdrop-blur-md border-b border-white/5">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
+      <a href="#" onclick="resetFilters()" class="flex items-center gap-2 select-none shrink-0">
+        <span class="text-xl sm:text-2xl font-black tracking-[0.14em] text-[#e50914] uppercase">STREAMSV</span>
+      </a>
+      <div class="flex items-center gap-2.5 flex-1 max-w-xs sm:max-w-sm justify-end">
+        <div class="relative flex-1">
+          <input id="searchInput" type="text" placeholder="Buscar títulos..."
+            class="w-full bg-white/10 border border-white/15 focus:border-white/50 rounded-full px-3.5 py-1.5 pr-9 text-sm text-white placeholder-neutral-400 outline-none transition" />
+          <svg class="w-4 h-4 text-neutral-300 absolute right-3 top-2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <button id="installPwaBtn" onclick="installPWA()"
+          class="hidden nf-btn-red text-xs font-bold px-3.5 py-1.5 rounded-full cursor-pointer shrink-0">
+          App
+        </button>
+      </div>
+    </div>
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 pb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide" id="categoryBarMobile"></div>
+    <nav class="hidden" id="categoryBar"></nav>
+  </header>
+
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+    <span>
+      Para evitar anuncios en fuentes externas te recomendamos
+      <a href="https://brave.com/download/" target="_blank" rel="noopener noreferrer" class="font-bold underline text-white hover:text-[#e50914]">Brave</a>.
+    </span>
+    <span id="catalogSyncStatus">Cargando catálogo…</span>
+  </div>
+
+  <div id="heroWrapper" class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-3">
+    <section id="heroSection" class="relative w-full h-[380px] sm:h-[500px] rounded-2xl overflow-hidden select-none bg-[#141414] ring-1 ring-white/15 shadow-2xl">
+      <img id="heroBackdrop" src="" alt="" decoding="async" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
+      <div class="nf-hero-top absolute inset-x-0 top-0 h-20"></div>
+      <div class="nf-hero-side hidden sm:block absolute inset-0"></div>
+      <div class="nf-hero-bottom absolute inset-0"></div>
+
+      <div class="absolute inset-0 z-10 px-5 sm:px-10 pb-6 flex flex-col justify-end items-center sm:items-start text-center sm:text-left">
+        <div class="max-w-xl space-y-2.5 nf-hero-text">
+          <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Destacado</span>
+            <span id="heroBadge" class="text-xs font-bold text-neutral-200"></span>
+            <span id="heroCategory" class="text-xs text-neutral-300"></span>
+          </div>
+          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-white leading-tight"></h1>
+          <p id="heroSynopsis" class="text-xs sm:text-sm text-neutral-200 line-clamp-2 leading-relaxed"></p>
+
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 pt-2 w-full">
+            <button onclick="playHeroItem()"
+              class="flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-md bg-white text-black hover:bg-neutral-200 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8C7 3.9 8 3.3 8.8 3.8l11.2 7.2c.7.5.7 1.5 0 2L8.8 20.2c-.8.5-1.8-.1-1.8-1V4.8z"/></svg>
+              <span>Reproducir</span>
+            </button>
+            <button onclick="openDetailsFromHero()"
+              class="flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-md nf-btn-dark font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+              <span>+ Más info</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 w-full flex items-center justify-between gap-4">
+          <div id="heroDots" class="flex items-center gap-2"></div>
+          <div class="flex items-center gap-2">
+            <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">‹</button>
+            <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-7 space-y-9">
+    <div class="flex items-center justify-between">
+      <h2 id="sectionTitle" class="text-lg sm:text-2xl font-extrabold text-white">Todo el Catálogo</h2>
+      <span id="resultsCount" class="text-xs text-neutral-400"></span>
+    </div>
+    <div id="catalogContent" class="space-y-8"></div>
+  </main>
+
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-[#141414] overflow-y-auto">
+    <div class="w-full min-h-full flex flex-col bg-[#141414]">
+      <div class="sticky top-0 z-20 px-4 sm:px-6 py-3.5 bg-[#181818]/95 backdrop-blur border-b border-white/10 flex items-center justify-between gap-3">
+        <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Ficha del título</h2>
+        <button onclick="closePlayerModal()" aria-label="Cerrar"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#e50914] text-white flex items-center justify-center cursor-pointer transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div id="mediaStage" class="relative w-full aspect-video max-h-[82vh] bg-black">
+          <img id="infoCover" src="" alt="" decoding="async" class="w-full h-full object-cover" />
+          <div id="videoContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
+
+          <div id="playerWatermark" class="hidden">
+            <img src="./icon-192.png" alt="" onerror="this.style.display='none'" />
+            <span>STREAMSV</span>
+          </div>
+        </div>
+        <div class="max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-5 flex-1">
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalCategory" class="text-xs font-extrabold text-[#e50914]"></span>
+            <span id="modalBadge" class="text-xs text-neutral-400"></span>
+          </div>
+          <h1 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight"></h1>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="playInlineBtn" onclick="startInlinePlayback()"
+              class="px-5 py-2.5 rounded nf-btn-red font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
+              <span>Reproducir</span>
+            </button>
+            <button id="fullscreenRotateBtn" onclick="toggleFullscreenLandscape()"
+              class="px-5 py-2.5 rounded text-sm font-extrabold nf-btn-dark cursor-pointer">
+              Pantalla completa
+            </button>
+            <button id="stopInlineBtn" onclick="stopInlinePlayback()"
+              class="hidden px-3.5 py-2.5 rounded nf-btn-dark font-bold text-xs cursor-pointer">
+              Ver portada
+            </button>
+            <a id="directFallbackLink" href="#" target="_blank" rel="noopener noreferrer"
+              class="hidden px-3.5 py-2.5 rounded text-xs font-bold nf-btn-dark text-white">
+              Abrir fuente ↗
+            </a>
+          </div>
+        </div>
+
+        <div id="episodeBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-[#181818] border border-white/10 rounded-lg px-3.5 py-2.5">
+          <p id="currentEpisodeLabel" class="text-xs sm:text-sm font-bold text-white truncate flex-1 min-w-0"></p>
+          <div id="episodeNav" class="hidden flex items-center gap-2 shrink-0">
+            <button id="prevBtn" onclick="prevEpisode()"
+              class="px-3 py-1.5 rounded text-xs font-bold nf-btn-dark cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+              ‹ Anterior
+            </button>
+            <button id="nextBtn" onclick="nextEpisode()"
+              class="px-3 py-1.5 rounded text-xs font-extrabold bg-white text-black hover:bg-neutral-200 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+              Siguiente ›
+            </button>
+          </div>
+        </div>
+
+        <p id="playerNotice" class="hidden px-3.5 py-2.5 rounded text-xs font-semibold text-neutral-100 bg-[#1f1f1f] border border-white/15"></p>
+
+        <section class="space-y-1.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Sinopsis</h3>
+          <p id="modalSynopsis" class="text-sm text-neutral-200 leading-relaxed"></p>
+        </section>
+
+        <section id="episodesSection" class="hidden space-y-3 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Temporadas y Capítulos</h3>
+            <span id="episodesCount" class="text-xs text-neutral-400"></span>
+          </div>
+          <div id="seasonsBar" class="hidden flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1"></div>
+          <p id="episodesLoading" class="hidden text-xs text-neutral-400">Cargando capítulos…</p>
+          <div id="episodesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+        </section>
+
+        <section id="similarSection" class="space-y-3 pt-2 border-t border-white/10">
+          <h3 id="similarTitle" class="text-sm font-extrabold uppercase tracking-wider text-white">Títulos similares</h3>
+          <div id="similarGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-neutral-400">
+    STREAMSV
+  </footer>
+
+  <script>
+    const PLAYER_ERROR_MSG = 'lo sentimos, estamos teniendo problemas con este video en este momento:(';
+    const playIcon = (cls = 'text-[#e50914]') =>
+      `<svg class="w-3.5 h-3.5 shrink-0 ${cls}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
+    const R2_PUBLIC_BASE = 'https://pub-e8643aa4e86d4709b18ec0272cbc92e6.r2.dev';
+    const R2_DEFAULT_PREFIX = 'Streamsv/';
+
+    function resolveStreamUrl(obj) {
+      if (!obj) return '';
+      if (obj.streamUrl && String(obj.streamUrl).trim()) return String(obj.streamUrl).trim();
+      if (obj.r2Key && String(obj.r2Key).trim()) {
+        const cleanKey = String(obj.r2Key).replace(/^\/+/, '');
+        const prefix = cleanKey.includes('/') ? '' : R2_DEFAULT_PREFIX;
+        return `${R2_PUBLIC_BASE}/${prefix}${cleanKey}`;
+      }
+      return '';
+    }
+
+    function resolvePlayableSource(obj) {
+      if (obj?.hfUrl && String(obj.hfUrl).trim()) return String(obj.hfUrl).trim();
+      return resolveStreamUrl(obj) || obj?.url || '';
+    }
+
+    const REMOTE_CATALOG_URL = './catalog.json';
+    const LS_PLAYLIST = 'streamsv_pl_';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
+    const LS_PROGRESS = 'streamsv_progress_v1';
+
+    const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
+    const EP_ACTIVE = 'px-3 py-2 rounded text-xs font-bold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-[#e50914] text-white';
+    const S_IDLE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-white/10 text-neutral-200 hover:bg-white/20';
+    const S_ACTIVE = 'px-3 py-1 rounded text-xs font-bold whitespace-nowrap cursor-pointer bg-[#e50914] text-white';
+
+    function lsGet(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    function getProgress(itemId) {
+      const all = lsGet(LS_PROGRESS, {});
+      return all[itemId] || { watched: {} };
+    }
+
+    function markWatched(itemId, key) {
+      if (!itemId || !key) return;
+      const all = lsGet(LS_PROGRESS, {});
+      const prev = all[itemId] || { watched: {} };
+      all[itemId] = { watched: { ...(prev.watched || {}), [key]: true } };
+      lsSet(LS_PROGRESS, all);
+    }
+
+    function epKey(seasonIdx, epIdx) {
+      return `s${seasonIdx}_e${epIdx}`;
+    }
+
+    let catalogItems = [];
+    let categories = ['Todos', 'Series', 'Anime', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
+    let titlesSynopses = {};
+    let activeCategory = 'Todos';
+    let heroSlides = [];
+    let heroIndex = 0;
+    let heroTimer = null;
+    let hlsInstance = null;
+    let ytPlayer = null;
+    let ytWaitTimer = null;
+    let ytFailTimer = null;
+    let ytConfirmed = false;
+    let svHideTimer = null;
+    let currentItem = null;
+    let currentSeason = null;
+    let episodeIds = [];
+    let manualEpisodes = [];
+    let activeManualIndex = 0;
+    let deferredPrompt = null;
+
+    const findItem = (id) => catalogItems.find((i) => i.id === id);
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const synopsisFor = (item) => (item.synopsis && item.synopsis.trim()) || titlesSynopses[item.id] || `Disfruta de ${item.title} en ${item.category}.`;
+
+    const ART_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0b0e"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><polygon points="580,270 580,450 730,360" fill="#e50914" fill-opacity=".85"/></svg>'
+    );
+
+    function artFor(item) {
+      const key = String(item.id || item.title || '');
+      const h = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0) % 360;
+      const h2 = (h + 55) % 360;
+      const letter = escapeHtml((String(item.title || '?').trim()[0] || '?').toUpperCase());
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,26%)"/><stop offset="1" stop-color="hsl(${h2},60%,8%)"/></linearGradient>
+<radialGradient id="r" cx="62%" cy="38%" r="55%"><stop offset="0" stop-color="hsl(${h2},85%,58%)" stop-opacity=".45"/><stop offset="1" stop-color="hsl(${h2},85%,58%)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="720" fill="url(#b)"/>
+<rect width="1280" height="720" fill="url(#r)"/>
+<circle cx="760" cy="300" r="250" fill="none" stroke="hsl(${h2},85%,78%)" stroke-opacity=".18" stroke-width="2"/>
+<text x="700" y="480" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="460" fill="hsl(${h2},85%,85%)" fill-opacity=".16">${letter}</text>
+<polygon points="680,235 680,365 790,300" fill="#ffffff" fill-opacity=".85"/>
+</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const LS_FILES = 'streamsv_repo_files_v1';
+    const CONFUSABLES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ο': 'o', 'ν': 'v', 'ı': 'i' };
+    function normName(s) {
+      return String(s).normalize('NFKD')
+        .replace(/[\u0370-\u03FF\u0400-\u04FF\u0131]/g, (ch) => CONFUSABLES[ch] || ch)
+        .replace(/[^\x21-\x7E]/g, '')
+        .toLowerCase();
+    }
+
+    let repoFilesPromise = null;
+    function getRepoFiles() {
+      if (repoFilesPromise) return repoFilesPromise;
+      repoFilesPromise = (async () => {
+        const cached = lsGet(LS_FILES, null);
+        if (cached && Date.now() - cached.t < 30 * 60 * 1000) return cached.map;
+        const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
+        const repo = location.pathname.split('/')[1];
+        if (!owner || !repo) return {};
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+        if (!res.ok) throw new Error('api');
+        const files = await res.json();
+        const map = {};
+        for (const f of files) if (f.type === 'file') map[normName(f.name)] = f.name;
+        lsSet(LS_FILES, { t: Date.now(), map });
+        return map;
+      })().catch(() => ({}));
+      return repoFilesPromise;
+    }
+
+    async function healLocalImage(img, item) {
+      img.dataset.healed = '1';
+      const src = img.getAttribute('src') || '';
+      let base = src.split('?')[0].replace(/^\.\//, '');
+      try { base = decodeURIComponent(base); } catch (e) {}
+      const map = await getRepoFiles();
+      const real = map[normName(base)];
+      if (real && real !== base) { img.src = './' + encodeURIComponent(real); return; }
+      img.onerror = null;
+      img.src = item ? artFor(item) : ART_FALLBACK;
+    }
+
+    const SYNOPSIS_OVERRIDES = {
+      'onegai-my-melody-temp-1': 'My Melody y sus amigos de Mariland viven aventuras llenas de ternura, magia y amistad, mientras la traviesa Kuromi no deja de complicarles los planes.',
+      'no-game-no-life': 'Sora y Shiro, dos hermanos invencibles en los videojuegos, son transportados a Disboard, un mundo donde todo se decide mediante juegos.',
+      'friends': 'Seis amigos en Nueva York comparten amores, trabajos, enredos y mucho café en el sofá de Central Perk.',
+      'barbie-princesa-de-la-isla': 'Ro, una joven que creció en una isla rodeada de animales tras un naufragio, conoce a un príncipe y viaja a su reino, donde todo es nuevo para ella.',
+      'barbie-escuela-de-princesas': 'Blair obtiene una beca para la exclusiva Escuela de Princesas, donde aprende etiqueta y valentía mientras descubre un secreto sobre su origen.',
+      'barbie-12-princesas-bailarinas': 'Doce hermanas descubren un pasadizo secreto hacia un mundo mágico donde bailan cada noche, hasta que una amenaza pone en riesgo a su reino.',
+      'aventuras-de-princesas': 'Una aventura de fantasía con princesas, amistad y misterios por resolver.',
+      'princesa-y-pony-prohibido': 'Una princesa y su pony viven una aventura de fantasía sobre la amistad y el valor.',
+      'la-era-de-hielo-1': 'Un mamut solitario, un perezoso torpe y un tigre dientes de sable se unen para devolver un bebé humano a su tribu.',
+      'la-era-de-hielo-2': 'El deshielo amenaza el valle y la manada emprende un viaje contrarreloj mientras descubre que no es la última de su especie.',
+      'la-era-de-hielo-3': 'Sid adopta unos huevos que resultan ser de dinosaurio, y la manada baja a un mundo subterráneo para rescatarlo.',
+      'la-era-de-hielo-4': 'La deriva continental separa a Manny de su familia y lo obliga a enfrentarse a una tripulación pirata en alta mar.',
+      'valiente-2012': 'Mérida, una princesa escocesa que rechaza el destino que le imponen, recurre a un hechizo que transforma a su madre y debe deshacerlo antes de que sea tarde.',
+      'arthur-y-los-minimoys': 'Arthur, un niño de diez años, se encoge al tamaño de un minimoy para encontrar el tesoro de su abuelo y salvar la casa familiar.',
+      'el-libro-de-la-vida': 'En el Día de los Muertos, un joven músico viaja entre tres mundos mágicos para reencontrarse con su gran amor.',
+      'bilal-animada': 'Inspirada en la vida de Bilal ibn Rabah, sigue el camino de un joven esclavo en La Meca hacia la libertad.',
+      'ozzy-animada': 'Ozzy, un perro mimado, queda internado mientras su familia está de viaje y descubre que el lugar guarda un secreto; con nuevos amigos intentará escapar.',
+      'barbie-magia-de-pegaso': 'Con la ayuda de un pegaso mágico, Annika se enfrenta a un hechizo oscuro para salvar a su reino.',
+      'barbie-big-city-big-dreams': 'Brooklyn llega a Nueva York con el sueño de brillar en los escenarios y, junto a nuevas amigas, descubre cómo hacer realidad su talento.',
+      'cubo-cero-rocket': 'Ryjkin despierta atrapado en el Cubo, una estructura de habitaciones con trampas mortales, en la misma situación que Alderson en la primera película.',
+      'persecucion-implacable-rocket': 'Película de acción y suspenso con una persecución sin salida.',
+      'impacto-mortal-rocket': 'Película de acción y suspenso con una emergencia a bordo de un avión.',
+      'ecos-de-balas': 'En el bar de un hotel de la Ciudad de México, Danny Wright, un empresario estadounidense desesperado por cerrar un negocio que salve su economía, conoce a Julian Noble, un hombre excéntrico y aparentemente encantador.',
+      'dos-veintidos-222': 'Tras quedarse paralizado por una luz extraña a las 2:22 p. m., Dylan casi provoca el choque de dos aviones comerciales y termina suspendido.',
+      'despertar-de-aventuras': 'Una película de aventuras sobre una travesía que pone a prueba a sus protagonistas.',
+      'unexpected-getaway': 'Una escapada que prometía calma se convierte en una aventura llena de giros.',
+      'a-dos-metros-de-ti': 'Dos jóvenes pacientes con fibrosis quística se enamoran mientras respetan la distancia que su salud les exige.',
+      'un-paraiso-real': 'Olivia, una novelista romántica con bloqueo creativo tras una ruptura, viaja a una isla tropical en busca de inspiración y conoce al príncipe Alejandro, que intenta alejarse de sus obligaciones reales y de un compromiso matrimonial. Inician un romance mientras él oculta su verdadera identidad.',
+      'un-paraiso-real-2': 'La historia de amor continúa con nuevos obstáculos y reencuentros.',
+      'me-vuelves-loca': 'Alisa alquila el departamento que creía ideal y descubre que el espejo del baño funciona como un portal hacia otra realidad, donde vive Iván, un fiestero carismático.',
+      'trampa-de-guerra': 'Eugène, un soldado francés, queda sepultado y atrapado bajo tierra tras una emboscada de las tropas alemanas en un fuerte durante la Segunda Guerra Mundial.',
+      'guerra-del-pacifico-2': 'Una nueva generación de pilotos debe detener una segunda invasión de monstruos alienígenas.',
+      'vietnam-prisionero-de-guerra': 'Relata los ocho años de prisión del comandante de la Marina estadounidense James Stockdale tras ser capturado en Vietnam del Norte.',
+      'superheroes-la-pelicula': 'Parodia de superhéroes: un joven adquiere poderes de forma accidental y debe aprender a usarlos.',
+      'spider-man-un-nuevo-universo': 'Después de que el hechizo del Dr. Stephen Strange hiciera que el mundo olvidara la existencia de Peter Parker, este decide proteger a su novia Michelle "MJ" Jones-Watson y a su mejor amigo Ned Leeds, negándose a volver a presentarse ante ellos. Durante los siguientes cuatro años, Parker protege anónimamente la ciudad de Nueva York como su célebre héroe, Spider-Man. Derrota a importantes criminales, incluyendo a Mac Gargan y a los ninjas de La Mano, ganándose la confianza de la detective Jean DeWolff. Parker visita regularmente la tumba de su tía May.'
+    };
+
+    function handleThumbError(img) {
+      const src = img.getAttribute('src') || '';
+      if (src.startsWith('data:image/svg+xml')) return;
+      if (src.includes('maxresdefault.jpg')) { img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg'); return; }
+      if (src.includes('sddefault.jpg')) { img.src = src.replace('sddefault.jpg', 'hqdefault.jpg'); return; }
+      const item = catalogItems.find((i) => i.title === img.alt);
+      if (!/^(https?:|data:)/.test(src) && !img.dataset.healed) { healLocalImage(img, item); return; }
+      img.onerror = null;
+      img.src = item ? artFor(item) : ART_FALLBACK;
+    }
+
+    const ytFrameUrl = (id) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    const extractYouTubeId = (url) => String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || null;
+    const extractPlaylistId = (url) => String(url || '').match(/[?&]list=([a-zA-Z0-9_-]+)/)?.[1] || null;
+    const toWatchYouTubeUrl = (url) => { const id = extractYouTubeId(url); return id ? `https://www.youtube.com/watch?v=${id}` : url; };
+    const getCachedPlaylist = (item) => { const listId = item.playlistUrl ? extractPlaylistId(item.playlistUrl) : null; return listId ? lsGet(LS_PLAYLIST + listId, null) : null; };
+
+    function getFirstEpisodesFromItem(item) {
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        return item.seasons.find((x) => Array.isArray(x.episodes) && x.episodes.length)?.episodes || [];
+      }
+      return Array.isArray(item.episodes) ? item.episodes : [];
+    }
+
+    function coverFor(item) {
+      if (item.cover) {
+        const raw = String(item.cover);
+        if (raw.startsWith('./') || raw.startsWith('data:image/svg+xml')) return raw;
+        return raw.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
+      }
+      const cached = getCachedPlaylist(item);
+      if (cached?.length) return ytFrameUrl(cached[0]);
+      const eps = getFirstEpisodesFromItem(item);
+      const ytEp = eps.length ? extractYouTubeId(eps[0].url || '') : null;
+      if (ytEp) return ytFrameUrl(ytEp);
+      const ytUrl = extractYouTubeId(item.url || '');
+      return ytUrl ? ytFrameUrl(ytUrl) : artFor(item);
+    }
+
+    function heroBackdropFor(item) {
+      return item.backdrop || coverFor(item);
+    }
+
+    function badgeFor(item) {
+      const cached = getCachedPlaylist(item);
+      if (cached?.length) return `${cached.length} eps.`;
+      if (Array.isArray(item.seasons) && item.seasons.length) {
+        if (item.seasons.length === 1) {
+          const count = item.seasons[0].episodes?.length || 0;
+          return count ? `${count} eps.` : 'Temp 1';
+        }
+        return `Temp 1–${item.seasons.length}`;
+      }
+      const eps = getFirstEpisodesFromItem(item);
+      return eps.length ? `${eps.length} eps.` : (item.badge || (item.playlistUrl ? 'Playlist' : 'Video'));
+    }
+
+    function renderCategories() {
+      const html = categories.map((cat) => {
+        const active = activeCategory === cat;
+        return `<button onclick="selectCategory('${cat}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer border transition ${active ? 'bg-white text-black border-white' : 'bg-transparent text-neutral-200 border-white/30 hover:border-white'}">${cat}</button>`;
+      }).join('');
+      document.getElementById('categoryBar').innerHTML = html;
+      document.getElementById('categoryBarMobile').innerHTML = html;
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Todo el Catálogo' : cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
+
+    function setupHeroSlides() {
+      const featuredIds = [
+        'breaking-bad',
+        'friends',
+        'dragon-ball-z-kai',
+        'death-note',
+        'spider-man-brand-new-day',
+        'iron-man',
+        'deadpool-1',
+        'rapidos-y-furiosos-1'
+      ];
+      const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
+      const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
+      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 6));
+      heroIndex = 0;
+      renderHero();
+      clearInterval(heroTimer);
+      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 7000);
+    }
+
+    function renderHero() {
+      const wrap = document.getElementById('heroWrapper');
+      const sec = document.getElementById('heroSection');
+      const q = document.getElementById('searchInput').value.trim();
+      if (!heroSlides.length || activeCategory !== 'Todos' || q) {
+        sec.classList.add('hidden');
+        if (wrap) wrap.classList.add('hidden');
+        return;
+      }
+      if (wrap) wrap.classList.remove('hidden');
+      sec.classList.remove('hidden');
+      const item = heroSlides[heroIndex % heroSlides.length];
+      const bg = document.getElementById('heroBackdrop');
+      delete bg.dataset.healed;
+      bg.alt = item.title;
+      bg.onerror = () => {
+        if (item.cover && bg.src !== item.cover) {
+          bg.src = item.cover;
+        } else {
+          handleThumbError(bg);
+        }
+      };
+      bg.src = heroBackdropFor(item);
+      document.getElementById('heroBadge').textContent = badgeFor(item);
+      document.getElementById('heroCategory').textContent = item.category;
+      document.getElementById('heroTitle').textContent = item.title;
+      document.getElementById('heroSynopsis').textContent = synopsisFor(item);
+      document.getElementById('heroDots').innerHTML = heroSlides.map((_, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
+    }
+
+    function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
+    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 7000); } }
+    function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
+    function playHeroItem() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id, { autoplay: true }); }
+    function openDetailsFromHero() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id); }
+
+    function cardTemplate(item) {
+      return `
+        <div onclick="openPlayerModal('${escapeHtml(item.id)}')" class="nf-card group relative shrink-0 w-44 sm:w-56 md:w-auto snap-start rounded-md overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
+          <div class="relative aspect-video">
+            <img src="${escapeHtml(coverFor(item))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
+            <span class="absolute top-2 left-2 bg-black/80 text-[10px] font-bold px-2 py-0.5 rounded text-white">${escapeHtml(badgeFor(item))}</span>
+            <div class="absolute inset-x-0 bottom-0 p-2.5">
+              <h3 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow">${escapeHtml(item.title)}</h3>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      renderHero();
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = catalogItems.filter((item) => {
+        const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || synopsisFor(item).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('resultsCount').textContent = `${filtered.length} título(s)`;
+      const container = document.getElementById('catalogContent');
+      if (activeCategory === 'Todos' && !q) {
+        container.innerHTML = categories.filter((c) => c !== 'Todos').map((cat) => {
+          const items = filtered.filter((i) => i.category === cat);
+          if (!items.length) return '';
+          return `
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(cat)}</h3>
+                <button onclick="selectCategory('${escapeHtml(cat)}')" class="text-xs font-bold text-neutral-300 hover:text-white cursor-pointer">Ver todo ›</button>
+              </div>
+              <div class="flex md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-x-auto md:overflow-visible scrollbar-hide pb-2 snap-x snap-mandatory">
+                ${items.map(cardTemplate).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">${filtered.map(cardTemplate).join('')}</div>`;
+      }
+    }
+
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function unlockOrientationSafe() { try { screen.orientation?.unlock?.(); } catch (e) {} }
+
+    async function toggleFullscreenLandscape() {
+      const stage = document.getElementById('mediaStage');
+      if (!stage) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+        if (req) { try { await req.call(stage); } catch (e) {} }
+        const locked = await lockLandscapeSafe();
+        if (!locked) stage.classList.add('force-landscape-rotate');
+      } else {
+        stage.classList.remove('force-landscape-rotate');
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { await exit.call(document); } catch (e) {} }
+        unlockOrientationSafe();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        unlockOrientationSafe();
+        document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
+      }
+    });
+
+    function setFallbackLink(url) {
+      const link = document.getElementById('directFallbackLink');
+      link.href = url || '#';
+      link.classList.toggle('hidden', !url);
+    }
+
+    function setVideoStageVisible(show) {
+      document.getElementById('videoContainer').classList.toggle('hidden', !show);
+      document.getElementById('stopInlineBtn').classList.toggle('hidden', !show);
+      document.getElementById('playerWatermark')?.classList.toggle('hidden', !show);
+    }
+
+    function syncEpisodeButtons(activeIdx, total) {
+      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
+      const prog = currentItem ? getProgress(currentItem.id) : { watched: {} };
+      document.querySelectorAll('#episodesGrid button').forEach((b, i) => {
+        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, i)]);
+        const titleText = b.querySelector('span.truncate')?.textContent || `Capítulo ${i + 1}`;
+        if (i === activeIdx) {
+          b.className = `${EP_ACTIVE} justify-between`;
+          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon('text-white')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
+        } else {
+          b.className = `${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between`;
+          b.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0">${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}<span class="truncate">${escapeHtml(titleText)}</span></span>${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}`;
+        }
+      });
+      document.getElementById('prevBtn').disabled = activeIdx <= 0;
+      document.getElementById('nextBtn').disabled = activeIdx >= total - 1;
+      document.getElementById('episodeBar').classList.remove('hidden');
+    }
+
+    function destroyPlayers() {
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (ytPlayer?.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+      ytPlayer = null;
+      clearInterval(ytWaitTimer);
+      clearTimeout(ytFailTimer);
+      clearTimeout(svHideTimer);
+      svHideTimer = null;
+      ytConfirmed = false;
+      episodeIds = [];
+      manualEpisodes = [];
+      activeManualIndex = 0;
+      document.getElementById('playerNotice').classList.add('hidden');
+      setFallbackLink('');
+      document.getElementById('videoContainer').innerHTML = '';
+      setVideoStageVisible(false);
+      document.getElementById('playerWatermark')?.classList.add('hidden');
+      document.getElementById('episodeBar').classList.add('hidden');
+      document.getElementById('mediaStage')?.classList.remove('force-landscape-rotate');
+    }
+
+    function showPlayerNotice(msg = PLAYER_ERROR_MSG) {
+      const el = document.getElementById('playerNotice');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function showPlayerFailureOverlay(fallbackUrl = '') {
+      setVideoStageVisible(true);
+      showPlayerNotice(PLAYER_ERROR_MSG);
+      if (fallbackUrl) setFallbackLink(fallbackUrl);
+      document.getElementById('videoContainer').innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#111]">
+          <p class="text-sm sm:text-base font-bold text-white max-w-md">${escapeHtml(PLAYER_ERROR_MSG)}</p>
+        </div>
+      `;
+    }
+
+    function renderSeasonsBar(seasons, activeIdx) {
+      const bar = document.getElementById('seasonsBar');
+      if (!Array.isArray(seasons) || !seasons.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+      bar.classList.remove('hidden');
+      bar.innerHTML = seasons.map((s, idx) => `<button onclick="selectSeason(${idx})" class="${idx === activeIdx ? S_ACTIVE : S_IDLE}">${escapeHtml(s.label || `Temporada ${s.season || idx + 1}`)}</button>`).join('');
+    }
+
+    function selectSeason(seasonIdx, autoplay = false) {
+      const s = currentItem?.seasons?.[seasonIdx];
+      if (!s) return;
+      currentSeason = s;
+      renderSeasonsBar(currentItem.seasons, seasonIdx);
+      manualEpisodes = Array.isArray(s.episodes) ? s.episodes : [];
+      document.getElementById('episodesLoading').classList.add('hidden');
+      document.getElementById('episodesCount').textContent = `${s.label || 'Temporada ' + s.season} • ${manualEpisodes.length}`;
+      const grid = document.getElementById('episodesGrid');
+      if (!manualEpisodes.length) {
+        grid.innerHTML = '';
+        document.getElementById('episodeNav').classList.add('hidden');
+        showPlayerNotice(PLAYER_ERROR_MSG);
+        return;
+      }
+      const prog = getProgress(currentItem.id);
+      grid.innerHTML = manualEpisodes.map((ep, idx) => {
+        const isWatched = Boolean(prog.watched?.[epKey(seasonIdx, idx)]);
+        return `
+          <button onclick="selectManualEpisode(${idx}, true)" class="${EP_IDLE} ${isWatched ? 'ep-watched' : ''} justify-between">
+            <span class="inline-flex items-center gap-2 min-w-0">
+              ${playIcon(isWatched ? 'text-emerald-200' : 'text-[#e50914]')}
+              <span class="truncate">${escapeHtml(ep.title || `Capítulo ${idx + 1}`)}</span>
+            </span>
+            ${isWatched ? '<span class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 shrink-0">visto</span>' : ''}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('episodeNav').classList.remove('hidden');
+      selectManualEpisode(0, autoplay);
+    }
+
+    function selectManualEpisode(idx, autoplay = true) {
+      if (idx < 0 || idx >= manualEpisodes.length) return;
+      activeManualIndex = idx;
+      const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
+      if (autoplay && currentItem) {
+        markWatched(currentItem.id, epKey(seasonIdx, idx));
+      }
+      const ep = manualEpisodes[idx];
+      const epTitle = ep.title || `Capítulo ${idx + 1}`;
+      const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
+      const label = `${prefix}${epTitle}`;
+      document.getElementById('currentEpisodeLabel').textContent = label;
+      syncEpisodeButtons(idx, manualEpisodes.length);
+      const sourceUrl = resolvePlayableSource(ep);
+      if (autoplay) (sourceUrl ? renderSingleSource(sourceUrl, label, ep?.url || '', epTitle) : showPlayerFailureOverlay(ep?.url || ''));
+    }
+
+    function startPlaylist(item) {
+      const listId = extractPlaylistId(item.playlistUrl);
+      if (!listId) { showPlayerFailureOverlay(item.playlistUrl || ''); return; }
+      setVideoStageVisible(true);
+      document.getElementById('episodeBar').classList.remove('hidden');
+      document.getElementById('videoContainer').innerHTML = '<div id="ytPlayer"></div>';
+      const cached = lsGet(LS_PLAYLIST + listId, null);
+      if (cached?.length) { episodeIds = cached; renderEpisodes(); }
+      const create = () => {
+        try {
+          const vars = { listType: 'playlist', list: listId, autoplay: 1, rel: 0, playsinline: 1 };
+          if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+          ytPlayer = new YT.Player('ytPlayer', {
+            width: '100%', height: '100%', playerVars: vars,
+            events: { onReady: syncPlaylist, onStateChange: syncPlaylist, onError: () => showPlayerFailureOverlay(item.playlistUrl) }
+          });
+          ytFailTimer = setTimeout(() => { if (!ytConfirmed) fallbackPlaylist(listId); }, 12000);
+        } catch (e) { showPlayerFailureOverlay(item.playlistUrl); }
+      };
+      let waited = 0;
+      ytWaitTimer = setInterval(() => {
+        if (window.YT?.Player) { clearInterval(ytWaitTimer); create(); }
+        else if ((waited += 150) > 8000) { clearInterval(ytWaitTimer); fallbackPlaylist(listId); }
+      }, 150);
+    }
+
+    function fallbackPlaylist(listId) {
+      const src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&playsinline=1`;
+      document.getElementById('videoContainer').innerHTML = `<iframe src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      showPlayerNotice(PLAYER_ERROR_MSG);
+    }
+
+    function syncPlaylist() {
+      if (!ytPlayer?.getPlaylist || !currentItem) return;
+      const ids = ytPlayer.getPlaylist();
+      if (ids?.length) {
+        ytConfirmed = true;
+        clearTimeout(ytFailTimer);
+        episodeIds = ids;
+        lsSet(LS_PLAYLIST + extractPlaylistId(currentItem.playlistUrl), ids);
+        renderEpisodes();
+      }
+      updateNowPlaying();
+    }
+
+    function renderEpisodes() {
+      document.getElementById('episodesLoading').classList.add('hidden');
+      document.getElementById('episodesCount').textContent = `${episodeIds.length} capítulos`;
+      document.getElementById('episodesGrid').innerHTML = episodeIds.map((_, idx) => `<button onclick="jumpToEpisode(${idx})" class="${EP_IDLE}">${playIcon('text-[#e50914]')}<span class="truncate">Capítulo ${idx + 1}</span></button>`).join('');
+      document.getElementById('episodeNav').classList.remove('hidden');
+      updateNowPlaying();
+    }
+
+    function updateNowPlaying() {
+      const idx = ytPlayer?.getPlaylistIndex?.();
+      if (idx == null || idx < 0 || !currentItem) return;
+      document.getElementById('currentEpisodeLabel').textContent = `${currentItem.title} — Capítulo ${idx + 1}/${episodeIds.length || ''}`;
+      syncEpisodeButtons(idx, episodeIds.length);
+    }
+
+    function jumpToEpisode(idx) { setVideoStageVisible(true); ytPlayer?.playVideoAt?.(idx); }
+    function nextEpisode() {
+      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex + 1, true);
+      const i = ytPlayer?.getPlaylistIndex?.();
+      if (i != null && i < episodeIds.length - 1) ytPlayer.playVideoAt(i + 1);
+    }
+    function prevEpisode() {
+      if (manualEpisodes.length) return selectManualEpisode(activeManualIndex - 1, true);
+      const i = ytPlayer?.getPlaylistIndex?.();
+      if (i != null && i > 0) ytPlayer.playVideoAt(i - 1);
+    }
+
+    function renderSingleSource(url, title, fallbackUrl = '', episodeLabel = '') {
+      const container = document.getElementById('videoContainer');
+      document.getElementById('playerNotice').classList.add('hidden');
+      setFallbackLink('');
+      setVideoStageVisible(true);
+      if (!url) { showPlayerFailureOverlay(''); return; }
+
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        setFallbackLink(toWatchYouTubeUrl(url));
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (url.includes('.m3u8')) {
+        container.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
+        const video = document.getElementById('hlsVideo');
+        video.onerror = () => showPlayerFailureOverlay(url);
+        if (window.Hls?.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.on(Hls.Events.ERROR, (_, data) => { if (data?.fatal) showPlayerFailureOverlay(url); });
+          hlsInstance.loadSource(url);
+          hlsInstance.attachMedia(video);
+        } else { video.src = url; }
+      } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || url.startsWith(R2_PUBLIC_BASE) || url.includes('huggingface.co')) {
+        const showTitle = currentItem?.title || title || 'Título';
+        const showCat = currentItem?.category || 'Video';
+        const epText = episodeLabel || (manualEpisodes[activeManualIndex]?.title) || '';
+        const posterSrc = currentItem ? coverFor(currentItem) : '';
+        container.innerHTML = `
+          <div id="svSkin" class="sv-skin" data-sv-player="1">
+            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata"></video>
+
+            <div class="sv-grad-top"></div>
+            <div class="sv-grad-bottom"></div>
+
+            <header class="sv-top-bar">
+              <div class="sv-show-meta">
+                ${posterSrc ? `<img src="${escapeHtml(posterSrc)}" alt="" class="sv-show-poster" onerror="this.style.display='none'" />` : ''}
+                <div class="sv-show-texts">
+                  <div class="sv-show-title">${escapeHtml(showTitle)}</div>
+                  <div class="sv-show-cat">${escapeHtml(showCat)}</div>
+                </div>
+              </div>
+              <div class="sv-top-right">
+                ${epText ? `<span class="sv-ep-label">${escapeHtml(epText)}</span>` : ''}
+              </div>
+            </header>
+
+            <div class="sv-center-bar">
+              <button id="svBack10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Retroceder 10 segundos">-10</button>
+              <button id="svPlayToggle" type="button" class="sv-play-naked" aria-label="Reproducir o pausar">
+                <svg id="svPauseIcon" viewBox="0 0 100 100" class="w-14 h-14 fill-white">
+                  <rect x="22" y="16" width="20" height="68" rx="6"></rect>
+                  <rect x="58" y="16" width="20" height="68" rx="6"></rect>
+                </svg>
+                <svg id="svPlayIcon" viewBox="0 0 100 100" class="w-14 h-14 fill-white hidden">
+                  <path d="M28 18 C28 12, 35 8, 40 11 L83 39 C89 43, 89 57, 83 61 L40 89 C35 92, 28 88, 28 82 Z"></path>
+                </svg>
+              </button>
+              <button id="svFwd10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Adelantar 10 segundos">+10</button>
+            </div>
+
+            <footer class="sv-bottom-bar">
+              <div class="sv-progress-line">
+                <span id="svCurTime" class="sv-time-txt">00:00</span>
+                <div id="svTrack" class="sv-track" role="slider" aria-label="Progreso">
+                  <div id="svTrackBuffer" class="sv-track-buffer"></div>
+                  <div id="svTrackFill" class="sv-track-fill"></div>
+                  <div id="svTrackThumb" class="sv-track-thumb"></div>
+                </div>
+                <span id="svDurTime" class="sv-time-txt">00:00</span>
+              </div>
+
+              <div class="sv-controls-line">
+                <div class="flex items-center gap-2">
+                  <button id="svMuteToggle" type="button" class="sv-ctrl-btn">Audio</button>
+                  <input id="svVolumeRange" type="range" min="0" max="1" step="0.05" value="1" class="w-16 h-1.5 accent-[#e50914] cursor-pointer" aria-label="Volumen" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="svSpeedToggle" type="button" class="sv-ctrl-btn">1x</button>
+                  <button id="svStageFs" type="button" onclick="toggleFullscreenLandscape()" class="sv-ctrl-btn">⛶</button>
+                </div>
+              </div>
+            </footer>
+          </div>
+        `;
+        initCustomVideoControls(url, fallbackUrl);
+      } else {
+        try {
+          const u = new URL(url);
+          let embedUrl = url;
+          if (/mega\.nz$/i.test(u.hostname)) {
+            const m = u.pathname.match(/^\/file\/([^/#]+)\/?$/i);
+            if (m) embedUrl = `${u.origin}/embed/${m[1]}${u.hash}`;
+          } else if (/hgcloud\.to$/i.test(u.hostname)) {
+            const m = u.pathname.match(/^\/(?:[ed]\/)?([a-z0-9]+)\/?$/i);
+            if (m) embedUrl = `${u.origin}/e/${m[1]}`;
+          }
+          container.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+          setFallbackLink(url);
+        } catch (e) { showPlayerFailureOverlay(url); }
+      }
+    }
+
+    function initCustomVideoControls(url, fallbackUrl = '') {
+      const skin = document.getElementById('svSkin');
+      const video = document.getElementById('svCustomVideo');
+      if (!skin || !video) return;
+
+      const playBtn = document.getElementById('svPlayToggle');
+      const backBtn = document.getElementById('svBack10');
+      const fwdBtn = document.getElementById('svFwd10');
+      const track = document.getElementById('svTrack');
+      const trackFill = document.getElementById('svTrackFill');
+      const trackBuffer = document.getElementById('svTrackBuffer');
+      const trackThumb = document.getElementById('svTrackThumb');
+      const curTimeEl = document.getElementById('svCurTime');
+      const durTimeEl = document.getElementById('svDurTime');
+      const speedBtn = document.getElementById('svSpeedToggle');
+      const muteBtn = document.getElementById('svMuteToggle');
+      const volRange = document.getElementById('svVolumeRange');
+
+      let isSeeking = false;
+      const HIDE_MS = 4000;
+
+      const fmt = (sec) => {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+
+      const scheduleHide = () => {
+        clearTimeout(svHideTimer);
+        if (!video.paused && !isSeeking) {
+          svHideTimer = setTimeout(() => skin.classList.add('is-idle'), HIDE_MS);
+        }
+      };
+
+      const revealControls = (autoHide = true) => {
+        skin.classList.remove('is-idle');
+        if (autoHide) scheduleHide();
+        else clearTimeout(svHideTimer);
+      };
+
+      skin.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, .sv-track')) return;
+        if (skin.classList.contains('is-idle')) {
+          revealControls(true);
+        } else {
+          clearTimeout(svHideTimer);
+          skin.classList.add('is-idle');
+        }
+      });
+
+      skin.addEventListener('mousemove', () => revealControls(true));
+
+      const paintProgress = () => {
+        if (!video.duration) return;
+        const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
+        trackFill.style.width = `${pct}%`;
+        trackThumb.style.left = `${pct}%`;
+        curTimeEl.textContent = fmt(video.currentTime);
+        if (video.buffered.length > 0) {
+          const bEnd = video.buffered.end(video.buffered.length - 1);
+          trackBuffer.style.width = `${Math.min(100, (bEnd / video.duration) * 100)}%`;
+        }
+      };
+
+      const seekAtClientX = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const pct = ratio * 100;
+        trackFill.style.width = `${pct}%`;
+        trackThumb.style.left = `${pct}%`;
+        if (video.duration) {
+          video.currentTime = ratio * video.duration;
+          curTimeEl.textContent = fmt(video.currentTime);
+        }
+      };
+
+      track.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        isSeeking = true;
+        track.setPointerCapture(e.pointerId);
+        revealControls(false);
+        seekAtClientX(e.clientX);
+      });
+      track.addEventListener('pointermove', (e) => { if (isSeeking) seekAtClientX(e.clientX); });
+      const stopSeeking = () => {
+        if (!isSeeking) return;
+        isSeeking = false;
+        scheduleHide();
+      };
+      track.addEventListener('pointerup', stopSeeking);
+      track.addEventListener('pointercancel', stopSeeking);
+
+      video.onerror = () => showPlayerFailureOverlay(fallbackUrl || url);
+      video.onloadedmetadata = () => { durTimeEl.textContent = fmt(video.duration); paintProgress(); };
+      video.ontimeupdate = () => { if (!isSeeking) paintProgress(); };
+      const playIconSvg = document.getElementById('svPlayIcon');
+      const pauseIconSvg = document.getElementById('svPauseIcon');
+      const setPlayState = (isPlaying) => {
+        if (playIconSvg) playIconSvg.classList.toggle('hidden', isPlaying);
+        if (pauseIconSvg) pauseIconSvg.classList.toggle('hidden', !isPlaying);
+      };
+      video.onplay = () => { setPlayState(true); revealControls(true); };
+      video.onpause = () => { setPlayState(false); revealControls(false); };
+
+      playBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
+      };
+      backBtn.onclick = (e) => {
+        e.stopPropagation();
+        video.currentTime = Math.max(0, video.currentTime - 10);
+        revealControls(true);
+      };
+      fwdBtn.onclick = (e) => {
+        e.stopPropagation();
+        video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
+        revealControls(true);
+      };
+
+      const speeds = [1, 1.25, 1.5, 2];
+      let sIdx = 0;
+      speedBtn.onclick = (e) => {
+        e.stopPropagation();
+        sIdx = (sIdx + 1) % speeds.length;
+        video.playbackRate = speeds[sIdx];
+        speedBtn.textContent = `${speeds[sIdx]}x`;
+        revealControls(true);
+      };
+
+      muteBtn.onclick = (e) => {
+        e.stopPropagation();
+        video.muted = !video.muted;
+        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
+        revealControls(true);
+      };
+      volRange.oninput = (e) => {
+        e.stopPropagation();
+        video.volume = Number(volRange.value);
+        video.muted = video.volume === 0;
+        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
+        revealControls(true);
+      };
+
+      video.play().then(() => revealControls(true)).catch(() => {
+        setPlayState(false);
+        revealControls(false);
+      });
+    }
+
+    function startInlinePlayback() {
+      if (!currentItem) return;
+      if (currentItem.seasons?.length) {
+        const ep = manualEpisodes[activeManualIndex] || getFirstEpisodesFromItem(currentItem)[0];
+        const sourceUrl = resolvePlayableSource(ep);
+        if (!sourceUrl) return showPlayerFailureOverlay(ep?.url || '');
+        const seasonIdx = Math.max(0, currentItem.seasons.indexOf(currentSeason));
+        markWatched(currentItem.id, epKey(seasonIdx, activeManualIndex));
+        syncEpisodeButtons(activeManualIndex, manualEpisodes.length);
+        const epTitle = ep.title || 'Capítulo 1';
+        const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
+        const label = `${prefix}${epTitle}`;
+        document.getElementById('currentEpisodeLabel').textContent = label;
+        document.getElementById('episodeBar').classList.remove('hidden');
+        renderSingleSource(sourceUrl, label, ep?.url || '', epTitle);
+      } else if (resolveStreamUrl(currentItem)) {
+        const sourceUrl = resolveStreamUrl(currentItem);
+        document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
+        document.getElementById('episodeBar').classList.remove('hidden');
+        renderSingleSource(sourceUrl, currentItem.title, currentItem.url || '', '');
+      } else if (currentItem.playlistUrl) {
+        startPlaylist(currentItem);
+      } else if (currentItem.url) {
+        document.getElementById('currentEpisodeLabel').textContent = currentItem.title;
+        document.getElementById('episodeBar').classList.remove('hidden');
+        renderSingleSource(currentItem.url, currentItem.title, '', '');
+      } else {
+        showPlayerFailureOverlay('');
+      }
+    }
+
+    function stopInlinePlayback() { destroyPlayers(); }
+
+    function renderSimilar(item) {
+      const section = document.getElementById('similarSection');
+      let related = catalogItems.filter((i) => i.id !== item.id && i.category === item.category);
+      if (item.category === 'Anime') {
+        related = [...related, ...catalogItems.filter((i) => i.id !== item.id && (i.id === 'no-game-no-life' || i.id === 'onegai-my-melody-temp-1'))];
+      }
+      related = related.slice(0, 6);
+      if (!related.length) { section.classList.add('hidden'); return; }
+      section.classList.remove('hidden');
+      document.getElementById('similarTitle').textContent = item.category === 'Anime' ? 'Más anime' : `Más de ${item.category}`;
+      document.getElementById('similarGrid').innerHTML = related.map((r) => `
+        <div onclick="openPlayerModal('${escapeHtml(r.id)}')" class="group relative rounded overflow-hidden cursor-pointer bg-[#181818] ring-1 ring-white/10 hover:ring-white/60">
+          <div class="relative aspect-video">
+            <img src="${escapeHtml(coverFor(r))}" alt="${escapeHtml(r.title)}" loading="lazy" decoding="async" onerror="handleThumbError(this)" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-2.5">
+              <h4 class="text-xs font-bold text-white line-clamp-2">${escapeHtml(r.title)}</h4>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPlayerModal(itemId, opts = {}) {
+      const item = findItem(itemId);
+      if (!item) return;
+      destroyPlayers();
+      currentItem = item;
+      currentSeason = null;
+      if (!history.state?.streamsvModal) history.pushState({ streamsvModal: itemId }, '', '#watch');
+
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalBadge').textContent = badgeFor(item);
+      document.getElementById('modalTitle').textContent = item.title;
+      const coverEl = document.getElementById('infoCover');
+      delete coverEl.dataset.healed;
+      coverEl.alt = item.title;
+      coverEl.onerror = () => handleThumbError(coverEl);
+      coverEl.src = coverFor(item);
+      document.getElementById('modalSynopsis').textContent = synopsisFor(item);
+
+      const epSection = document.getElementById('episodesSection');
+      const grid = document.getElementById('episodesGrid');
+      if (item.seasons?.length) {
+        epSection.classList.remove('hidden');
+        grid.innerHTML = '';
+        selectSeason(0, false);
+      } else if (item.playlistUrl) {
+        epSection.classList.remove('hidden');
+        renderSeasonsBar(null, 0);
+        grid.innerHTML = '';
+        document.getElementById('episodesLoading').classList.remove('hidden');
+        const cached = getCachedPlaylist(item);
+        if (cached?.length) { episodeIds = cached; renderEpisodes(); }
+      } else {
+        epSection.classList.add('hidden');
+        renderSeasonsBar(null, 0);
+        grid.innerHTML = '';
+      }
+
+      renderSimilar(item);
+      const modal = document.getElementById('playerModal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.classList.add('overflow-hidden');
+      if (opts.autoplay) startInlinePlayback();
+    }
+
+    function closePlayerModal(fromPopstate = false) {
+      unlockOrientationSafe();
+      destroyPlayers();
+      currentItem = null;
+      currentSeason = null;
+      document.getElementById('playerModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if (!fromPopstate && history.state?.streamsvModal) history.back();
+    }
+
+    window.addEventListener('popstate', () => {
+      if (!document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal(true);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('playerModal').classList.contains('hidden')) closePlayerModal();
+    });
+
+    async function syncRemoteCatalog() {
+      const statusEl = document.getElementById('catalogSyncStatus');
+      try {
+        const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : data.items;
+        if (!Array.isArray(items) || !items.length) throw new Error();
+        if (!Array.isArray(data) && Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+        if (!Array.isArray(data) && data.synopses && typeof data.synopses === 'object') titlesSynopses = { ...titlesSynopses, ...data.synopses, ...SYNOPSIS_OVERRIDES };
+        catalogItems = items;
+        lsSet(LS_CATALOG_CACHE, { items, categories, synopses: titlesSynopses });
+        statusEl.textContent = 'Catálogo sincronizado';
+      } catch (e) {
+        const cached = lsGet(LS_CATALOG_CACHE, null);
+        if (cached?.items?.length) {
+          catalogItems = cached.items;
+          if (Array.isArray(cached.categories)) categories = cached.categories;
+          if (cached.synopses) titlesSynopses = { ...cached.synopses, ...SYNOPSIS_OVERRIDES };
+          statusEl.textContent = 'Catálogo en caché';
+        } else {
+          statusEl.textContent = 'Sin catálogo local';
+        }
+      }
+      renderCategories();
+      setupHeroSlides();
+      renderCatalog();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        document.getElementById('installPwaBtn').classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      document.getElementById('installPwaBtn').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderCatalog);
+    renderCategories();
+    syncRemoteCatalog();
+  </script>
+</body>
+</html>
