@@ -22,9 +22,9 @@ on:
         description: "Dataset de HF (ej. usuario/streamsv-media)"
         required: true
       hf_folder:
-        description: "Carpeta dentro del dataset (ej. videos)"
-        required: true
-        default: "videos"
+        description: "Carpeta dentro del dataset (vacío = raíz)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -60,6 +60,8 @@ jobs:
         run: node scripts/hf-ingest.mjs
 
       - name: Commit updated catalog.json
+        env:
+          SLUG: ${{ inputs.slug }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -68,5 +70,6 @@ jobs:
             echo "Sin cambios en catalog.json"
           else
             git commit -m "chore(catalog): add HF url for ${SLUG}"
+            git pull --rebase origin main
             git push
           fi
