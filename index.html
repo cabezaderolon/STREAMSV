@@ -27,15 +27,9 @@
       --nf-red-hover: #f6121d;
     }
 
-    #mediaStage {
-      isolation: isolate;
-    }
+    #mediaStage { isolation: isolate; }
+    #videoContainer { z-index: 1; }
 
-    #videoContainer {
-      z-index: 1;
-    }
-
-    /* Marca de agua por encima del video/iframe, sin bloquear clics */
     #playerWatermark {
       position: absolute;
       top: 12px;
@@ -64,7 +58,6 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    /* Reproductor personalizado estilo barra roja + cabecera tipo serie */
     .sv-skin {
       position: relative;
       width: 100%;
@@ -81,11 +74,7 @@
       object-fit: contain;
       background: #000;
     }
-    .sv-grad-top,
-    .sv-grad-bottom,
-    .sv-top-bar,
-    .sv-center-bar,
-    .sv-bottom-bar {
+    .sv-grad-top, .sv-grad-bottom, .sv-top-bar, .sv-center-bar, .sv-bottom-bar {
       position: absolute;
       left: 0;
       right: 0;
@@ -114,12 +103,7 @@
       gap: 12px;
       padding: 12px 14px;
     }
-    .sv-show-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .sv-show-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .sv-show-poster {
       width: 34px;
       height: 48px;
@@ -128,10 +112,7 @@
       flex-shrink: 0;
       background: #1f1f1f;
     }
-    .sv-show-texts {
-      min-width: 0;
-      line-height: 1.15;
-    }
+    .sv-show-texts { min-width: 0; line-height: 1.15; }
     .sv-show-title {
       font-size: 14px;
       font-weight: 800;
@@ -147,12 +128,7 @@
       color: rgba(255, 255, 255, 0.78);
       margin-top: 2px;
     }
-    .sv-top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .sv-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .sv-ep-label {
       font-size: 12px;
       font-weight: 700;
@@ -195,12 +171,7 @@
       transition: transform 0.15s ease;
     }
     .sv-play-naked:active { transform: scale(0.9); }
-    .sv-circle-seek {
-      width: 52px;
-      height: 52px;
-      font-size: 14px;
-      letter-spacing: -0.02em;
-    }
+    .sv-circle-seek { width: 52px; height: 52px; font-size: 14px; letter-spacing: -0.02em; }
     .sv-bottom-bar {
       bottom: 0;
       z-index: 20;
@@ -209,17 +180,8 @@
       flex-direction: column;
       gap: 7px;
     }
-    .sv-progress-line {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .sv-time-txt {
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      color: #e5e5e5;
-      min-width: 38px;
-    }
+    .sv-progress-line { display: flex; align-items: center; gap: 9px; }
+    .sv-time-txt { font-size: 11px; font-variant-numeric: tabular-nums; color: #e5e5e5; min-width: 38px; }
     .sv-track {
       position: relative;
       flex: 1;
@@ -281,26 +243,15 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .sv-ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
-    }
+    .sv-ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
     .sv-skin.is-idle .sv-grad-top,
     .sv-skin.is-idle .sv-grad-bottom,
     .sv-skin.is-idle .sv-top-bar,
     .sv-skin.is-idle .sv-center-bar,
-    .sv-skin.is-idle .sv-bottom-bar {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .sv-skin.is-idle .sv-bottom-bar { opacity: 0; pointer-events: none; }
 
-    /* Capítulos vistos en verde sin bordes extra */
-    .ep-watched {
-      background-color: rgba(21, 128, 61, 0.78);
-      color: #ecfdf5;
-    }
-    .ep-watched:hover {
-      background-color: rgba(22, 163, 74, 0.9);
-    }
+    .ep-watched { background-color: rgba(21, 128, 61, 0.78); color: #ecfdf5; }
+    .ep-watched:hover { background-color: rgba(22, 163, 74, 0.9); }
 
     html, body {
       background-color: var(--nf-bg);
@@ -325,7 +276,6 @@
         rgba(20, 20, 20, 0) 80%
       );
     }
-
     .nf-hero-side {
       background: linear-gradient(
         to right,
@@ -334,11 +284,7 @@
         transparent 72%
       );
     }
-
-    .nf-hero-top {
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.7), transparent);
-    }
-
+    .nf-hero-top { background: linear-gradient(to bottom, rgba(20, 20, 20, 0.7), transparent); }
     .nf-hero-text { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
 
     .nf-btn-red {
@@ -621,7 +567,7 @@
 
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v51';
     const LS_PROGRESS = 'streamsv_progress_v1';
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
@@ -645,9 +591,7 @@
       lsSet(LS_PROGRESS, all);
     }
 
-    function epKey(seasonIdx, epIdx) {
-      return `s${seasonIdx}_e${epIdx}`;
-    }
+    function epKey(seasonIdx, epIdx) { return `s${seasonIdx}_e${epIdx}`; }
 
     let catalogItems = [];
     let categories = ['Todos', 'Series', 'Anime', 'Princesas', 'Animadas', 'Acción & Aventura', 'Románticas', 'Guerra', 'Superhéroes'];
@@ -678,10 +622,10 @@
     );
 
     function artFor(item) {
-      const key = String(item.id || item.title || '');
+      const key = String(item?.id || item?.title || '');
       const h = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0) % 360;
       const h2 = (h + 55) % 360;
-      const letter = escapeHtml((String(item.title || '?').trim()[0] || '?').toUpperCase());
+      const letter = escapeHtml((String(item?.title || '?').trim()[0] || '?').toUpperCase());
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
 <defs>
 <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,26%)"/><stop offset="1" stop-color="hsl(${h2},60%,8%)"/></linearGradient>
@@ -694,47 +638,6 @@
 <polygon points="680,235 680,365 790,300" fill="#ffffff" fill-opacity=".85"/>
 </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
-    const LS_FILES = 'streamsv_repo_files_v1';
-    const CONFUSABLES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ο': 'o', 'ν': 'v', 'ı': 'i' };
-    function normName(s) {
-      return String(s).normalize('NFKD')
-        .replace(/[\u0370-\u03FF\u0400-\u04FF\u0131]/g, (ch) => CONFUSABLES[ch] || ch)
-        .replace(/[^\x21-\x7E]/g, '')
-        .toLowerCase();
-    }
-
-    let repoFilesPromise = null;
-    function getRepoFiles() {
-      if (repoFilesPromise) return repoFilesPromise;
-      repoFilesPromise = (async () => {
-        const cached = lsGet(LS_FILES, null);
-        if (cached && Date.now() - cached.t < 30 * 60 * 1000) return cached.map;
-        const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
-        const repo = location.pathname.split('/')[1];
-        if (!owner || !repo) return {};
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
-        if (!res.ok) throw new Error('api');
-        const files = await res.json();
-        const map = {};
-        for (const f of files) if (f.type === 'file') map[normName(f.name)] = f.name;
-        lsSet(LS_FILES, { t: Date.now(), map });
-        return map;
-      })().catch(() => ({}));
-      return repoFilesPromise;
-    }
-
-    async function healLocalImage(img, item) {
-      img.dataset.healed = '1';
-      const src = img.getAttribute('src') || '';
-      let base = src.split('?')[0].replace(/^\.\//, '');
-      try { base = decodeURIComponent(base); } catch (e) {}
-      const map = await getRepoFiles();
-      const real = map[normName(base)];
-      if (real && real !== base) { img.src = './' + encodeURIComponent(real); return; }
-      img.onerror = null;
-      img.src = item ? artFor(item) : ART_FALLBACK;
     }
 
     const SYNOPSIS_OVERRIDES = {
@@ -750,7 +653,6 @@
       if (src.includes('maxresdefault.jpg')) { img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg'); return; }
       if (src.includes('sddefault.jpg')) { img.src = src.replace('sddefault.jpg', 'hqdefault.jpg'); return; }
       const item = catalogItems.find((i) => i.title === img.alt);
-      if (!/^(https?:|data:)/.test(src) && !img.dataset.healed) { healLocalImage(img, item); return; }
       img.onerror = null;
       img.src = item ? artFor(item) : ART_FALLBACK;
     }
@@ -783,9 +685,7 @@
       return ytUrl ? ytFrameUrl(ytUrl) : artFor(item);
     }
 
-    function heroBackdropFor(item) {
-      return item.backdrop || coverFor(item);
-    }
+    function heroBackdropFor(item) { return item.backdrop || coverFor(item); }
 
     function badgeFor(item) {
       const cached = getCachedPlaylist(item);
@@ -804,7 +704,7 @@
     function renderCategories() {
       const html = categories.map((cat) => {
         const active = activeCategory === cat;
-        return `<button onclick="selectCategory('${cat}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer border transition ${active ? 'bg-white text-black border-white' : 'bg-transparent text-neutral-200 border-white/30 hover:border-white'}">${cat}</button>`;
+        return `<button onclick="selectCategory('${escapeHtml(cat)}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer border transition ${active ? 'bg-white text-black border-white' : 'bg-transparent text-neutral-200 border-white/30 hover:border-white'}">${escapeHtml(cat)}</button>`;
       }).join('');
       document.getElementById('categoryBar').innerHTML = html;
       document.getElementById('categoryBarMobile').innerHTML = html;
@@ -826,7 +726,7 @@
         'friends',
         'dragon-ball-z-kai',
         'death-note',
-        'spider-man-brand-new-day',
+        'spider-man-un-nuevo-universo',
         'iron-man',
         'deadpool-1',
         'rapidos-y-furiosos-1'
@@ -853,16 +753,16 @@
       sec.classList.remove('hidden');
       const item = heroSlides[heroIndex % heroSlides.length];
       const bg = document.getElementById('heroBackdrop');
-      delete bg.dataset.healed;
       bg.alt = item.title;
       bg.onerror = () => {
         if (item.cover && bg.src !== item.cover) {
           bg.src = item.cover;
         } else {
-          handleThumbError(bg);
+          bg.onerror = null;
+          bg.src = artFor(item);
         }
       };
-      bg.src = heroBackdropFor(item);
+      bg.src = heroBackdropFor(item) || artFor(item);
       document.getElementById('heroBadge').textContent = badgeFor(item);
       document.getElementById('heroCategory').textContent = item.category;
       document.getElementById('heroTitle').textContent = item.title;
@@ -1069,9 +969,7 @@
       if (idx < 0 || idx >= manualEpisodes.length) return;
       activeManualIndex = idx;
       const seasonIdx = Math.max(0, currentItem?.seasons?.indexOf(currentSeason) ?? 0);
-      if (autoplay && currentItem) {
-        markWatched(currentItem.id, epKey(seasonIdx, idx));
-      }
+      if (autoplay && currentItem) markWatched(currentItem.id, epKey(seasonIdx, idx));
       const ep = manualEpisodes[idx];
       const epTitle = ep.title || `Capítulo ${idx + 1}`;
       const prefix = currentSeason ? `${currentItem.title} (${currentSeason.label || 'Temporada ' + currentSeason.season}) — ` : `${currentItem.title} — `;
@@ -1183,10 +1081,8 @@
         container.innerHTML = `
           <div id="svSkin" class="sv-skin" data-sv-player="1">
             <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata"></video>
-
             <div class="sv-grad-top"></div>
             <div class="sv-grad-bottom"></div>
-
             <header class="sv-top-bar">
               <div class="sv-show-meta">
                 ${posterSrc ? `<img src="${escapeHtml(posterSrc)}" alt="" class="sv-show-poster" onerror="this.style.display='none'" />` : ''}
@@ -1199,7 +1095,6 @@
                 ${epText ? `<span class="sv-ep-label">${escapeHtml(epText)}</span>` : ''}
               </div>
             </header>
-
             <div class="sv-center-bar">
               <button id="svBack10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Retroceder 10 segundos">-10</button>
               <button id="svPlayToggle" type="button" class="sv-play-naked" aria-label="Reproducir o pausar">
@@ -1213,7 +1108,6 @@
               </button>
               <button id="svFwd10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Adelantar 10 segundos">+10</button>
             </div>
-
             <footer class="sv-bottom-bar">
               <div class="sv-progress-line">
                 <span id="svCurTime" class="sv-time-txt">00:00</span>
@@ -1224,7 +1118,6 @@
                 </div>
                 <span id="svDurTime" class="sv-time-txt">00:00</span>
               </div>
-
               <div class="sv-controls-line">
                 <div class="flex items-center gap-2">
                   <button id="svMuteToggle" type="button" class="sv-ctrl-btn">Audio</button>
@@ -1286,9 +1179,7 @@
 
       const scheduleHide = () => {
         clearTimeout(svHideTimer);
-        if (!video.paused && !isSeeking) {
-          svHideTimer = setTimeout(() => skin.classList.add('is-idle'), HIDE_MS);
-        }
+        if (!video.paused && !isSeeking) svHideTimer = setTimeout(() => skin.classList.add('is-idle'), HIDE_MS);
       };
 
       const revealControls = (autoHide = true) => {
@@ -1299,12 +1190,8 @@
 
       skin.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button, input, .sv-track')) return;
-        if (skin.classList.contains('is-idle')) {
-          revealControls(true);
-        } else {
-          clearTimeout(svHideTimer);
-          skin.classList.add('is-idle');
-        }
+        if (skin.classList.contains('is-idle')) revealControls(true);
+        else { clearTimeout(svHideTimer); skin.classList.add('is-idle'); }
       });
 
       skin.addEventListener('mousemove', () => revealControls(true));
@@ -1341,19 +1228,13 @@
         seekAtClientX(e.clientX);
       });
       track.addEventListener('pointermove', (e) => { if (isSeeking) seekAtClientX(e.clientX); });
-      const stopSeeking = () => {
-        if (!isSeeking) return;
-        isSeeking = false;
-        scheduleHide();
-      };
+      const stopSeeking = () => { if (!isSeeking) return; isSeeking = false; scheduleHide(); };
       track.addEventListener('pointerup', stopSeeking);
       track.addEventListener('pointercancel', stopSeeking);
 
       video.onerror = () => showPlayerFailureOverlay(fallbackUrl || url);
       video.onended = () => {
-        if (manualEpisodes.length && activeManualIndex < manualEpisodes.length - 1) {
-          selectManualEpisode(activeManualIndex + 1, true);
-        }
+        if (manualEpisodes.length && activeManualIndex < manualEpisodes.length - 1) selectManualEpisode(activeManualIndex + 1, true);
       };
       video.onloadedmetadata = () => { durTimeEl.textContent = fmt(video.duration); paintProgress(); };
       video.ontimeupdate = () => { if (!isSeeking) paintProgress(); };
@@ -1366,50 +1247,18 @@
       video.onplay = () => { setPlayState(true); revealControls(true); };
       video.onpause = () => { setPlayState(false); revealControls(false); };
 
-      playBtn.onclick = (e) => {
-        e.stopPropagation();
-        if (video.paused) video.play().catch(() => {});
-        else video.pause();
-      };
-      backBtn.onclick = (e) => {
-        e.stopPropagation();
-        video.currentTime = Math.max(0, video.currentTime - 10);
-        revealControls(true);
-      };
-      fwdBtn.onclick = (e) => {
-        e.stopPropagation();
-        video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
-        revealControls(true);
-      };
+      playBtn.onclick = (e) => { e.stopPropagation(); if (video.paused) video.play().catch(() => {}); else video.pause(); };
+      backBtn.onclick = (e) => { e.stopPropagation(); video.currentTime = Math.max(0, video.currentTime - 10); revealControls(true); };
+      fwdBtn.onclick = (e) => { e.stopPropagation(); video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); revealControls(true); };
 
       const speeds = [1, 1.25, 1.5, 2];
       let sIdx = 0;
-      speedBtn.onclick = (e) => {
-        e.stopPropagation();
-        sIdx = (sIdx + 1) % speeds.length;
-        video.playbackRate = speeds[sIdx];
-        speedBtn.textContent = `${speeds[sIdx]}x`;
-        revealControls(true);
-      };
+      speedBtn.onclick = (e) => { e.stopPropagation(); sIdx = (sIdx + 1) % speeds.length; video.playbackRate = speeds[sIdx]; speedBtn.textContent = `${speeds[sIdx]}x`; revealControls(true); };
 
-      muteBtn.onclick = (e) => {
-        e.stopPropagation();
-        video.muted = !video.muted;
-        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
-        revealControls(true);
-      };
-      volRange.oninput = (e) => {
-        e.stopPropagation();
-        video.volume = Number(volRange.value);
-        video.muted = video.volume === 0;
-        muteBtn.textContent = video.muted ? 'Silencio' : 'Audio';
-        revealControls(true);
-      };
+      muteBtn.onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; muteBtn.textContent = video.muted ? 'Silencio' : 'Audio'; revealControls(true); };
+      volRange.oninput = (e) => { e.stopPropagation(); video.volume = Number(volRange.value); video.muted = video.volume === 0; muteBtn.textContent = video.muted ? 'Silencio' : 'Audio'; revealControls(true); };
 
-      video.play().then(() => revealControls(true)).catch(() => {
-        setPlayState(false);
-        revealControls(false);
-      });
+      video.play().then(() => revealControls(true)).catch(() => { setPlayState(false); revealControls(false); });
     }
 
     function startInlinePlayback() {
@@ -1480,7 +1329,6 @@
       document.getElementById('modalBadge').textContent = badgeFor(item);
       document.getElementById('modalTitle').textContent = item.title;
       const coverEl = document.getElementById('infoCover');
-      delete coverEl.dataset.healed;
       coverEl.alt = item.title;
       coverEl.onerror = () => handleThumbError(coverEl);
       coverEl.src = coverFor(item);
@@ -1569,9 +1417,7 @@
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
-      if (choice?.outcome === 'accepted') {
-        document.getElementById('installPwaBtn').classList.add('hidden');
-      }
+      if (choice?.outcome === 'accepted') document.getElementById('installPwaBtn').classList.add('hidden');
       deferredPrompt = null;
     }
 
