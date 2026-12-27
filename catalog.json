@@ -13,6 +13,7 @@
     "Películas de Acción"
   ],
   "synopses": {
+    "anatomia-segun-grey": "Drama médico centrado en la residencia quirúrgica de Meredith Grey y sus compañeros en Seattle, entre casos extremos, guardias interminables y relaciones personales.",
     "onegai-my-melody-temp-1": "My Melody llega al mundo humano con la misión de detener a Kuromi y su melodía oscura, mientras intenta ayudar a sus amigos sin provocar más caos.",
     "no-game-no-life": "Dos hermanos invencibles en los videojuegos son transportados a Disboard, un mundo donde todo se decide mediante apuestas y juegos.",
     "friends": "Seis inseparables amigos navegan el amor, el trabajo y la vida adulta en Manhattan entre risas, enredos y el icónico Central Perk.",
@@ -2415,6 +2416,32 @@
               "url": "https://mega.nz/file/9RNBXQIb#55jWSdG9BbiBIp0y4SzHRutLmXaY7QHwYChFiNcAjq4",
               "hfUrl": "https://huggingface.co/datasets/cabezaderolon/streamsv/resolve/main/Kai15.mp4"
             },
+            {
+  "id": "anatomia-segun-grey",
+  "title": "Anatomía según Grey",
+  "category": "Series",
+  "badge": "Drama",
+  "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/anatomia-segun-grey.jpg",
+  "backdrop": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/anatomia-segun-grey-backdrop.jpg",
+  "seasons": [
+    {
+      "season": 1,
+      "label": "Temporada 1",
+      "episodes": [
+        { "title": "Capítulo 1", "url": "" },
+        { "title": "Capítulo 2", "url": "" },
+        { "title": "Capítulo 3", "url": "" },
+        { "title": "Capítulo 4", "url": "" },
+        { "title": "Capítulo 5", "url": "" },
+        { "title": "Capítulo 6", "url": "" },
+        { "title": "Capítulo 7", "url": "" },
+        { "title": "Capítulo 8", "url": "" },
+        { "title": "Capítulo 9", "url": "" }
+      ]
+    }
+  ]
+}
+
             {
               "title": "capitulo 16",
               "url": "https://mega.nz/file/wQlSRQAL#G_Wq_UFcylboB_IfTN9nzzzN16347u4YcuBP4S5ol94",
