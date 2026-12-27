@@ -1,0 +1,72 @@
+name: HF Dataset Ingest
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: "ID en catalog.json (ej. garfield)"
+        required: true
+      slug:
+        description: "Nombre base sin extensión (ej. garfield-1x1)"
+        required: true
+      source_url:
+        description: "URL directa (.mp4/.mkv/.webm) o página origen"
+        required: true
+      season:
+        description: "Temporada (opcional, ej. 1)"
+        required: false
+      episode:
+        description: "Capítulo (opcional, ej. 1)"
+        required: false
+      hf_repo:
+        description: "Dataset de HF (ej. usuario/streamsv-media)"
+        required: true
+      hf_folder:
+        description: "Carpeta dentro del dataset (ej. videos)"
+        required: true
+        default: "videos"
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install playwright @huggingface/hub
+          npx playwright install --with-deps chromium
+
+      - name: Download, rename and upload to Hugging Face
+        env:
+          ITEM_ID: ${{ inputs.item_id }}
+          SLUG: ${{ inputs.slug }}
+          SOURCE_URL: ${{ inputs.source_url }}
+          SEASON: ${{ inputs.season }}
+          EPISODE: ${{ inputs.episode }}
+          HF_REPO: ${{ inputs.hf_repo }}
+          HF_FOLDER: ${{ inputs.hf_folder }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: node scripts/hf-ingest.mjs
+
+      - name: Commit updated catalog.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          if git diff --staged --quiet; then
+            echo "Sin cambios en catalog.json"
+          else
+            git commit -m "chore(catalog): add HF url for ${SLUG}"
+            git push
+          fi
