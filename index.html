@@ -121,8 +121,8 @@
       min-width: 0;
     }
     .sv-show-poster {
-      width: 34px;
-      height: 48px;
+      width: 80px;
+      height: 45px;
       object-fit: cover;
       border-radius: 4px;
       flex-shrink: 0;
@@ -389,6 +389,25 @@
       border: 0;
       z-index: 1;
     }
+    .sv-feat-wrap{max-width:1440px;width:100%;margin:0 auto;padding:12px 16px 0;box-sizing:border-box}
+    .sv-feat-wrap[hidden]{display:none}
+    .sv-feat{position:relative;height:400px;border-radius:16px;overflow:hidden;background:#222}
+    @media(min-width:640px){.sv-feat{height:500px}}
+    .sv-feat>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .sv-feat-shade{position:absolute;inset:0;background:linear-gradient(to top,#141414 0%,rgba(20,20,20,.8) 30%,rgba(20,20,20,0) 70%)}
+    .sv-feat-body{position:absolute;left:0;right:0;bottom:0;padding:20px;text-align:center}
+    .sv-feat-meta{display:flex;gap:8px;justify-content:center;align-items:center;font-size:12px;font-weight:700}
+    .sv-feat-tag{background:#e50914;border-radius:4px;padding:2px 6px;text-transform:uppercase;font-size:10px}
+    #heroTitle{font-size:30px;font-weight:800;line-height:1.15;margin:8px 0}
+    #heroSynopsis{font-size:13px;color:#ddd;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .sv-feat-actions{display:flex;gap:10px;margin-top:12px;justify-content:center}
+    .sv-feat-actions button{flex:1;max-width:200px;border-radius:6px;padding:10px;font-weight:800;font-size:14px;cursor:pointer}
+    .sv-feat-play{background:#fff;color:#000}
+    .sv-feat-info{background:rgba(109,109,110,.75);color:#fff}
+    #heroDots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+    #heroDots button{width:10px;height:6px;border-radius:9px;background:rgba(255,255,255,.4)}
+    #heroDots button.on{width:28px;background:#e50914}
+    @media(min-width:640px){.sv-feat-body{text-align:left;padding:32px 40px;max-width:640px}.sv-feat-meta,.sv-feat-actions,#heroDots{justify-content:flex-start}#heroTitle{font-size:48px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#141414] text-white">
@@ -425,43 +444,19 @@
     <span id="catalogSyncStatus">Cargando catálogo…</span>
   </div>
 
-  <div id="heroWrapper" class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-3">
-    <section id="heroSection" class="relative w-full h-[380px] sm:h-[500px] rounded-2xl overflow-hidden select-none bg-[#141414] ring-1 ring-white/15 shadow-2xl">
-      <img id="heroBackdrop" src="" alt="" decoding="async" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
-      <div class="nf-hero-top absolute inset-x-0 top-0 h-20"></div>
-      <div class="nf-hero-side hidden sm:block absolute inset-0"></div>
-      <div class="nf-hero-bottom absolute inset-0"></div>
-
-      <div class="absolute inset-0 z-10 px-5 sm:px-10 pb-6 flex flex-col justify-end items-center sm:items-start text-center sm:text-left">
-        <div class="max-w-xl space-y-2.5 nf-hero-text">
-          <div class="flex items-center justify-center sm:justify-start gap-2">
-            <span class="px-1.5 py-0.5 rounded bg-[#e50914] text-[10px] font-black tracking-widest uppercase">Destacado</span>
-            <span id="heroBadge" class="text-xs font-bold text-neutral-200"></span>
-            <span id="heroCategory" class="text-xs text-neutral-300"></span>
-          </div>
-          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold text-white leading-tight"></h1>
-          <p id="heroSynopsis" class="text-xs sm:text-sm text-neutral-200 line-clamp-2 leading-relaxed"></p>
-
-          <div class="flex items-center justify-center sm:justify-start gap-2.5 pt-2 w-full">
-            <button onclick="playHeroItem()"
-              class="flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-md bg-white text-black hover:bg-neutral-200 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8C7 3.9 8 3.3 8.8 3.8l11.2 7.2c.7.5.7 1.5 0 2L8.8 20.2c-.8.5-1.8-.1-1.8-1V4.8z"/></svg>
-              <span>Reproducir</span>
-            </button>
-            <button onclick="openDetailsFromHero()"
-              class="flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-md nf-btn-dark font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
-              <span>+ Más info</span>
-            </button>
-          </div>
+  <div id="heroWrapper" class="sv-feat-wrap" hidden>
+    <section id="heroSection" class="sv-feat">
+      <img id="heroBackdrop" alt="" decoding="async" />
+      <div class="sv-feat-shade"></div>
+      <div class="sv-feat-body">
+        <div class="sv-feat-meta"><span class="sv-feat-tag">Destacado</span><span id="heroBadge"></span><span id="heroCategory"></span></div>
+        <h1 id="heroTitle"></h1>
+        <p id="heroSynopsis"></p>
+        <div class="sv-feat-actions">
+          <button type="button" class="sv-feat-play" onclick="playHeroItem()">▶ Reproducir</button>
+          <button type="button" class="sv-feat-info" onclick="openDetailsFromHero()">+ Más info</button>
         </div>
-
-        <div class="mt-4 w-full flex items-center justify-between gap-4">
-          <div id="heroDots" class="flex items-center gap-2"></div>
-          <div class="flex items-center gap-2">
-            <button onclick="prevHeroSlide()" aria-label="Anterior" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">‹</button>
-            <button onclick="nextHeroSlide()" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-black/75 border border-white/25 text-white cursor-pointer">›</button>
-          </div>
-        </div>
+        <div id="heroDots"></div>
       </div>
     </section>
   </div>
@@ -621,7 +616,7 @@
 
     const REMOTE_CATALOG_URL = './catalog.json';
     const LS_PLAYLIST = 'streamsv_pl_';
-    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v50';
+    const LS_CATALOG_CACHE = 'streamsv_remote_catalog_v51';
     const LS_PROGRESS = 'streamsv_progress_v1';
 
     const EP_IDLE = 'px-3 py-2 rounded text-xs font-semibold text-left cursor-pointer inline-flex items-center gap-2 w-full bg-white/10 text-neutral-200 hover:bg-white/20';
@@ -750,6 +745,12 @@
       if (src.includes('maxresdefault.jpg')) { img.src = src.replace('maxresdefault.jpg', 'sddefault.jpg'); return; }
       if (src.includes('sddefault.jpg')) { img.src = src.replace('sddefault.jpg', 'hqdefault.jpg'); return; }
       const item = catalogItems.find((i) => i.title === img.alt);
+      // el link propio falló: buscar una carátula en internet
+      if (item && /^https?:/.test(src) && !item.brokenCover) {
+        item.brokenCover = true;
+        clearTimeout(artTimer);
+        artTimer = setTimeout(fillMissingArt, 600);
+      }
       if (!/^(https?:|data:)/.test(src) && !img.dataset.healed) { healLocalImage(img, item); return; }
       img.onerror = null;
       img.src = item ? artFor(item) : ART_FALLBACK;
@@ -768,8 +769,67 @@
       return Array.isArray(item.episodes) ? item.episodes : [];
     }
 
+    // Opcional: clave gratuita de themoviedb.org (mejores portadas horizontales, sobre todo de películas)
+    const TMDB_API_KEY = '';
+    const LS_ART = 'streamsv_art_v1';
+    const artCache = lsGet(LS_ART, {});
+    const titleKey = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'y').replace(/\band\b/g, 'y').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '');
+    const getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+    async function findArt(item) {
+      const name = item.searchTitle || item.title.replace(/\s*\(.*?\)|\s+Temp\s*\d+$/gi, '');
+      const want = titleKey(name), q = encodeURIComponent(name);
+      const isSeries = Boolean(item.seasons || item.playlistUrl);
+      const sameYear = (d) => !item.year || String(d || '').startsWith(String(item.year));
+      if (TMDB_API_KEY) {
+        const r = await getJson(`https://api.themoviedb.org/3/search/${isSeries ? 'tv' : 'movie'}?api_key=${TMDB_API_KEY}&language=es-MX&query=${q}`);
+        const hit = r.results.find((x) => [x.name, x.title, x.original_name, x.original_title].some((t) => titleKey(t) === want) && sameYear(x.first_air_date || x.release_date));
+        if (hit) {
+          const img = (p, w) => p ? `https://image.tmdb.org/t/p/${w}${p}` : '';
+          return { cover: img(hit.backdrop_path || hit.poster_path, 'w780'), backdrop: img(hit.backdrop_path, 'w1280') };
+        }
+      }
+      if (isSeries) {
+        const r = await getJson(`https://api.tvmaze.com/search/shows?q=${q}`);
+        const hit = r.map((x) => x.show).find((s) => titleKey(s.name) === want && sameYear(s.premiered));
+        if (hit) {
+          const imgs = await getJson(`https://api.tvmaze.com/shows/${hit.id}/images`);
+          const bg = imgs.find((i) => i.type === 'background')?.resolutions?.original?.url || '';
+          return { cover: bg || hit.image?.original || '', backdrop: bg };
+        }
+      }
+      if (item.category === 'Anime') {
+        const r = await getJson(`https://kitsu.io/api/edge/anime?filter%5Btext%5D=${q}`);
+        const hit = r.data.map((x) => x.attributes).find((a) => [a.canonicalTitle, ...Object.values(a.titles || {})].some((t) => titleKey(t) === want));
+        if (hit) return { cover: hit.coverImage?.original || hit.posterImage?.large || '', backdrop: hit.coverImage?.original || '' };
+      }
+      for (const lang of ['es', 'en']) {
+        const r = await getJson(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&gsrsearch=${q}&prop=pageimages&piprop=thumbnail&pithumbsize=800&pilicense=any`);
+        const hit = Object.values(r.query?.pages || {}).find((p) => titleKey(p.title) === want && p.thumbnail);
+        if (hit) return { cover: hit.thumbnail.source, backdrop: '' };
+      }
+      return null;
+    }
+
+    async function fillMissingArt() {
+      let changed = false;
+      for (const item of catalogItems) {
+        const missing = !item.cover && !item.url && !item.playlistUrl;
+        const noCover = !item.cover && !extractYouTubeId(item.url || '');
+        if (!(missing || noCover || item.brokenCover) || artCache[item.id]) continue;
+        try {
+          const art = await findArt(item);
+          if (art?.cover) { artCache[item.id] = art; changed = true; }
+        } catch (e) {}
+      }
+      if (changed) { lsSet(LS_ART, artCache); setupHeroSlides(); renderCatalog(); }
+    }
+
+    let artTimer = null;
     function coverFor(item) {
-      if (item.cover) {
+      if (!item.backdrop && artCache[item.id]?.backdrop) item.backdrop = artCache[item.id].backdrop;
+      if ((!item.cover || item.brokenCover) && artCache[item.id]?.cover) return artCache[item.id].cover;
+      if (item.cover && !item.brokenCover) {
         const raw = String(item.cover);
         if (raw.startsWith('./') || raw.startsWith('data:image/svg+xml')) return raw;
         return raw.replace(/\/(hqdefault|mqdefault|default)\.jpg(\?.*)?$/i, '/maxresdefault.jpg$2');
@@ -820,60 +880,47 @@
     function resetFilters() { document.getElementById('searchInput').value = ''; selectCategory('Todos'); }
 
     function setupHeroSlides() {
-      const featuredIds = [
-        'anatomia-segun-grey',
-        'breaking-bad',
-        'friends',
-        'dragon-ball-z-kai',
-        'death-note',
-        'spider-man-brand-new-day',
-        'iron-man',
-        'deadpool-1',
-        'rapidos-y-furiosos-1'
-      ];
+      const featuredIds = ['harry-potter','anatomia-segun-grey','breaking-bad','friends','the-good-doctor','dragon-ball-z-kai','death-note','spider-man-un-nuevo-universo','iron-man','rapidos-y-furiosos-1'];
       const picked = featuredIds.map((id) => findItem(id)).filter(Boolean);
-      const series = catalogItems.filter((i) => i.category === 'Series' || i.category === 'Anime');
-      heroSlides = picked.length ? picked : (series.length ? series : catalogItems.slice(0, 6));
+      heroSlides = picked.length ? picked : catalogItems.slice(0, 6);
       heroIndex = 0;
       renderHero();
+      restartHeroTimer();
+      const sec = document.getElementById('heroSection');
+      let x0 = null;
+      sec.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+      sec.ontouchend = (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) { goToHeroSlide(heroIndex + (dx < 0 ? 1 : -1)); restartHeroTimer(); }
+      };
+    }
+
+    function restartHeroTimer() {
       clearInterval(heroTimer);
-      if (heroSlides.length > 1) heroTimer = setInterval(() => nextHeroSlide(true), 7000);
+      if (heroSlides.length > 1) heroTimer = setInterval(() => goToHeroSlide(heroIndex + 1), 7000);
     }
 
     function renderHero() {
       const wrap = document.getElementById('heroWrapper');
-      const sec = document.getElementById('heroSection');
       const q = document.getElementById('searchInput').value.trim();
-      if (!heroSlides.length || activeCategory !== 'Todos' || q) {
-        sec.classList.add('hidden');
-        if (wrap) wrap.classList.add('hidden');
-        return;
-      }
-      if (wrap) wrap.classList.remove('hidden');
-      sec.classList.remove('hidden');
-      const item = heroSlides[heroIndex % heroSlides.length];
+      wrap.hidden = !heroSlides.length || activeCategory !== 'Todos' || Boolean(q);
+      if (wrap.hidden) return;
+      const item = heroSlides[heroIndex];
       const bg = document.getElementById('heroBackdrop');
-      delete bg.dataset.healed;
+      const sources = [item.backdrop, coverFor(item), artFor(item)].filter(Boolean);
+      let n = 0;
+      bg.onerror = () => { if (++n < sources.length) bg.src = sources[n]; };
       bg.alt = item.title;
-      bg.onerror = () => {
-        if (item.cover && bg.src !== item.cover) {
-          bg.src = item.cover;
-        } else {
-          bg.onerror = null;
-          bg.src = artFor(item);
-        }
-      };
-      bg.src = heroBackdropFor(item);
+      bg.src = sources[0];
       document.getElementById('heroBadge').textContent = badgeFor(item);
       document.getElementById('heroCategory').textContent = item.category;
       document.getElementById('heroTitle').textContent = item.title;
       document.getElementById('heroSynopsis').textContent = synopsisFor(item);
-      document.getElementById('heroDots').innerHTML = heroSlides.map((_, idx) => `<button onclick="goToHeroSlide(${idx})" class="h-1.5 rounded-full cursor-pointer ${idx === heroIndex ? 'w-7 bg-[#e50914]' : 'w-2.5 bg-white/40'}"></button>`).join('');
+      document.getElementById('heroDots').innerHTML = heroSlides.map((_, i) => `<button type="button" aria-label="Destacado ${i + 1}" onclick="goToHeroSlide(${i}); restartHeroTimer()" class="${i === heroIndex ? 'on' : ''}"></button>`).join('');
     }
 
     function goToHeroSlide(i) { heroIndex = (i + heroSlides.length) % heroSlides.length; renderHero(); }
-    function nextHeroSlide(auto = false) { goToHeroSlide(heroIndex + 1); if (!auto) { clearInterval(heroTimer); heroTimer = setInterval(() => nextHeroSlide(true), 7000); } }
-    function prevHeroSlide() { goToHeroSlide(heroIndex - 1); }
     function playHeroItem() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id, { autoplay: true }); }
     function openDetailsFromHero() { const it = heroSlides[heroIndex]; if (it) openPlayerModal(it.id); }
 
@@ -1180,10 +1227,10 @@
         const showTitle = currentItem?.title || title || 'Título';
         const showCat = currentItem?.category || 'Video';
         const epText = episodeLabel || (manualEpisodes[activeManualIndex]?.title) || '';
-        const posterSrc = currentItem ? coverFor(currentItem) : '';
+        const posterSrc = currentItem ? (currentItem.backdrop || coverFor(currentItem)) : '';
         container.innerHTML = `
           <div id="svSkin" class="sv-skin" data-sv-player="1">
-            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata"></video>
+            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata" poster="${escapeHtml(posterSrc)}"></video>
 
             <div class="sv-grad-top"></div>
             <div class="sv-grad-bottom"></div>
@@ -1484,7 +1531,7 @@
       delete coverEl.dataset.healed;
       coverEl.alt = item.title;
       coverEl.onerror = () => handleThumbError(coverEl);
-      coverEl.src = coverFor(item);
+      coverEl.src = item.backdrop || coverFor(item);
       document.getElementById('modalSynopsis').textContent = synopsisFor(item);
 
       const epSection = document.getElementById('episodesSection');
@@ -1558,6 +1605,7 @@
       renderCategories();
       setupHeroSlides();
       renderCatalog();
+      fillMissingArt();
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
