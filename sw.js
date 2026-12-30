@@ -1,4 +1,4 @@
-const CACHE_NAME = 'streamsv-v51';
+const CACHE_NAME = 'streamsv-v52';
 const ASSETS = [
   './',
   './index.html',
