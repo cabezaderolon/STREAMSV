@@ -7,7 +7,6 @@ const SMTP_HOST = process.env.SMTP_HOST;
 const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
-const FORCE_EMAIL = process.env.FORCE_EMAIL === "true";
 
 if (!CATALOG_URL) {
   throw new Error("Falta CATALOG_URL");
@@ -114,24 +113,19 @@ fs.writeFileSync(
   )
 );
 
-if (broken.length === 0 && !FORCE_EMAIL) {
-  console.log(`Todo OK (${targets.length} enlaces revisados).`);
-  process.exit(0);
-}
-
 if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
   throw new Error("Faltan variables SMTP (SMTP_HOST, SMTP_USER o SMTP_PASS)");
 }
 
-const rows =
-  broken.length === 0
-    ? "<li>Sin enlaces caídos (prueba forzada).</li>"
-    : broken
-        .map(
-          (b) =>
-            `<li><b>${b.id}</b> (${b.episode}) [${b.field}] → ${b.status} ${b.error} — <code>${b.url}</code></li>`
-        )
-        .join("\n");
+const hasBroken = broken.length > 0;
+const rows = hasBroken
+  ? broken
+      .map(
+        (b) =>
+          `<li><b>${b.id}</b> (${b.episode}) [${b.field}] → ${b.status} ${b.error} — <code>${b.url}</code></li>`
+      )
+      .join("\n")
+  : "<li>✅ Todos los enlaces revisados están funcionando correctamente.</li>";
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -145,15 +139,14 @@ await transporter.verify();
 const info = await transporter.sendMail({
   from: `"StreamSV Monitor" <${SMTP_USER}>`,
   to: TO_EMAIL,
-  subject:
-    broken.length === 0
-      ? `[StreamSV] Prueba OK (${targets.length} enlaces revisados)`
-      : `[StreamSV] ${broken.length} enlace(s) caído(s) detectado(s)`,
+  subject: hasBroken
+    ? `[StreamSV] ${broken.length} enlace(s) caído(s) detectado(s)`
+    : `[StreamSV] Todo OK (${targets.length} enlaces revisados)`,
   html: `
-    <h3>Reporte de enlaces</h3>
+    <h3>${hasBroken ? "Reporte de enlaces caídos" : "Reporte de catálogo: Sin caídas"}</h3>
     <p>Total revisados: ${targets.length} | Fallidos: ${broken.length}</p>
     <ul>${rows}</ul>
   `,
 });
 
-console.log(`Correo enviado a ${TO_EMAIL}. messageId=${info.messageId}`);
+console.log(`Correo enviado a ${TO_EMAIL} (${broken.length} fallos). messageId=${info.messageId}`);
