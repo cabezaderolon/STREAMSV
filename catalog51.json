@@ -1,0 +1,498 @@
+{
+  "categories": [
+    "Todos",
+    "Series",
+    "Series Animadas",
+    "Anime",
+    "Películas",
+    "Películas Animadas",
+    "Películas Románticas",
+    "Películas de Acción",
+    "Doramas",
+    "Animadas",
+    "Saga Rápidos y Furiosos",
+    "Saga Marvel",
+    "Saga Spider-Man",
+    "Saga DC",
+    "Saga Transformers",
+    "Saga Star Wars",
+    "Saga Jurassic",
+    "Saga Toy Story",
+    "Saga Scary Movie"
+  ],
+  "synopses": {
+    "breaking-bad": "Un profesor de química con cáncer terminal se asocia con un exalumno para fabricar metanfetamina y asegurar el futuro de su familia.",
+    "anatomia-segun-grey": "Drama médico centrado en la residencia quirúrgica de Meredith Grey y sus compañeros en Seattle, entre casos extremos, guardias interminables y relaciones personales.",
+    "onegai-my-melody-temp-1": "My Melody llega al mundo humano con la misión de detener a Kuromi y su melodía oscura, mientras intenta ayudar a sus amigos sin provocar más caos.",
+    "no-game-no-life": "Dos hermanos invencibles en los videojuegos son transportados a Disboard, un mundo donde todo se decide mediante apuestas y juegos.",
+    "friends": "Seis inseparables amigos navegan el amor, el trabajo y la vida adulta en Manhattan entre risas, enredos y el icónico Central Perk.",
+    "death-note": "Un estudiante brillante encuentra un cuaderno sobrenatural capaz de matar a cualquier persona cuyo nombre sea escrito en él, iniciando un duelo de ingenio contra el detective L.",
+    "the-good-doctor": "Un joven cirujano con autismo y síndrome del sabio se une a un prestigioso hospital y debe demostrar su extraordinario talento.",
+    "dos-hombres-y-medio": "La vida despreocupada de un soltero cambia por completo cuando su hermano y su sobrino se mudan a su casa en Malibú.",
+    "harry-potter": "Un niño huérfano descubre que es mago y comienza su educación mágica en el colegio Hogwarts.",
+    "my-melody-y-kuromi": "Serie en stop motion sobre las aventuras y travesuras de My Melody y Kuromi en el pueblo de Mariland.",
+    "dragon-ball-z-kai": "Versión remasterizada y fiel al manga de Dragon Ball Z que sigue las batallas de Goku y los guerreros Z para proteger la Tierra.",
+    "dragon-ball-beerus": "El dios de la destrucción despierta de un largo sueño y pone a prueba a los guerreros Z en busca de un rival a su altura.",
+    "spider-man-un-nuevo-universo": "Peter Parker opera a tiempo completo como Spider-Man en una Nueva York donde nadie lo recuerda, enfrentando nuevos retos y amenazas.",
+    "iron-man": "Un genio industrial construye una armadura de alta tecnología para escapar del cautiverio y se convierte en un héroe blindado.",
+    "iron-man-2": "Con su identidad de héroe ya conocida por el mundo, Tony Stark enfrenta nuevas amenazas y presiones del gobierno.",
+    "iron-man-3": "Tras un ataque a su hogar, Tony Stark debe arreglárselas sin su armadura para enfrentar a un enemigo que ataca desde las sombras.",
+    "avengers-2012": "Un grupo de héroes con habilidades extraordinarias se une para enfrentar una amenaza que ninguno podría detener por separado.",
+    "avengers-endgame": "Los héroes sobrevivientes intentan revertir una devastadora pérdida y restaurar el equilibrio del universo.",
+    "rapidos-y-furiosos-1": "Un policía encubierto se infiltra en las carreras callejeras ilegales de Los Ángeles para investigar robos de camiones, forjando una lealtad inesperada.",
+    "galaxia-wander": "Un nómada optimista y su fiel corcel viajan por la galaxia ayudando a los demás mientras desbaratan los planes del villano Don Hater.",
+    "si-la-vida-te-da-mandarinas": "Drama coreano sobre el amor, la perseverancia y los sueños de una joven pareja en la isla de Jeju a lo largo de las estaciones."
+  },
+  "items": [
+    {
+      "id": "breaking-bad",
+      "title": "Breaking Bad",
+      "category": "Series",
+      "badge": "Drama",
+      "year": 2008,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/breaking%20bad.jpg",
+      "synopsis": "Un profesor de química con cáncer terminal se asocia con un exalumno para fabricar metanfetamina y asegurar el futuro de su familia.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breakingbad1%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 2",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x2%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 3",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x3%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 4",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x4%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 5",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x5%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 6",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x6.mp4"
+            },
+            {
+              "title": "Capítulo 7",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%201x7%20-%20720p.mp4"
+            }
+          ]
+        },
+        {
+          "season": 2,
+          "label": "Temporada 2",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x1%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 2",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x2%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 3",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x3%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 4",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x4%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 5",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x5%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 6",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x6%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 7",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x7%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 8",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x8%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 9",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x9%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 10",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x10.mp4"
+            },
+            {
+              "title": "Capítulo 11",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x11%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 12",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x12%20-%20720p.mp4"
+            },
+            {
+              "title": "Capítulo 13",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/breakingbad/resolve/main/breaking%20bad%202x13%20-%20720p.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friends",
+      "title": "Friends",
+      "category": "Series",
+      "badge": "Comedia",
+      "year": 1994,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/Friends.jpg",
+      "synopsis": "Seis inseparables amigos navegan el amor, el trabajo y la vida adulta en Manhattan entre risas, enredos y el icónico Central Perk.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": "https://mega.nz/file/0i0gjAYZ#2t2G_WfpLt63NjfoIRA8ZutvPy384fIFOe5iWDc2VW8"
+            },
+            {
+              "title": "Capítulo 2",
+              "url": "https://mega.nz/file/AzFW2LTD#OAzsQSwG_NKVPoek4qZpuIRcqb0XK_PABSreLPSuri8"
+            },
+            {
+              "title": "Capítulo 3",
+              "url": "https://mega.nz/file/5u9FRZoL#RSMAmymFKk78TA6YtUKUn3gkhQyfAYv3L_iHBI6_Hlw"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harry-potter",
+      "title": "Harry Potter",
+      "category": "Series",
+      "badge": "Fantasía",
+      "year": 2026,
+      "synopsis": "Un niño huérfano descubre que es mago y comienza su educación mágica en el colegio Hogwarts.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-good-doctor",
+      "title": "The Good Doctor",
+      "category": "Series",
+      "badge": "Drama",
+      "year": 2017,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/The%20good%20doctor.jpg",
+      "synopsis": "Un joven cirujano con autismo y síndrome del sabio se une a un prestigioso hospital y debe demostrar su extraordinario talento.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anatomia-segun-grey",
+      "title": "Anatomía según Grey",
+      "category": "Series",
+      "badge": "Drama",
+      "year": 2005,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/anatomia-segun-grey.jpg",
+      "synopsis": "Drama médico centrado en la residencia quirúrgica de Meredith Grey y sus compañeros en Seattle, entre casos extremos, guardias interminables y relaciones personales.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-melody-y-kuromi",
+      "title": "My Melody y Kuromi",
+      "searchTitle": "My Melody & Kuromi",
+      "category": "Series Animadas",
+      "badge": "Infantiles",
+      "year": 2025,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/My%20melody%20y%20kuromi.jpg",
+      "synopsis": "Serie en stop motion sobre las aventuras y travesuras de My Melody y Kuromi en el pueblo de Mariland.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e01.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 2",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e02.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 3",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e03.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 4",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e04.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 5",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e05.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 6",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e06.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 7",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e07.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 8",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e08.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 9",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e09.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 10",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e10.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 11",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e11.2025.1080P-Dual-Lat.mkv"
+            },
+            {
+              "title": "Capítulo 12",
+              "url": "https://huggingface.co/datasets/cabezaderolon/Kuromirositafresita/resolve/main/My.Melody.%26.Kuromi.S01e12.2025.1080P-Dual-Lat.mkv"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garfield-serie-2026",
+      "title": "Garfield (Serie 2026)",
+      "category": "Series Animadas",
+      "badge": "Animada",
+      "searchTitle": "Garfield",
+      "year": 2026,
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "galaxia-wander",
+      "title": "Galaxia Wander",
+      "category": "Series Animadas",
+      "badge": "Animada",
+      "searchTitle": "Wander Over Yonder",
+      "year": 2013,
+      "synopsis": "Un nómada optimista y su fiel corcel viajan por la galaxia ayudando a los demás mientras desbaratan los planes del villano Don Hater.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-ball-z-kai",
+      "title": "Dragon Ball Z Kai",
+      "category": "Anime",
+      "badge": "Anime",
+      "year": 2009,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/T00002548-base_asset_16x9-en-US.jpeg",
+      "synopsis": "Versión remasterizada y fiel al manga de Dragon Ball Z que sigue las batallas de Goku y los guerreros Z para proteger la Tierra.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/streamsv/resolve/main/Kai1.mp4"
+            },
+            {
+              "title": "Capítulo 2",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/streamsv/resolve/main/Kai2.mp4"
+            },
+            {
+              "title": "Capítulo 3",
+              "hfUrl": "https://huggingface.co/datasets/cabezaderolon/streamsv/resolve/main/Kai3.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boda-de-luciernagas",
+      "title": "Boda de Luciérnagas",
+      "category": "Anime",
+      "badge": "Anime",
+      "searchTitle": "Firefly Wedding",
+      "year": 2026,
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "death-note",
+      "title": "Death Note",
+      "category": "Anime",
+      "badge": "Anime",
+      "year": 2006,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/death-note.jpg",
+      "synopsis": "Un estudiante brillante encuentra un cuaderno sobrenatural capaz de matar a cualquier persona cuyo nombre sea escrito en él, iniciando un duelo de ingenio contra el detective L.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": "https://mega.nz/file/BFgClBpT#6u4BvF_yurLTX3Q8Ak0s_UimC8HumYX__1HVBVeiGCQ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spider-man-un-nuevo-universo",
+      "title": "Spider-Man: Brand New Day",
+      "category": "Saga Spider-Man",
+      "badge": "Spider-Man",
+      "year": 2026,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/%E2%80%8Bspider-man-brand-new-day.jpg",
+      "synopsis": "Peter Parker opera a tiempo completo como Spider-Man en una Nueva York donde nadie lo recuerda, enfrentando nuevos retos y amenazas.",
+      "url": "https://mega.nz/file/27p2HLLR#GI2L1PfLTXLnyz1uE5osXwRbslAue7oOdrOa3ibPNRw"
+    },
+    {
+      "id": "iron-man",
+      "title": "Iron Man",
+      "category": "Saga Marvel",
+      "badge": "MARVEL",
+      "year": 2008,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/Ironman.jpg",
+      "synopsis": "Un genio industrial construye una armadura de alta tecnología para escapar del cautiverio y se convierte en un héroe blindado.",
+      "url": "https://mega.nz/file/BJ0wnRoL#Cn7bZgF7u6uwSgWQImIOa3DEkOabuR8c-uFMbRgI-dU"
+    },
+    {
+      "id": "iron-man-2",
+      "title": "Iron Man 2",
+      "category": "Saga Marvel",
+      "badge": "MARVEL",
+      "year": 2010,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/ironman2.jpg",
+      "synopsis": "Con su identidad de héroe ya conocida por el mundo, Tony Stark enfrenta nuevas amenazas y presiones del gobierno.",
+      "url": "https://hgcloud.to/e/qunfdxitnl5b"
+    },
+    {
+      "id": "iron-man-3",
+      "title": "Iron Man 3",
+      "category": "Saga Marvel",
+      "badge": "MARVEL",
+      "year": 2013,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/iron%20man3.jpg",
+      "synopsis": "Tras un ataque a su hogar, Tony Stark debe arreglárselas sin su armadura para enfrentar a un enemigo que ataca desde las sombras.",
+      "url": "https://hgcloud.to/e/zjo7wxiy9f9y"
+    },
+    {
+      "id": "rapidos-y-furiosos-1",
+      "title": "Rápidos y Furiosos",
+      "category": "Saga Rápidos y Furiosos",
+      "badge": "Saga",
+      "year": 2001,
+      "cover": "https://huggingface.co/datasets/cabezaderolon/Portadas/resolve/main/Rapidosyfuriosos.jpg",
+      "synopsis": "Un policía encubierto se infiltra en las carreras callejeras ilegales de Los Ángeles para investigar robos de camiones, forjando una lealtad inesperada.",
+      "url": "https://mega.nz/file/9d83yKBY#RfWAb8vdrODfIRJ-j6zzrYaezdgCnlSZwZcsWh8aPt8"
+    },
+    {
+      "id": "transformers",
+      "title": "Transformers",
+      "category": "Saga Transformers",
+      "badge": "Saga",
+      "year": 2007,
+      "url": ""
+    },
+    {
+      "id": "si-la-vida-te-da-mandarinas",
+      "title": "Si la Vida te da Mandarinas",
+      "category": "Doramas",
+      "badge": "Dorama",
+      "searchTitle": "When Life Gives You Tangerines",
+      "year": 2025,
+      "synopsis": "Drama coreano sobre el amor, la perseverancia y los sueños de una joven pareja en la isla de Jeju a lo largo de las estaciones.",
+      "seasons": [
+        {
+          "season": 1,
+          "label": "Temporada 1",
+          "episodes": [
+            {
+              "title": "Capítulo 1",
+              "url": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
