@@ -1886,7 +1886,10 @@ const stop=()=>{const si=Math.max(0,currentItem?.seasons?.indexOf(currentSeason)
 document.querySelector('[aria-label="Salir"]').onclick=async()=>{ $('nxPanel')?.remove(); if($('videoContainer').classList.contains('hidden'))return closePlayerModal();
   const v=$('svCustomVideo')||$('hlsVideo');
   try{ if(!v)throw 0; await v.requestPictureInPicture();
-    v.addEventListener('leavepictureinpicture',()=>pip(false),{once:true}); pip(true); modal.scrollTo(0,0);
+    v.addEventListener('leavepictureinpicture',()=>setTimeout(()=>{ if(!v.isConnected)return;
+      if(!v.paused)return pip(false);
+      const y=modal.scrollTop,before=modal.scrollHeight,si=Math.max(0,currentItem?.seasons?.indexOf(currentSeason)??0);
+      stopInlinePlayback(); if(currentItem?.seasons)selectSeason(si); pip(false); modal.scrollTop=y>0?y+modal.scrollHeight-before:0; },250),{once:true}); pip(true); modal.scrollTo(0,0);
     if(document.fullscreenElement)await document.exitFullscreen(); unlockOrientationSafe();
   }catch(e){ if(document.fullscreenElement)document.exitFullscreen(); unlockOrientationSafe(); stop(); } };
 const back=document.createElement('button');back.className='nx-back';back.textContent='✕';back.setAttribute('aria-label','Volver al catálogo');back.onclick=()=>closePlayerModal();modal.firstElementChild.append(back);
