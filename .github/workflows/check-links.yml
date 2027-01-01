@@ -3,7 +3,11 @@ name: Check Catalog Links
 on:
   schedule:
     - cron: "0 */12 * * *" # Cada 12 horas
-  workflow_dispatch: # Botón para probarlo manual
+  workflow_dispatch: {} # Botón para probarlo manual
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   check:
@@ -18,6 +22,7 @@ jobs:
       - name: Revisar catálogo y reportar
         env:
           CATALOG_URL: ${{ vars.CATALOG_URL }}
+          FORCE_EMAIL: "true"
           TO_EMAIL: juradooscarg@gmail.com
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
