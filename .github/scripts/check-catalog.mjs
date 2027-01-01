@@ -7,6 +7,7 @@ const SMTP_HOST = process.env.SMTP_HOST;
 const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
+const FORCE_EMAIL = process.env.FORCE_EMAIL === "true";
 
 if (!CATALOG_URL) {
   throw new Error("Falta CATALOG_URL");
@@ -104,16 +105,33 @@ for (let i = 0; i < targets.length; i += concurrency) {
   }
 }
 
-fs.writeFileSync("health-report.json", JSON.stringify({ checkedAt: new Date().toISOString(), total: targets.length, broken }, null, 2));
+fs.writeFileSync(
+  "health-report.json",
+  JSON.stringify(
+    { checkedAt: new Date().toISOString(), total: targets.length, broken },
+    null,
+    2
+  )
+);
 
-if (broken.length === 0) {
+if (broken.length === 0 && !FORCE_EMAIL) {
   console.log(`Todo OK (${targets.length} enlaces revisados).`);
   process.exit(0);
 }
 
-const rows = broken
-  .map((b) => `<li><b>${b.id}</b> (${b.episode}) [${b.field}] → ${b.status} ${b.error} — <code>${b.url}</code></li>`)
-  .join("\n");
+if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+  throw new Error("Faltan variables SMTP (SMTP_HOST, SMTP_USER o SMTP_PASS)");
+}
+
+const rows =
+  broken.length === 0
+    ? "<li>Sin enlaces caídos (prueba forzada).</li>"
+    : broken
+        .map(
+          (b) =>
+            `<li><b>${b.id}</b> (${b.episode}) [${b.field}] → ${b.status} ${b.error} — <code>${b.url}</code></li>`
+        )
+        .join("\n");
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -122,15 +140,20 @@ const transporter = nodemailer.createTransport({
   auth: { user: SMTP_USER, pass: SMTP_PASS },
 });
 
-await transporter.sendMail({
+await transporter.verify();
+
+const info = await transporter.sendMail({
   from: `"StreamSV Monitor" <${SMTP_USER}>`,
   to: TO_EMAIL,
-  subject: `[StreamSV] ${broken.length} enlace(s) caído(s) detectado(s)`,
+  subject:
+    broken.length === 0
+      ? `[StreamSV] Prueba OK (${targets.length} enlaces revisados)`
+      : `[StreamSV] ${broken.length} enlace(s) caído(s) detectado(s)`,
   html: `
-    <h3>Reporte de enlaces caídos</h3>
+    <h3>Reporte de enlaces</h3>
     <p>Total revisados: ${targets.length} | Fallidos: ${broken.length}</p>
     <ul>${rows}</ul>
   `,
 });
 
-console.log(`Reporte enviado a ${TO_EMAIL} con ${broken.length} fallos.`);
+console.log(`Correo enviado a ${TO_EMAIL}. messageId=${info.messageId}`);
