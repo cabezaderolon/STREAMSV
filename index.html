@@ -1868,30 +1868,27 @@ box.append(cast,x);$('mediaStage').append(box);
 })();
 </script>
 <style>
-#mediaStage.nx-mini{position:fixed!important;right:12px;bottom:12px;width:min(60vw,380px)!important;height:auto!important;max-height:none!important;aspect-ratio:16/9!important;z-index:70;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px #000c}
-.nx-mini .nx-top,.nx-mini .sv-skin>:not(video),.nx-mini #playerWatermark,.nx-mini .nx-float,.nx-mini #nxPanel{display:none!important}
-.nx-over{position:absolute;inset:0;z-index:80;display:none;cursor:pointer}.nx-mini .nx-over{display:block}
-.nx-over button,.nx-back{width:34px;height:34px;border-radius:50%;background:#000c;color:#fff;cursor:pointer}
-.nx-over button{position:absolute;top:4px;right:4px}
-.nx-back{display:none;position:absolute;top:10px;right:10px;z-index:40;width:42px;height:42px}
-#playerModal.has-mini .nx-back{display:block}
-#playerModal.has-mini #nxInfo{padding-top:64px}
+#mediaStage.nx-pip{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;overflow:hidden;pointer-events:none}
+.nx-back{display:none;position:absolute;top:10px;right:10px;z-index:40;width:42px;height:42px;border-radius:50%;background:#000c;color:#fff}
+#playerModal.has-pip .nx-back{display:block}
+#playerModal.has-pip #nxInfo{padding-top:64px}
 </style>
 <script>
 (()=>{
 const $=i=>document.getElementById(i), stage=$('mediaStage'), modal=$('playerModal');
-const mini=on=>{stage.classList.toggle('nx-mini',on);modal.classList.toggle('has-mini',on);};
-const top=()=>{mini(false);modal.scrollTo({top:0,behavior:'smooth'});};
-const destroy=destroyPlayers; destroyPlayers=function(){mini(false);destroy();};
-// Elegir capítulo: llevar la vista al reproductor
+const pip=on=>{stage.classList.toggle('nx-pip',on);modal.classList.toggle('has-pip',on);};
+const leave=()=>{ if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{}); pip(false); };
+const top=()=>{leave();modal.scrollTo({top:0,behavior:'smooth'});};
+const destroy=destroyPlayers; destroyPlayers=function(){leave();destroy();};
 $('episodesGrid').addEventListener('click',top);
-// X: minimizar sin detener
-document.querySelector('[aria-label="Salir"]').onclick=()=>{ $('nxPanel')?.remove(); if($('videoContainer').classList.contains('hidden'))return closePlayerModal();
-  if(document.fullscreenElement)document.exitFullscreen(); unlockOrientationSafe(); mini(true); };
-const over=document.createElement('div');over.className='nx-over';over.tabIndex=0;over.innerHTML='<button type="button" aria-label="Detener">✕</button>';
-over.onclick=e=>{ if(!e.target.closest('button'))return top();
-  const si=Math.max(0,currentItem?.seasons?.indexOf(currentSeason)??0); stopInlinePlayback(); if(currentItem?.seasons)selectSeason(si); };
-stage.append(over);
+// X: pasar el video a la ventana flotante de Android
+const stop=()=>{const si=Math.max(0,currentItem?.seasons?.indexOf(currentSeason)??0); stopInlinePlayback(); if(currentItem?.seasons)selectSeason(si); modal.scrollTo(0,0);};
+document.querySelector('[aria-label="Salir"]').onclick=async()=>{ $('nxPanel')?.remove(); if($('videoContainer').classList.contains('hidden'))return closePlayerModal();
+  const v=$('svCustomVideo')||$('hlsVideo');
+  try{ if(!v)throw 0; await v.requestPictureInPicture();
+    v.addEventListener('leavepictureinpicture',()=>pip(false),{once:true}); pip(true); modal.scrollTo(0,0);
+    if(document.fullscreenElement)await document.exitFullscreen(); unlockOrientationSafe();
+  }catch(e){ if(document.fullscreenElement)document.exitFullscreen(); unlockOrientationSafe(); stop(); } };
 const back=document.createElement('button');back.className='nx-back';back.textContent='✕';back.setAttribute('aria-label','Volver al catálogo');back.onclick=()=>closePlayerModal();modal.firstElementChild.append(back);
 // Un toque muestra, otro oculta: el móvil simula "mousemove" al tocar
 const add=EventTarget.prototype.addEventListener;
