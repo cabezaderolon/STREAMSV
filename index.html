@@ -1282,37 +1282,30 @@
         const posterSrc = currentItem ? coverFor(currentItem) : '';
         container.innerHTML = `
           <div id="svSkin" class="sv-skin" data-sv-player="1">
-            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata" poster="${escapeHtml(posterSrc)}"></video>
+            <video id="svCustomVideo" src="${escapeHtml(url)}" autoplay playsinline preload="metadata" controlslist="nodownload"></video>
 
             <div class="sv-grad-top"></div>
             <div class="sv-grad-bottom"></div>
 
             <header class="sv-top-bar">
               <div class="sv-show-meta">
-                ${posterSrc ? `<img src="${escapeHtml(posterSrc)}" alt="" class="sv-show-poster" onerror="this.style.display='none'" />` : ''}
+                
                 <div class="sv-show-texts">
                   <div class="sv-show-title">${escapeHtml(showTitle)}</div>
                   <div class="sv-show-cat">${escapeHtml(showCat)}</div>
                 </div>
               </div>
-              <div class="sv-top-right">
+              <div class="sv-top-right"><button type="button" class="sv-ctrl-btn" aria-label="Enviar a TV" onclick="event.stopPropagation();document.querySelector('#playerModal .nx-cast').click()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2h-5M3 12a8 8 0 018 8M3 16a4 4 0 014 4M3 20h.01"/></svg></button>
                 ${epText ? `<span class="sv-ep-label">${escapeHtml(epText)}</span>` : ''}
               </div>
             </header>
 
             <div class="sv-center-bar">
-              <button id="svBack10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Retroceder 10 segundos">-10</button>
               <button id="svPlayToggle" type="button" class="sv-play-naked" aria-label="Reproducir o pausar">
-                <svg id="svPauseIcon" viewBox="0 0 100 100" class="w-14 h-14 fill-white">
-                  <rect x="22" y="16" width="20" height="68" rx="6"></rect>
-                  <rect x="58" y="16" width="20" height="68" rx="6"></rect>
-                </svg>
-                <svg id="svPlayIcon" viewBox="0 0 100 100" class="w-14 h-14 fill-white hidden">
-                  <path d="M28 18 C28 12, 35 8, 40 11 L83 39 C89 43, 89 57, 83 61 L40 89 C35 92, 28 88, 28 82 Z"></path>
-                </svg>
+                <svg id="svPauseIcon" viewBox="0 0 24 24" class="w-14 h-14 fill-white"><rect x="5.5" y="4" width="4.5" height="16" rx="1"/><rect x="14" y="4" width="4.5" height="16" rx="1"/></svg>
+                <svg id="svPlayIcon" viewBox="0 0 24 24" class="w-14 h-14 fill-white hidden"><path d="M7 5.2c0-.9 1-1.5 1.8-1l10.6 6.6c.8.5.8 1.9 0 2.4L8.800 19.800c-.8.5-1.8-.1-1.8-1z"/></svg>
               </button>
-              <button id="svFwd10" type="button" class="sv-circle-btn sv-circle-seek" aria-label="Adelantar 10 segundos">+10</button>
-            </div>
+              </div>
 
             <footer class="sv-bottom-bar">
               <div class="sv-progress-line">
@@ -1394,15 +1387,23 @@
         else clearTimeout(svHideTimer);
       };
 
+      let press, held = false, rate = 1, down = false;
+      skin.oncontextmenu = (e) => e.preventDefault();
+      skin.ondragstart = () => false;
       skin.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button, input, .sv-track')) return;
-        if (skin.classList.contains('is-idle')) {
-          revealControls(true);
-        } else {
-          clearTimeout(svHideTimer);
-          skin.classList.add('is-idle');
-        }
+        down = true; held = false;
+        press = setTimeout(() => { held = true; rate = video.playbackRate; video.playbackRate = 2; }, 450);
       });
+      const release = (e) => {
+        if (!down) return;
+        down = false; clearTimeout(press);
+        if (held) { video.playbackRate = rate; return; }
+        if (e.type !== 'pointerup') return;
+        if (skin.classList.contains('is-idle')) revealControls(true);
+        else { clearTimeout(svHideTimer); skin.classList.add('is-idle'); }
+      };
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => skin.addEventListener(t, release));
 
       skin.addEventListener('mousemove', () => revealControls(true));
 
@@ -1468,12 +1469,12 @@
         if (video.paused) video.play().catch(() => {});
         else video.pause();
       };
-      backBtn.onclick = (e) => {
+      if (backBtn) backBtn.onclick = (e) => {
         e.stopPropagation();
         video.currentTime = Math.max(0, video.currentTime - 10);
         revealControls(true);
       };
-      fwdBtn.onclick = (e) => {
+      if (fwdBtn) fwdBtn.onclick = (e) => {
         e.stopPropagation();
         video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
         revealControls(true);
@@ -1754,7 +1755,8 @@ document.addEventListener('keydown',e=>{
 #playerModal>div>.sticky>*{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#000a;display:grid;place-items:center}
 #playerModal>div>.sticky>[aria-label="Cerrar"]{order:-1;margin-right:auto;font-size:0}
 #playerModal [aria-label="Cerrar"]::before{content:'←';font-size:22px}
-#playerModal:has(#svSkin)>div>.sticky{display:none}
+#playerModal:has(#svSkin)>div>.sticky{position:sticky;background:#000;pointer-events:auto}
+#playerModal:has(#svSkin)>div>.sticky>.nx-cast{display:none}
 #nxHero:has(#videoContainer.hidden) #mediaStage{aspect-ratio:4/5;max-height:62vh}
 #nxHero:has(#videoContainer.hidden) #mediaStage::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(#0000,var(--nx))}
 #nxInfo{text-align:center}#modalTitle{font-size:clamp(34px,9vw,56px)}#modalTitle~*{justify-content:center}#nxInfo h3{display:none}
@@ -1764,17 +1766,9 @@ document.addEventListener('keydown',e=>{
 #episodesGrid .th{width:100%;aspect-ratio:16/9;border-radius:12px;background:#ffffff14 center/cover;display:grid;place-items:center;font-weight:800}
 #similarGrid>*{flex:0 0 min(58vw,240px)}
 @media(min-width:900px){#nxHero:has(#videoContainer.hidden) #mediaStage{aspect-ratio:16/8}#nxInfo{text-align:left}}
-.gp{position:absolute;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:#fff}
-.gp video{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.gp .ui{position:absolute;inset:0;background:linear-gradient(#000a,#0000 25%,#0000 65%,#000c);transition:opacity .2s}.gp.off .ui{opacity:0;visibility:hidden}
-.gp button{color:#fff;min-width:40px;height:40px;cursor:pointer;font-weight:700}
-.gp .top{position:absolute;inset:8px 10px auto;display:flex;align-items:center;gap:10px}.gp .top b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gp .mid{position:absolute;left:50%;top:50%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:#0008;font-size:24px}
-.gp .bot{position:absolute;inset:auto 12px 6px}.gp .bot div{display:flex;align-items:center;gap:8px;font-size:13px}.gp time{flex:1}
-.gp input{width:100%;accent-color:#e50914}
-.gp .x2{position:absolute;top:52px;left:50%;translate:-50%;background:#000a;padding:4px 12px;border-radius:20px}
-body:has(#svSkin) #playerWatermark{display:none}
 #splash{position:fixed;inset:0;z-index:999;background:#070a18;display:grid;place-items:center;color:#e50914;font-weight:900;font-size:28px;letter-spacing:.14em}
+#videoContainer .sv-skin{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.sv-skin video{pointer-events:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Cinzel:wght@800&family=Creepster&family=Dancing+Script:wght@700&family=Fredoka:wght@700&family=Luckiest+Guy&family=Orbitron:wght@900&family=Oswald:wght@700&family=Russo+One&display=swap">
 <script>
@@ -1835,34 +1829,6 @@ openPlayerModal=function(id,o){ open(id,o); const i=findItem(id); if(!i)return; 
   $('modalSynopsis').classList.remove('all'); $('similarTitle').textContent='Si te gusta '+i.title;
   if(!i.seasons?.length&&!i.playlistUrl){ $('episodesSection').classList.remove('hidden');$('episodesCount').textContent='';
     const b=document.createElement('button');b.innerHTML=`<div class="th" style="background-image:url('${heroBackdropFor(i)}')">▶</div><span>Ver película</span>`;b.onclick=startInlinePlayback;$('episodesGrid').replaceChildren(b); } };
-// Reproductor propio
-const single=renderSingleSource;
-renderSingleSource=function(url,title,fb,label){ if(!direct(url)){single(url,title,fb,label);return $('playerModal').scrollTo(0,0);}
-  setVideoStageVisible(true);$('playerNotice').classList.add('hidden');$('playerModal').scrollTo(0,0);
-  const box=$('videoContainer');box.innerHTML=`<div id="svSkin" class="gp"><video id="svCustomVideo" autoplay playsinline controlslist="nodownload" src="${escapeHtml(url)}"></video><div class="x2" hidden>2x ▶▶</div>
-<div class="ui"><div class="top"><button data-a="list" aria-label="Lista">☰</button><b>${escapeHtml(title)}</b><button data-a="cast" aria-label="Enviar a TV">▣</button></div>
-<button class="mid" data-a="play">❚❚</button><div class="bot"><input type="range" min="0" max="1000" value="0" aria-label="Progreso"><div><button data-a="list" aria-label="Lista">≡</button><time></time>
-<button data-a="cc" hidden>CC</button><button data-a="speed">1x</button><button data-a="fs" aria-label="Pantalla completa">⤢</button></div></div></div></div>`;
-  const p=box.firstChild,v=p.querySelector('video'),r=p.querySelector('input'),q=a=>p.querySelector(`[data-a=${a}]`),x2=p.querySelector('.x2');
-  let hide,press,held=false,rate=1;
-  const show=()=>{p.classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>!v.paused&&p.classList.add('off'),4000);};
-  const f=s=>new Date((s||0)*1000).toISOString().slice(s>=3600?11:14,19);
-  p.oncontextmenu=e=>e.preventDefault();p.ondragstart=()=>false;
-  p.onpointerdown=e=>{if(e.target.closest('button,input'))return show();held=false;press=setTimeout(()=>{held=true;v.playbackRate=2;x2.hidden=false;},450);};
-  const up=e=>{clearTimeout(press);if(held){v.playbackRate=rate;x2.hidden=true;}else if(e.type==='pointerup'&&!e.target.closest('button,input'))p.classList.contains('off')?show():p.classList.add('off');held=false;};
-  p.onpointerup=p.onpointercancel=p.onpointerleave=up;
-  p.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;show();
-    if(a==='play')v.paused?v.play():v.pause(); if(a==='list')nxPanel(); if(a==='fs')toggleFullscreenLandscape();
-    if(a==='cast'){v.remote?.prompt().catch(()=>{})??v.webkitShowPlaybackTargetPicker?.();}
-    if(a==='speed'){rate=rate>=2?1:rate+.25;v.playbackRate=rate;q('speed').textContent=rate+'x';}
-    if(a==='cc'){const t=v.textTracks[0];t.mode=t.mode==='showing'?'hidden':'showing';}};
-  r.oninput=()=>{v.currentTime=r.value/1000*v.duration;show();};
-  v.ontimeupdate=()=>{r.value=v.currentTime/v.duration*1000||0;p.querySelector('time').textContent=f(v.currentTime)+' / '+f(v.duration);};
-  v.onloadedmetadata=()=>q('cc').hidden=!v.textTracks.length;
-  v.onplay=()=>{q('play').textContent='❚❚';show();};v.onpause=()=>{q('play').textContent='▶';show();};
-  v.onended=()=>{if(manualEpisodes.length&&activeManualIndex<manualEpisodes.length-1)selectManualEpisode(activeManualIndex+1,true);};
-  v.onerror=()=>showPlayerFailureOverlay(fb||url);
-  p.onmousemove=show;v.play().catch(()=>show());q('play').focus();show(); };
 // Girar al entrar en pantalla completa, también en reproductores externos
 const rot=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)screen.orientation?.lock?.('landscape').catch(()=>{});else unlockOrientationSafe();};
 document.addEventListener('fullscreenchange',rot);document.addEventListener('webkitfullscreenchange',rot);
