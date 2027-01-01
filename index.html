@@ -1835,5 +1835,37 @@ document.addEventListener('fullscreenchange',rot);document.addEventListener('web
 new MutationObserver(()=>document.querySelectorAll('#videoContainer iframe:not([allowfullscreen])').forEach(f=>{f.setAttribute('allowfullscreen','');f.src=f.src;})).observe($('videoContainer'),{childList:true});
 })();
 </script>
+<style>
+#playerModal>div>.sticky{display:none!important}
+.nx-top{position:absolute;top:10px;right:10px;z-index:55;display:flex;gap:8px;transition:opacity .25s}
+.nx-top button{width:42px;height:42px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:20px;cursor:pointer}
+#mediaStage:has(.sv-skin) .nx-top .nx-cast{display:none}
+#mediaStage:has(.sv-skin.is-idle) .nx-top{opacity:0;pointer-events:none}
+.sv-skin .sv-top-bar{padding-right:64px}
+#playerWatermark{right:66px!important}
+@media(min-width:900px){
+#nxHero~div{max-width:none!important;padding:16px 48px 48px!important}
+#nxHero:has(#videoContainer.hidden) #mediaStage{aspect-ratio:auto;height:82vh;max-height:none}
+#nxHero:has(#videoContainer:not(.hidden)) #mediaStage{aspect-ratio:auto;height:100vh;max-height:none}
+#nxHero:has(#videoContainer.hidden) #infoCover{mask-image:none}
+#nxHero:has(#videoContainer.hidden) #mediaStage::after{inset:0;background:linear-gradient(90deg,#070a18f2,#070a1800 65%),linear-gradient(#0000 55%,#070a18)}
+#nxHero:has(#videoContainer.hidden) #nxInfo{z-index:5;bottom:24px}
+#episodesGrid>button,#similarGrid>*{flex:0 0 300px}
+#heroSection.sv-feat{aspect-ratio:auto;height:70vh;border-radius:12px}
+}
+</style>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const sync=syncEpisodeButtons;
+syncEpisodeButtons=function(a,t){ const b=[...$('episodesGrid').children], th=b.map(x=>x.querySelector('.th')); sync(a,t); b.forEach((x,n)=>th[n]&&x.prepend(th[n])); };
+const box=document.createElement('div');box.className='nx-top';
+const cast=document.querySelector('#playerModal .nx-cast');
+const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Salir');
+x.onclick=()=>{ $('nxPanel')?.remove(); if($('videoContainer').classList.contains('hidden'))return closePlayerModal();
+  if(document.fullscreenElement)document.exitFullscreen(); stopInlinePlayback(); setVideoStageVisible(false); $('playerModal').scrollTo(0,0); };
+box.append(cast,x);$('mediaStage').append(box);
+})();
+</script>
 </body>
 </html>
