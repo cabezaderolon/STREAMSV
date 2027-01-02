@@ -1479,3 +1479,14 @@ new MutationObserver(()=>{
   v.addEventListener('error',soltar);
 }).observe(c,{childList:true});
 })();
+
+
+/* ========== BOTÓN "App": en Android descarga la APK (en PC e iPhone sigue igual) ========== */
+(()=>{
+  if(!/Android/i.test(navigator.userAgent))return;
+  const b=document.getElementById('installPwaBtn');
+  if(navigator.userAgent.includes('STREAMSV-APK')){ b.style.display='none'; return; } // ya está dentro de la app
+  b.classList.remove('hidden');
+  window.addEventListener('appinstalled',()=>b.classList.remove('hidden'));
+  installPWA=()=>{const a=document.createElement('a');a.href='./streamsv.apk';a.download='streamsv.apk';a.click();};
+})();
