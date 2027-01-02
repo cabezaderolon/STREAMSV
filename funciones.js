@@ -1423,3 +1423,58 @@ const WEB_URL='https://cabezaderolon.github.io/STREAMSV/'; // dirección de tu w
     document.body.append(t); si.focus();
   }catch(e){}
 })();
+
+/* ========== PORTADAS: búsqueda flexible si no hay nombre exacto ========== */
+const buscarExacta=findArt;
+findArt=async item=>{
+  try{ const a=await buscarExacta(item); if(a?.cover)return a; }catch(e){}
+  const base=(item.searchTitle||item.title).replace(/\(.*?\)|\bTemp(orada)?\s*\d+/gi,'').trim();
+  for(const nombre of new Set([base,base.split(/[:\-–]/)[0].trim()])){
+    const r=await getJson(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&language=es-MX&query=${encodeURIComponent(nombre)}`);
+    const lista=r.results.filter(x=>x.media_type!=='person');
+    const x=lista.find(x=>x.backdrop_path)||lista.find(x=>x.poster_path);
+    if(x)return {cover:'https://image.tmdb.org/t/p/w780'+(x.backdrop_path||x.poster_path)};
+  }
+  return null;
+};
+/* vuelve a buscar las que antes fallaron */
+Object.keys(artCache).forEach(k=>{ if(!artCache[k].cover)delete artCache[k]; });
+lsSet(LS_ART,artCache);
+
+/* ========== PRECARGA: junta hasta 2 minutos antes de reproducir ========== */
+(()=>{
+const r=document.getElementById('repro'), c=r.querySelector('#videoContainer');
+const caja=document.createElement('div'); caja.id='precarga'; caja.hidden=true;
+caja.innerHTML='<b>STREAMSV</b><span></span><button>Ver ya</button>'; r.append(caja);
+const texto=caja.querySelector('span');
+let reloj;
+const parar=()=>{ clearInterval(reloj); reloj=null; caja.hidden=true; };
+const adelante=v=>{ const b=v.buffered,t=v.currentTime;
+  for(let i=0;i<b.length;i++) if(b.start(i)<=t+.5&&b.end(i)>=t) return b.end(i)-t;
+  return 0; };
+function esperar(v,meta){
+  if(reloj)return;
+  let mejor=0, quieto=0;
+  const seguir=()=>{ parar(); v.play().catch(()=>{}); };
+  v.preload='auto'; v.pause(); caja.hidden=false; texto.textContent='Cargando…';
+  caja.querySelector('button').onclick=e=>{ e.stopPropagation(); seguir(); };
+  reloj=setInterval(()=>{
+    if(!v.isConnected)return parar();
+    if(!v.paused)v.pause();
+    const hay=adelante(v), queda=(v.duration||Infinity)-v.currentTime-1, objetivo=Math.max(1,Math.min(meta,queda));
+    texto.textContent='Cargando '+Math.floor(hay)+' s de '+Math.round(objetivo);
+    if(hay>mejor+.5){ mejor=hay; quieto=0; } else quieto++;
+    // listo, o el dispositivo ya no guarda más (15 s sin avanzar)
+    if(hay>=objetivo || (quieto>=30&&hay>3) || quieto>=60) seguir();
+  },500);
+}
+new MutationObserver(()=>{
+  parar();
+  const v=c.querySelector('video'); if(!v)return;
+  v.autoplay=false; esperar(v,120);
+  let empezo=false;
+  v.addEventListener('playing',()=>empezo=true);
+  v.addEventListener('waiting',()=>{ if(empezo&&!v.seeking)esperar(v,45); });
+  v.addEventListener('error',parar);
+}).observe(c,{childList:true});
+})();
