@@ -506,3 +506,11 @@ body{padding-left:210px;font-size:18px}
 #playerWatermark{position:absolute!important;top:auto!important;left:auto!important;right:var(--wr,8px)!important;bottom:var(--wb,8px)!important;transform-origin:bottom right;z-index:35;pointer-events:none}
 #repro:has(.sv-skin:not(.is-idle)) #playerWatermark{opacity:0}
 .apk .nx-cast,.apk [aria-label="Enviar a TV"]{display:none!important}
+
+/* ========== Precarga ========== */
+#precarga{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#070a18e6;color:#fff}
+#precarga[hidden]{display:none}
+#precarga b{color:#e50914;font:900 clamp(20px,6vw,48px) 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
+#precarga button{padding:6px 18px;border-radius:8px;background:#e50914;font-weight:700;cursor:pointer}
+#repro.mini #precarga b,#repro.mini #precarga button{display:none}
+#repro:has(#precarga:not([hidden])) #puntos{display:none}
