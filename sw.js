@@ -1,5 +1,8 @@
-const CACHE_NAME = 'streamsv-v54';
+const CACHE_NAME = 'streamsv-v60';
 const ASSETS = [
+  './player.js?v=3',
+  './funciones.js?v=26',
+  './diseno.css?v=21',
   './',
   './index.html',
   './catalog.json',

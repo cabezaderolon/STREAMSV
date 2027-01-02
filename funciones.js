@@ -1063,7 +1063,16 @@ function plano(d){ if(!d.secciones) return d;
     async function syncRemoteCatalog() {
       const statusEl = document.getElementById('catalogSyncStatus');
       try {
-        const res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
+        // Dentro de la APK: primero el catálogo de la web; si falla, la caché y por último la copia interna
+        let res = null;
+        if (navigator.userAgent.includes('STREAMSV-APK')) {
+          res = await Promise.race([
+            fetch('https://cabezaderolon.github.io/STREAMSV/catalog.json', { cache: 'no-store' }),
+            new Promise((ok) => setTimeout(ok, 6000, null)),
+          ]).catch(() => null);
+          if (!res?.ok && lsGet(LS_CATALOG_CACHE, null)?.items?.length) throw new Error();
+        }
+        if (!res?.ok) res = await fetch(REMOTE_CATALOG_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error();
         const data = plano(await res.json());
         const items = Array.isArray(data) ? data : data.items;
@@ -1490,3 +1499,37 @@ new MutationObserver(()=>{
   window.addEventListener('appinstalled',()=>b.classList.remove('hidden'));
   installPWA=()=>{const a=document.createElement('a');a.href='./streamsv.apk';a.download='streamsv.apk';a.click();};
 })();
+
+
+/* ========== GESTOS Y SALTOS DEL REPRODUCTOR ========== */
+(()=>{
+const css=document.createElement('style');
+css.textContent=`#svSkin{touch-action:none}#svSkin .sv-center-bar{display:flex;align-items:center;justify-content:center;gap:clamp(18px,7vw,70px)}
+.sv-salto{pointer-events:auto;width:56px;height:56px;color:#fff}.sv-salto svg{width:100%;height:100%}
+#svNivel{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:60;background:#000c;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;font:700 14px sans-serif;pointer-events:none}`;
+document.head.append(css);
+let brillo=1,g=null,reloj;
+const poner=()=>{const s=document.getElementById('svSkin'),v=s?.querySelector('video'),barra=s?.querySelector('.sv-center-bar');
+  if(!barra||barra.dataset.saltos)return; barra.dataset.saltos=1; v.style.filter=`brightness(${brillo})`;
+  const boton=n=>{const b=document.createElement('button');b.type='button';b.className='sv-salto';b.innerHTML=iconoSalto(n);b.setAttribute('aria-label',(n>0?'Adelantar':'Retroceder')+' 10 segundos');
+    b.onclick=e=>{e.stopPropagation();v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+n));};return b;};
+  barra.prepend(boton(-10)); barra.append(boton(10));};
+new MutationObserver(poner).observe(document.getElementById('videoContainer'),{childList:true,subtree:true});
+addEventListener('touchstart',e=>{const s=e.target.closest?.('#svSkin'); g=null;
+  if(!s||e.touches.length>1||e.target.closest('button,header,footer'))return;
+  const r=s.getBoundingClientRect(),t=e.touches[0],v=s.querySelector('video'),rot=!!document.fullscreenElement&&!!s.closest('.force-landscape-rotate')&&innerHeight>innerWidth,der=rot?t.clientY>r.top+r.height/2:t.clientX>r.left+r.width/2;
+  g={s,v,der,x:t.clientX,y:t.clientY,h:rot?r.width:r.height,rot,ini:der?brillo:v.volume,activo:false};},{capture:true,passive:true});
+addEventListener('touchmove',e=>{if(!g)return; const t=e.touches[0],dy=g.rot?t.clientX-g.x:g.y-t.clientY;
+  if(!g.activo){ if(Math.abs(dy)<12||Math.abs(dy)<Math.abs(g.rot?t.clientY-g.y:t.clientX-g.x))return; g.activo=true; }
+  e.preventDefault(); let n=g.ini+dy/(g.h*.8), txt;
+  if(g.der){ brillo=Math.max(.2,Math.min(1.5,n)); g.v.style.filter=`brightness(${brillo})`; txt='☀ Brillo '+Math.round(brillo*100)+'%'; }
+  else{ n=Math.max(0,Math.min(1,n)); g.v.volume=n; g.v.muted=n===0; txt=iconoVol(Math.round(n*100))+Math.round(n*100)+'%'; }
+  let a=document.getElementById('svNivel'); if(!a){a=document.createElement('div');a.id='svNivel';g.s.append(a);}
+  a.innerHTML=txt; clearTimeout(reloj); reloj=setTimeout(()=>a.remove(),900);},{capture:true,passive:false});
+})();
+
+/* bocina: 3 líneas al máximo, 2 a la mitad, 1 al mínimo, ninguna en silencio */
+function iconoVol(n){const l=n<=0?0:n<=33?1:n<=66?2:3;
+  return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor" stroke-linejoin="round"/>'
+  +['M14.5 9.5q2.5 2.5 0 5','M16.5 6.5q5 5.5 0 11','M18.5 3.5q7.5 8.5 0 17'].slice(0,l).map(d=>'<path d="'+d+'"/>').join('')+'</svg>';}
+function iconoSalto(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><g '+(n>0?'transform="matrix(-1 0 0 1 24 0)"':'')+'><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M7 2v4h4"/></g><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">10</text></svg>';}
