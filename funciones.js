@@ -1441,40 +1441,41 @@ findArt=async item=>{
 Object.keys(artCache).forEach(k=>{ if(!artCache[k].cover)delete artCache[k]; });
 lsSet(LS_ART,artCache);
 
-/* ========== PRECARGA: junta hasta 2 minutos antes de reproducir ========== */
+
+/* ========== INVITACIÓN A LA APP (solo web, al abrir el primer título) ========== */
+ofrecerApp=()=>{
+  if(navigator.userAgent.includes('STREAMSV-APK')||lsGet('sv_app_invitado',false))return;
+  lsSet('sv_app_invitado',true);
+  const f=document.createElement('div'); f.id='invita'; f.setAttribute('role','dialog');
+  f.innerHTML='<div><b>STREAMSV</b><h2>STREAMSV quiere estar más cerca de ti</h2><small>La app mejora la experiencia</small><button>Instalar app</button><button>Seguir en la web</button></div>';
+  const [si,no]=f.querySelectorAll('button');
+  si.onclick=()=>{const a=document.createElement('a');a.href='./streamsv.apk';a.download='streamsv.apk';a.click();f.remove();};
+  no.onclick=()=>f.remove();
+  document.body.append(f); si.focus();
+};
+const abrirFicha=openPlayerModal;
+openPlayerModal=(...a)=>{ abrirFicha(...a); ofrecerApp(); };
+
+/* ========== INICIO: espera 1 minuto cargado, máximo 5 segundos ========== */
 (()=>{
-const r=document.getElementById('repro'), c=r.querySelector('#videoContainer');
-const caja=document.createElement('div'); caja.id='precarga'; caja.hidden=true;
-caja.innerHTML='<b>STREAMSV</b><span></span><button>Ver ya</button>'; r.append(caja);
-const texto=caja.querySelector('span');
-let reloj;
-const parar=()=>{ clearInterval(reloj); reloj=null; caja.hidden=true; };
-const adelante=v=>{ const b=v.buffered,t=v.currentTime;
-  for(let i=0;i<b.length;i++) if(b.start(i)<=t+.5&&b.end(i)>=t) return b.end(i)-t;
-  return 0; };
-function esperar(v,meta){
-  if(reloj)return;
-  let mejor=0, quieto=0;
-  const seguir=()=>{ parar(); v.play().catch(()=>{}); };
-  v.preload='auto'; v.pause(); caja.hidden=false; texto.textContent='Cargando…';
-  caja.querySelector('button').onclick=e=>{ e.stopPropagation(); seguir(); };
-  reloj=setInterval(()=>{
-    if(!v.isConnected)return parar();
-    if(!v.paused)v.pause();
-    const hay=adelante(v), queda=(v.duration||Infinity)-v.currentTime-1, objetivo=Math.max(1,Math.min(meta,queda));
-    texto.textContent='Cargando '+Math.floor(hay)+' s de '+Math.round(objetivo);
-    if(hay>mejor+.5){ mejor=hay; quieto=0; } else quieto++;
-    // listo, o el dispositivo ya no guarda más (15 s sin avanzar)
-    if(hay>=objetivo || (quieto>=30&&hay>3) || quieto>=60) seguir();
-  },500);
-}
+const c=document.querySelector('#repro #videoContainer');
+const p=document.createElement('div'); p.id='espera'; p.hidden=true;
+p.innerHTML='<b>STREAMSV</b><span><i></i><i></i><i></i></span>'; c.parentNode.append(p);
+let reloj, soltar;
 new MutationObserver(()=>{
-  parar();
+  clearInterval(reloj); p.hidden=true;
   const v=c.querySelector('video'); if(!v)return;
-  v.autoplay=false; esperar(v,120);
-  let empezo=false;
-  v.addEventListener('playing',()=>empezo=true);
-  v.addEventListener('waiting',()=>{ if(empezo&&!v.seeking)esperar(v,45); });
-  v.addEventListener('error',parar);
+  v.autoplay=false; v.preload='auto'; p.hidden=false;
+  const frenar=()=>v.pause(); v.addEventListener('play',frenar); v.pause();
+  const inicio=Date.now();
+  soltar=()=>{ clearInterval(reloj); v.removeEventListener('play',frenar); p.hidden=true; };
+  reloj=setInterval(()=>{
+    if(!v.isConnected)return soltar();
+    const t=v.currentTime, b=v.buffered; let hay=0;
+    for(let i=0;i<b.length;i++) if(b.start(i)<=t+.5&&b.end(i)>=t) hay=b.end(i)-t;
+    const meta=Math.max(1,Math.min(60,(v.duration||Infinity)-t-1));
+    if(hay>=meta||Date.now()-inicio>=5000){ soltar(); v.play().catch(()=>{}); }
+  },250);
+  v.addEventListener('error',soltar);
 }).observe(c,{childList:true});
 })();

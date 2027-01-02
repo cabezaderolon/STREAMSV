@@ -507,10 +507,22 @@ body{padding-left:210px;font-size:18px}
 #repro:has(.sv-skin:not(.is-idle)) #playerWatermark{opacity:0}
 .apk .nx-cast,.apk [aria-label="Enviar a TV"]{display:none!important}
 
-/* ========== Precarga ========== */
-#precarga{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#070a18e6;color:#fff}
-#precarga[hidden]{display:none}
-#precarga b{color:#e50914;font:900 clamp(20px,6vw,48px) 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
-#precarga button{padding:6px 18px;border-radius:8px;background:#e50914;font-weight:700;cursor:pointer}
-#repro.mini #precarga b,#repro.mini #precarga button{display:none}
-#repro:has(#precarga:not([hidden])) #puntos{display:none}
+
+/* ========== Invitación a la app ========== */
+#invita{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#000c}
+#invita>div{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;padding:28px;text-align:center;color:#fff;background:#070a18;border:1px solid #ffffff22;border-radius:18px;box-shadow:0 20px 60px #000}
+#invita b{color:#e50914;font:900 28px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
+#invita h2{font-size:20px;font-weight:800}
+#invita small{color:#aab;font-size:13px;margin-bottom:8px}
+#invita button{padding:12px;border-radius:10px;background:#ffffff1a;font-weight:700;cursor:pointer}
+#invita button:first-of-type{background:#e50914}
+
+/* ========== Espera inicial ========== */
+#espera{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#070a18;pointer-events:none}
+#espera[hidden]{display:none}
+#espera b{color:#e50914;font:900 clamp(20px,6vw,56px) 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
+#espera span{display:flex;gap:10px}
+#espera i{width:14px;height:14px;border-radius:50%;background:#fff;animation:salto .9s ease-in-out infinite}
+#espera i:nth-child(2){animation-delay:.15s}#espera i:nth-child(3){animation-delay:.3s}
+#repro:has(#espera:not([hidden])) :is(#puntos,#marca){display:none}
+#repro.mini #espera b{font-size:18px}
